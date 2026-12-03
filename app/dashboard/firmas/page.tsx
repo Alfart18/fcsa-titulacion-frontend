@@ -4,7 +4,6 @@
 import React, { useEffect, useState, useRef, DragEvent, ChangeEvent } from 'react';
 import Link from 'next/link';
 import {
-  FileSignature,
   FolderArchive,
   UploadCloud,
   FileText,
@@ -312,16 +311,16 @@ export default function FirmasLotesPage() {
             Inicio
           </Link>
           <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
-          <span className="font-medium text-gray-800">Lotes y Firmas PKCS#7</span>
+          <span className="font-medium text-gray-800">Firmas</span>
         </nav>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Firmas Digitales y Validación PKCS#7
+              Firmas Digitales
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
-              Descarga individual o masiva en ZIP para firma digital externa (Tocapu) y recepción con verificación criptográfica de integridad SHA-256.
+              Descarga de resoluciones pendientes y recepción de documentos firmados.
             </p>
           </div>
 
@@ -332,9 +331,9 @@ export default function FirmasLotesPage() {
               className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
             >
               <RefreshCw
-                className={`w-4 h-4 text-gray-500 ${cargandoPendientes ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 text-gray-500 ${cargandoPendientes ? 'animate-spin' : ''}`}
               />
-              <span>Actualizar Bandeja</span>
+              <span>Actualizar</span>
             </button>
 
             <button
@@ -344,12 +343,12 @@ export default function FirmasLotesPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] disabled:opacity-50 transition-colors"
             >
               {descargandoZip ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <FolderArchive className="w-4 h-4" />
+                <FolderArchive className="w-3.5 h-3.5" />
               )}
               <span>
-                Descargar Lote Pendientes .ZIP ({pendientes.length})
+                Descargar ZIP ({pendientes.length})
               </span>
             </button>
           </div>
@@ -367,15 +366,15 @@ export default function FirmasLotesPage() {
             <div className="p-6 border-b border-gray-100 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
-                    <FileSignature className="w-5 h-5 text-emerald-600" />
+                  <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+                    <FileText className="w-5 h-5 text-[#1E73BE]" />
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-gray-900">
-                      1. Resoluciones Pendientes de Firma
+                      Pendientes de firma
                     </h2>
                     <p className="text-xs text-gray-500">
-                      Documentos emitidos y vigentes en estado EMITIDO
+                      Resoluciones emitidas listas para firmar en Tocapu
                     </p>
                   </div>
                 </div>
@@ -386,9 +385,9 @@ export default function FirmasLotesPage() {
                       key={s || 'TODAS'}
                       type="button"
                       onClick={() => setSerieFiltro(s)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                         serieFiltro === s
-                          ? 'bg-[#1E73BE] text-white shadow-sm'
+                          ? 'bg-[#1E73BE] text-white shadow-xs'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
@@ -404,35 +403,21 @@ export default function FirmasLotesPage() {
                   type="text"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Filtrar por número (0001-2026...), ID-Trámite, tipo, escuela o expediente..."
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
+                  placeholder="Buscar por número, trámite, escuela o expediente..."
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
                 />
-              </div>
-
-              {/* Guía breve del flujo oficial con Tocapu */}
-              <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-100 text-xs text-gray-700 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#1E73BE] shrink-0 mt-0.5" />
-                <p className="leading-relaxed">
-                  <span className="font-semibold text-gray-900">
-                    Flujo oficial con Tocapu:
-                  </span>{' '}
-                  descargue cada PDF o el paquete <span className="font-semibold">.ZIP</span>{' '}
-                  (con <span className="font-mono text-[11px]">manifiesto_lote.json</span>),
-                  firme con certificado digital X.509 en <span className="font-semibold">Tocapu</span>{' '}
-                  (PAdES / PKCS#7) y suba los archivos firmados en el panel derecho.
-                </p>
               </div>
             </div>
 
             {/* Tabla de resoluciones pendientes */}
             <div className="overflow-x-auto max-h-[460px]">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="sticky top-0 bg-gray-50 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                <thead className="sticky top-0 bg-gray-50 border-b border-gray-200 text-[11px] font-medium text-gray-500">
                   <tr>
-                    <th className="py-3 px-4">Resolución / Exp.</th>
-                    <th className="py-3 px-4">Tipo</th>
-                    <th className="py-3 px-4">Sello Doble Vía</th>
-                    <th className="py-3 px-4 text-right">PDF Sin Firma</th>
+                    <th className="py-2.5 px-4">Resolución</th>
+                    <th className="py-2.5 px-4">Tipo</th>
+                    <th className="py-2.5 px-4">Código de trámite</th>
+                    <th className="py-2.5 px-4 text-right">Documento</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -555,18 +540,18 @@ export default function FirmasLotesPage() {
         </div>
 
         {/* COLUMNA DERECHA (5 Columnas): Zona Drag-and-Drop de Subida en Lote */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center shrink-0">
-                <UploadCloud className="w-5 h-5 text-[#1E73BE]" />
+              <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
+                <UploadCloud className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
                 <h2 className="text-base font-bold text-gray-900">
-                  2. Recepción y Validación de Lote
+                  Subir documentos firmados
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Arrastre PDFs firmados o uno o varios archivos .ZIP (descompresión automática y validación archivo por archivo)
+                  Arrastra archivos PDF o un paquete .ZIP para validarlos
                 </p>
               </div>
             </div>
@@ -577,10 +562,10 @@ export default function FirmasLotesPage() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+              className={`border-2 border-dashed rounded-2xl p-7 text-center cursor-pointer transition-all ${
                 arrastrandoSobreZona
-                  ? 'border-[#1E73BE] bg-blue-50/70 scale-[1.01]'
-                  : 'border-gray-200 hover:border-[#1E73BE] bg-gray-50/60'
+                  ? 'border-[#1E73BE] bg-blue-50/80'
+                  : 'border-blue-200/80 hover:border-[#1E73BE] bg-blue-50/40'
               }`}
             >
               <input
@@ -591,17 +576,14 @@ export default function FirmasLotesPage() {
                 onChange={handleFileInputChange}
                 className="hidden"
               />
-              <div className="w-12 h-12 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mx-auto mb-3">
                 <UploadCloud className="w-6 h-6 text-[#1E73BE]" />
               </div>
-              <p className="text-sm font-semibold text-gray-800">
-                Arrastre y suelte los PDFs firmados o el paquete .ZIP aquí
+              <p className="text-sm font-bold text-gray-900">
+                Suelta aquí los PDFs firmados o el .ZIP
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                o haga clic para seleccionar PDFs o archivos .ZIP (ej. descargados de Gmail)
-              </p>
-              <p className="text-[11px] text-gray-400 mt-2">
-                Descomprime paquetes .ZIP automáticamente y valida cabecera %PDF-, ID-TRAMITE + HASH y firma PKCS#7 / CAdES
+                o haz clic para seleccionar desde tu equipo
               </p>
             </div>
 
@@ -682,14 +664,13 @@ export default function FirmasLotesPage() {
             {validandoLote ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Validando firmas PKCS#7 y /ByteRange...</span>
+                <span>Validando firmas...</span>
               </>
             ) : (
               <>
                 <ShieldCheck className="w-4 h-4" />
                 <span>
-                  Validar Lote Criptográficamente ({archivosEnBandeja.length}{' '}
-                  archivo{archivosEnBandeja.length === 1 ? '' : 's'})
+                  Validar firmados ({archivosEnBandeja.length})
                 </span>
               </>
             )}
@@ -708,11 +689,11 @@ export default function FirmasLotesPage() {
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900">
-                  Reporte de Validación Criptográfica del Lote
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Resultado de la validación
                 </h3>
                 <p className="text-xs text-gray-500">
-                  Cada archivo fue verificado en una transacción independiente con registro en Auditoría
+                  Resumen por archivo procesado
                 </p>
               </div>
             </div>

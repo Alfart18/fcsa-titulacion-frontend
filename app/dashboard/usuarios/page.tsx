@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   UserPlus,
   Award,
-  ShieldCheck,
   Lock,
   CheckCircle2,
   XCircle,
@@ -507,15 +506,13 @@ export default function UsuariosDecanoPage() {
           </span>
         </nav>
 
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Administración de Usuarios y Permisos
+              Usuarios
             </h1>
-            <p className="text-sm text-gray-500 mt-1 max-w-3xl">
-              Gestión completa de cuentas institucionales: edición de datos y
-              roles RBAC, restablecimiento de contraseñas, bajas inmediatas,
-              auditoría por usuario y sucesión del Decano Firmante.
+            <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
+              Cuentas de acceso, roles, contraseñas y Decano Firmante.
             </p>
           </div>
 
@@ -524,7 +521,7 @@ export default function UsuariosDecanoPage() {
               type="button"
               onClick={cargarUsuarios}
               disabled={cargando}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`}
@@ -538,92 +535,72 @@ export default function UsuariosDecanoPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#155A9C] transition-colors"
             >
               <UserPlus className="w-4 h-4" />
-              <span>Crear Usuario</span>
+              <span>Nuevo usuario</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. KPIs de Resumen */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Total de Usuarios
-            </p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
-              {usuarios.length}
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
-            <Users className="w-5 h-5 text-[#1E73BE]" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Cuentas Activas
-            </p>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">
-              {totalActivos}
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex items-center justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Cuentas Desactivadas
-            </p>
-            <p className="text-2xl font-bold text-rose-600 mt-1">
-              {totalDesactivados}
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center">
-            <XCircle className="w-5 h-5 text-rose-600" />
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Tarjeta Destacada del Decano Firmante Vigente */}
-      {decanoFirmanteActual && (
-        <div className="bg-white rounded-2xl border border-blue-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
-              <Award className="w-6 h-6" />
-            </div>
+      {/* 2. Resumen compacto + Decano Firmante (Estilo tarjetas pastel de Inicio) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-6 grid grid-cols-3 gap-4">
+          <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-5 flex items-center justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E73BE]">
-                Autoridad Firmante Vigente
-              </span>
-              <h2 className="text-base font-bold text-gray-900 mt-0.5">
-                {decanoFirmanteActual.gradoTitulo}{' '}
-                {decanoFirmanteActual.nombresCompletos}
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                {decanoFirmanteActual.correo} · Siglas de Pie de Página:{' '}
-                <span className="font-mono font-semibold text-[#1E73BE]">
-                  /{decanoFirmanteActual.iniciales}
-                </span>
+              <p className="text-xs font-medium text-gray-600">Total</p>
+              <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">
+                {usuarios.length}
               </p>
             </div>
+            <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <Users className="w-5 h-5 text-[#1E73BE]" />
+            </div>
           </div>
 
-          <div className="text-xs bg-blue-50/60 border border-blue-100 rounded-xl p-3.5 max-w-md text-gray-600">
-            <div className="flex items-center gap-1.5 font-semibold text-gray-800 mb-1">
-              <ShieldCheck className="w-4 h-4 text-[#1E73BE]" />
-              <span>Transición de Mando sin Mutación Histórica</span>
+          <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-gray-600">Activos</p>
+              <p className="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">
+                {totalActivos}
+              </p>
             </div>
-            Al designar un nuevo Decano Firmante, el sistema retira automáticamente
-            el indicador al anterior y estampa a la nueva autoridad únicamente en las
-            resoluciones futuras.
+            <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+            </div>
+          </div>
+
+          <div className="bg-rose-50/50 border border-rose-100 rounded-2xl p-5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-gray-600">Inactivos</p>
+              <p className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">
+                {totalDesactivados}
+              </p>
+            </div>
+            <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <XCircle className="w-5 h-5 text-rose-500" />
+            </div>
           </div>
         </div>
-      )}
+
+        {decanoFirmanteActual && (
+          <div className="lg:col-span-6 bg-amber-50/50 border border-amber-100 rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-amber-700">
+                Decano firmante actual
+              </p>
+              <p className="text-sm font-bold text-gray-900 truncate mt-0.5">
+                {decanoFirmanteActual.gradoTitulo}{' '}
+                {decanoFirmanteActual.nombresCompletos}
+              </p>
+              <p className="text-xs text-gray-500 truncate mt-0.5">
+                {decanoFirmanteActual.correo} · /{decanoFirmanteActual.iniciales}
+              </p>
+            </div>
+            <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
+              <Award className="w-5 h-5 text-amber-600" />
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* 4. Barra de Búsqueda y Filtros */}
       <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -634,7 +611,7 @@ export default function UsuariosDecanoPage() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre, correo institucional o iniciales..."
-            className="w-full rounded-xl border border-gray-300 pl-10 pr-3 py-2.5 text-xs focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
           />
         </div>
 
@@ -642,7 +619,7 @@ export default function UsuariosDecanoPage() {
           <select
             value={rolFiltro}
             onChange={(e) => setRolFiltro(e.target.value as '' | RolUsuario)}
-            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs bg-white focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
           >
             <option value="">Todos los roles</option>
             <option value="ADMIN">Administrador (ADMIN)</option>
@@ -658,7 +635,7 @@ export default function UsuariosDecanoPage() {
             onChange={(e) =>
               setEstadoFiltro(e.target.value as '' | EstadoUsuario)
             }
-            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs bg-white focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
           >
             <option value="">Todos los estados</option>
             <option value="ACTIVO">Solo Activos</option>
@@ -672,13 +649,13 @@ export default function UsuariosDecanoPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold uppercase text-gray-500">
-                <th className="py-3.5 px-4">Grado y Nombres</th>
-                <th className="py-3.5 px-4">Correo Institucional</th>
-                <th className="py-3.5 px-4">Iniciales (/PDF)</th>
-                <th className="py-3.5 px-4">Rol RBAC</th>
-                <th className="py-3.5 px-4">Estado</th>
-                <th className="py-3.5 px-4 text-right">Acciones</th>
+              <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-medium text-gray-500">
+                <th className="py-3 px-4">Usuario</th>
+                <th className="py-3 px-4">Correo</th>
+                <th className="py-3 px-4">Iniciales</th>
+                <th className="py-3 px-4">Rol</th>
+                <th className="py-3 px-4">Estado</th>
+                <th className="py-3 px-4 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

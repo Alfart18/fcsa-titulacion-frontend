@@ -295,41 +295,40 @@ export default function AuditoriaGlobalPage() {
           <span className="font-medium text-gray-800">Auditoría Global</span>
         </nav>
 
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Auditoría Global Inmutable
+              Auditoría
             </h1>
-            <p className="text-sm text-gray-500 mt-1 max-w-3xl">
-              Bitácora forense append-only de gestión institucional, emisiones,
-              firmas PKCS#7, rechazos de archivos corruptos y DSE.
+            <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
+              Historial de accesos, emisiones y validaciones de firma.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             {esAdmin && (
-              <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 text-xs shadow-xs">
+              <div className="inline-flex rounded-2xl border border-gray-200 bg-white p-1.5 text-xs shadow-sm">
                 <button
                   type="button"
                   onClick={() => cambiarOrigen('identidad')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-xl font-semibold transition-colors ${
                     origen === 'identidad'
-                      ? 'bg-[#1E73BE] text-white'
+                      ? 'bg-[#1E73BE] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  Identidad y Accesos
+                  Accesos y usuarios
                 </button>
                 <button
                   type="button"
                   onClick={() => cambiarOrigen('titulacion')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-xl font-semibold transition-colors ${
                     origen === 'titulacion'
-                      ? 'bg-[#1E73BE] text-white'
+                      ? 'bg-[#1E73BE] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  Titulación (Paginado)
+                  Trámites y firmas
                 </button>
               </div>
             )}
@@ -338,59 +337,53 @@ export default function AuditoriaGlobalPage() {
               type="button"
               onClick={handleRefrescar}
               disabled={cargando}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`}
               />
-              <span>Refrescar Bitácora</span>
+              <span>Actualizar</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. KPIs Forenses */}
+      {/* 2. Resumen compacto (Estilo tarjetas pastel de Inicio) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex items-center justify-between">
+        <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              {metaPaginacion
-                ? 'Total Eventos (Consulta)'
-                : 'Eventos Recientes Cargados'}
+            <p className="text-xs font-medium text-gray-600">
+              {metaPaginacion ? 'Total registros' : 'Registros cargados'}
             </p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">
+            <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">
               {metaPaginacion ? metaPaginacion.total : eventos.length}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
+          <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
             <ShieldAlert className="w-5 h-5 text-[#1E73BE]" />
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex items-center justify-between">
+        <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Firmas PKCS#7 Validadas
-            </p>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">
+            <p className="text-xs font-medium text-gray-600">Firmas validadas</p>
+            <p className="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">
               {totalFirmasValidas}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center">
+          <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex items-center justify-between">
+        <div className="bg-rose-50/50 border border-rose-100 rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Rechazos Forenses / DSE
-            </p>
-            <p className="text-xl font-bold text-rose-600 mt-1">
+            <p className="text-xs font-medium text-gray-600">Rechazos y DSE</p>
+            <p className="text-xl font-bold text-rose-700 mt-1 tabular-nums">
               {totalRechazosFirma} rechazos · {totalDse} DSE
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center">
+          <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
             <AlertTriangle className="w-5 h-5 text-rose-600" />
           </div>
         </div>
@@ -405,8 +398,8 @@ export default function AuditoriaGlobalPage() {
               type="text"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar en el payload JSON, entidad, acción u operador..."
-              className="w-full rounded-xl border border-gray-300 pl-10 pr-3 py-2.5 text-xs focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+              placeholder="Buscar por entidad, acción, detalle u operador..."
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
             />
           </div>
 
@@ -414,9 +407,9 @@ export default function AuditoriaGlobalPage() {
             <select
               value={accionFiltro}
               onChange={(e) => setAccionFiltro(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs bg-white focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
             >
-              <option value="">Todas las Acciones ({accionesUnicas.length})</option>
+              <option value="">Todas las acciones ({accionesUnicas.length})</option>
               {accionesUnicas.map((acc) => (
                 <option key={acc} value={acc}>
                   {acc}
@@ -429,7 +422,7 @@ export default function AuditoriaGlobalPage() {
             <select
               value={operadorFiltro}
               onChange={(e) => setOperadorFiltro(e.target.value)}
-              className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs bg-white font-mono focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs font-mono focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
             >
               <option value="">Operador: Todos</option>
               {operadoresUnicos.map((op) => (
@@ -514,13 +507,13 @@ export default function AuditoriaGlobalPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold uppercase text-gray-500">
-                <th className="py-3.5 px-4">Fecha y Hora</th>
-                <th className="py-3.5 px-4">Operador</th>
-                <th className="py-3.5 px-4">Acción Ejecutada</th>
-                <th className="py-3.5 px-4">Entidad</th>
-                <th className="py-3.5 px-4">Resumen de Datos (JSONB)</th>
-                <th className="py-3.5 px-4 text-right">Inspección</th>
+              <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-medium text-gray-500">
+                <th className="py-3 px-4">Fecha</th>
+                <th className="py-3 px-4">Usuario</th>
+                <th className="py-3 px-4">Acción</th>
+                <th className="py-3 px-4">Módulo</th>
+                <th className="py-3 px-4">Detalle</th>
+                <th className="py-3 px-4 text-right">Ver</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">

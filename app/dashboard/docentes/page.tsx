@@ -472,10 +472,10 @@ export default function DocentesCatalogoPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Catálogo Académico de Docentes FCSa — UAC
+              Docentes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
-              Departamentos Académicos, Escuelas Profesionales y registro de docentes activos de la Facultad.
+              Padrón de docentes activos por escuela y departamento.
             </p>
           </div>
 

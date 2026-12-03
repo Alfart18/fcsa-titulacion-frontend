@@ -337,19 +337,17 @@ export default function EstudiantesPage() {
           </Link>
           <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
           <span className="font-medium text-gray-800">
-            Directorio de Estudiantes
+            Estudiantes
           </span>
         </nav>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Directorio de Estudiantes y Tesistas
+              Estudiantes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
-              Registro y mantenimiento de estudiantes de la FCSa - UAC con
-              código universitario, correo institucional y trazabilidad de
-              expedientes de titulación.
+              Padrón de estudiantes y tesistas registrados.
             </p>
           </div>
 
@@ -357,10 +355,10 @@ export default function EstudiantesPage() {
             <button
               type="button"
               onClick={() => void cargarEstudiantes(pagina, terminoAplicado)}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
             >
               <RefreshCw
-                className={`w-4 h-4 text-gray-500 ${cargando ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 text-gray-500 ${cargando ? 'animate-spin' : ''}`}
               />
               <span>Actualizar</span>
             </button>
@@ -372,10 +370,10 @@ export default function EstudiantesPage() {
                   limpiarFormularioCrear();
                   setModalCrearAbierto(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Registrar Estudiante</span>
+                <span>Nuevo estudiante</span>
               </button>
             )}
           </div>

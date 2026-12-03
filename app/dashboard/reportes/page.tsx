@@ -208,17 +208,17 @@ export default function ReportesEstadisticasPage() {
           </Link>
           <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
           <span className="font-medium text-gray-800">
-            Reportes y Estadísticas
+            Reportes
           </span>
         </nav>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Reportes y Estadísticas de Titulación
+              Reportes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
-              Indicadores ejecutivos de expedientes por estado, distribución por Escuela Profesional, emisión mensual de resoluciones y títulos otorgados.
+              Resumen de expedientes, resoluciones emitidas y títulos por escuela.
             </p>
           </div>
 
@@ -226,12 +226,12 @@ export default function ReportesEstadisticasPage() {
             <button
               type="button"
               onClick={() => void cargarReportes()}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
             >
               <RefreshCw
-                className={`w-4 h-4 text-gray-500 ${cargando ? 'animate-spin' : ''}`}
+                className={`w-3.5 h-3.5 text-gray-500 ${cargando ? 'animate-spin' : ''}`}
               />
-              <span>Actualizar Indicadores</span>
+              <span>Actualizar</span>
             </button>
           )}
         </div>
@@ -262,90 +262,90 @@ export default function ReportesEstadisticasPage() {
         </div>
       ) : (
         <>
-          {/* 1. Tarjetas KPI del Resumen General (GET /reportes/resumen) */}
+          {/* 1. Tarjetas KPI del Resumen General (Estilo tarjetas pastel de Inicio) */}
           {resumen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+              <div className="bg-blue-50/50 rounded-2xl border border-blue-100 p-5 hover:shadow-md hover:border-blue-200 transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase text-gray-500">
+                  <span className="text-xs font-semibold text-gray-700">
                     Total Expedientes
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
-                    <FolderKanban className="w-4 h-4 text-[#1E73BE]" />
+                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                    <FolderKanban className="w-5 h-5 text-[#1E73BE]" />
                   </div>
                 </div>
-                <p className="text-3xl font-extrabold text-gray-900 font-mono">
+                <p className="text-3xl font-bold text-gray-900 tabular-nums">
                   {resumen.totalExpedientes}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Histórico acumulado FCSa
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+              <div className="bg-sky-50/50 rounded-2xl border border-sky-100 p-5 hover:shadow-md hover:border-sky-200 transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase text-gray-500">
+                  <span className="text-xs font-semibold text-gray-700">
                     En Proceso
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center">
-                    <Clock className="w-4 h-4 text-sky-600" />
+                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                    <Clock className="w-5 h-5 text-sky-600" />
                   </div>
                 </div>
-                <p className="text-3xl font-extrabold text-[#1E73BE] font-mono">
+                <p className="text-3xl font-bold text-[#1E73BE] tabular-nums">
                   {resumen.expedientesEnProceso}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Trámites activos en 7 pasos
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+              <div className="bg-emerald-50/50 rounded-2xl border border-emerald-100 p-5 hover:shadow-md hover:border-emerald-200 transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase text-gray-500">
+                  <span className="text-xs font-semibold text-gray-700">
                     Finalizados
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   </div>
                 </div>
-                <p className="text-3xl font-extrabold text-emerald-700 font-mono">
+                <p className="text-3xl font-bold text-emerald-700 tabular-nums">
                   {resumen.expedientesFinalizados}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Concluidos satisfactoriamente
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+              <div className="bg-rose-50/50 rounded-2xl border border-rose-100 p-5 hover:shadow-md hover:border-rose-200 transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase text-gray-500">
+                  <span className="text-xs font-semibold text-gray-700">
                     Anulados
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-rose-50 flex items-center justify-center">
-                    <XCircle className="w-4 h-4 text-rose-600" />
+                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                    <XCircle className="w-5 h-5 text-rose-600" />
                   </div>
                 </div>
-                <p className="text-3xl font-extrabold text-rose-700 font-mono">
+                <p className="text-3xl font-bold text-rose-700 tabular-nums">
                   {resumen.expedientesAnulados}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Dejados sin efecto / baja
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
+              <div className="bg-indigo-50/50 rounded-2xl border border-indigo-100 p-5 hover:shadow-md hover:border-indigo-200 transition-all">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase text-gray-500">
+                  <span className="text-xs font-semibold text-gray-700">
                     Títulos Vigentes
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
-                    <Award className="w-4 h-4 text-purple-600" />
+                  <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                    <Award className="w-5 h-5 text-indigo-600" />
                   </div>
                 </div>
-                <p className="text-3xl font-extrabold text-purple-700 font-mono">
+                <p className="text-3xl font-bold text-indigo-700 tabular-nums">
                   {resumen.totalTitulosEmitidos}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1">
                   Registrados en Libro de Títulos
                 </p>
               </div>

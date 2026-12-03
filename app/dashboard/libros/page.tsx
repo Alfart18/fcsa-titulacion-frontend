@@ -541,10 +541,10 @@ export default function LibrosOficialesPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-              Libros Oficiales y Contadores FCSa — UAC
+              Libros Oficiales
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
-              Control atómico de correlativos anuales, Libro de Numeración de Resoluciones, Libro de Inscripción de Temas y Libro Oficial de Títulos Profesionales.
+              Contadores anuales, numeración, inscripción de proyectos y títulos.
             </p>
           </div>
 
@@ -552,10 +552,10 @@ export default function LibrosOficialesPage() {
             <button
               type="button"
               onClick={() => setModalExternaAbierto(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
             >
               <Plus className="w-4 h-4" />
-              <span>Registrar Resolución Externa</span>
+              <span>Reservar número externo</span>
             </button>
           ) : (
             usuario && (
@@ -622,20 +622,25 @@ export default function LibrosOficialesPage() {
       {/* =================================================================== */}
       {tabActiva === 'CONTADORES' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-base font-bold text-gray-900">
-                Estado de Contadores Atómicos del Ejercicio {anioContadores}
-              </h2>
-              <p className="text-xs text-gray-500">
-                Último correlativo asignado en expedientes, series ORD/CF y libros por Escuela Profesional
-              </p>
+          <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
+                <BarChart3 className="w-5 h-5 text-[#1E73BE]" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-gray-900">
+                  Contadores del Ejercicio {anioContadores}
+                </h2>
+                <p className="text-xs text-gray-500">
+                  Último correlativo asignado en expedientes, series ORD/CF y libros por Escuela Profesional
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <select
                 value={anioContadores}
                 onChange={(e) => setAnioContadores(Number(e.target.value))}
-                className="rounded-xl border border-gray-300 px-3 py-2 text-xs font-semibold text-gray-800 bg-white focus:border-[#1E73BE] focus:outline-none"
+                className="rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-xs font-semibold text-gray-800 focus:border-[#1E73BE] focus:bg-white focus:outline-none"
               >
                 {ANIOS_DISPONIBLES.map((a) => (
                   <option key={a} value={a}>
@@ -646,7 +651,7 @@ export default function LibrosOficialesPage() {
               <button
                 type="button"
                 onClick={() => void cargarContadores(anioContadores)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${cargandoContadores ? 'animate-spin' : ''}`}
@@ -664,16 +669,16 @@ export default function LibrosOficialesPage() {
             contadores && (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                  <div className="bg-blue-50/50 rounded-2xl border border-blue-100 p-6 hover:shadow-md hover:border-blue-200 transition-all">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-bold uppercase text-gray-500">
+                      <span className="text-xs font-semibold text-gray-700">
                         Expedientes ({contadores.anio})
                       </span>
-                      <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center">
-                        <FileText className="w-4 h-4 text-[#1E73BE]" />
+                      <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                        <FileText className="w-5 h-5 text-[#1E73BE]" />
                       </div>
                     </div>
-                    <p className="text-3xl font-extrabold text-gray-900 font-mono">
+                    <p className="text-3xl font-bold text-gray-900 font-mono">
                       {String(contadores.expedientes.ultimoNumero).padStart(
                         4,
                         '0',
@@ -690,16 +695,16 @@ export default function LibrosOficialesPage() {
                     </p>
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                  <div className="bg-indigo-50/50 rounded-2xl border border-indigo-100 p-6 hover:shadow-md hover:border-indigo-200 transition-all">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-bold uppercase text-gray-500">
+                      <span className="text-xs font-semibold text-gray-700">
                         Serie Ordinaria (ORD)
                       </span>
-                      <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center">
-                        <Hash className="w-4 h-4 text-indigo-600" />
+                      <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                        <Hash className="w-5 h-5 text-indigo-600" />
                       </div>
                     </div>
-                    <p className="text-3xl font-extrabold text-gray-900 font-mono">
+                    <p className="text-3xl font-bold text-gray-900 font-mono">
                       {String(contadores.seriesResolucion.ORD).padStart(4, '0')}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
@@ -707,16 +712,16 @@ export default function LibrosOficialesPage() {
                     </p>
                   </div>
 
-                  <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                  <div className="bg-emerald-50/50 rounded-2xl border border-emerald-100 p-6 hover:shadow-md hover:border-emerald-200 transition-all">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-bold uppercase text-gray-500">
+                      <span className="text-xs font-semibold text-gray-700">
                         Consejo de Facultad (CF)
                       </span>
-                      <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center">
-                        <Award className="w-4 h-4 text-purple-600" />
+                      <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
+                        <Award className="w-5 h-5 text-emerald-600" />
                       </div>
                     </div>
-                    <p className="text-3xl font-extrabold text-gray-900 font-mono">
+                    <p className="text-3xl font-bold text-gray-900 font-mono">
                       {String(contadores.seriesResolucion.CF).padStart(4, '0')}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
