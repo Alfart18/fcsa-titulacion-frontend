@@ -552,7 +552,7 @@ export default function LibrosOficialesPage() {
             <button
               type="button"
               onClick={() => setModalExternaAbierto(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Reservar número externo</span>
@@ -606,7 +606,7 @@ export default function LibrosOficialesPage() {
               onClick={() => setTabActiva(tab.id)}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
                 activa
-                  ? 'bg-[#1E73BE] text-white shadow-xs'
+                  ? 'bg-[#123C6A] text-white shadow-xs'
                   : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
               }`}
             >

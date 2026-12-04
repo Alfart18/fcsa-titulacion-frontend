@@ -340,7 +340,7 @@ export default function FirmasLotesPage() {
               type="button"
               onClick={handleDescargarZipMasivo}
               disabled={pendientes.length === 0 || descargandoZip}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] disabled:opacity-50 transition-colors"
             >
               {descargandoZip ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -387,7 +387,7 @@ export default function FirmasLotesPage() {
                       onClick={() => setSerieFiltro(s)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                         serieFiltro === s
-                          ? 'bg-[#1E73BE] text-white shadow-xs'
+                          ? 'bg-[#123C6A] text-white shadow-xs'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}
                     >
@@ -513,7 +513,7 @@ export default function FirmasLotesPage() {
                                 )
                               }
                               title="Descargar PDF emitido para firmar en Tocapu"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1E73BE] text-white text-[11px] font-semibold hover:bg-[#175B96] transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#123C6A] text-white text-[11px] font-semibold hover:bg-[#0D2D50] transition-colors"
                             >
                               <Download className="w-3.5 h-3.5" />
                               <span>Descargar</span>
@@ -659,7 +659,7 @@ export default function FirmasLotesPage() {
             type="button"
             disabled={archivosEnBandeja.length === 0 || validandoLote}
             onClick={handleValidarLote}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#1E73BE] py-3 px-4 text-xs font-bold text-white shadow-sm hover:bg-[#175B96] disabled:opacity-50 transition-colors"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#123C6A] py-3 px-4 text-xs font-bold text-white shadow-sm hover:bg-[#0D2D50] disabled:opacity-50 transition-colors"
           >
             {validandoLote ? (
               <>

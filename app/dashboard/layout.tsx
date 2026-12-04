@@ -150,28 +150,47 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarContext.Provider value={{ sidebarAbierto, toggleSidebar }}>
-      <div className="min-h-screen bg-[#F8FAFC] flex font-sans overflow-hidden">
-        {/* BARRA LATERAL */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-40 bg-white border-r border-gray-200 flex flex-col justify-between transition-all duration-300 ease-in-out
-            ${menuMovilAbierto ? 'translate-x-0 w-64' : '-translate-x-full w-64'}
-            ${sidebarAbierto ? 'lg:static lg:translate-x-0 lg:w-64' : 'lg:w-0 lg:opacity-0 lg:overflow-hidden lg:border-none'}
-          `}
+      <div className="h-screen bg-[#F8FAFC] flex flex-col font-sans overflow-hidden">
+        {/* Franja superior de los 7 colores del Tahuantinsuyo (UAC) */}
+        <div
+          className="grid grid-cols-7 h-1 w-full shrink-0 z-50"
+          aria-hidden="true"
         >
-          <div className="flex flex-col h-full min-w-[256px]">
-            {/* Cabecera del Sidebar */}
-            <div className="px-5 py-6 flex items-center gap-3 border-b border-gray-100 relative">
-              <div className="relative w-10 h-10 shrink-0">
-                <Image src="/logo-fcsa.png" alt="Logo FCSa" fill className="object-contain" priority />
+          <span className="bg-[#E53935]" />
+          <span className="bg-[#FB8C00]" />
+          <span className="bg-[#FDD835]" />
+          <span className="bg-[#43A047]" />
+          <span className="bg-[#29B6F6]" />
+          <span className="bg-[#123C6A]" />
+          <span className="bg-[#6A1B9A]" />
+        </div>
+
+        <div className="flex-1 flex min-h-0 overflow-hidden relative">
+          {/* BARRA LATERAL */}
+          <aside
+            className={`fixed top-1 bottom-0 left-0 z-40 bg-white border-r border-gray-200 flex flex-col justify-between transition-all duration-300 ease-in-out
+              ${menuMovilAbierto ? 'translate-x-0 w-64' : '-translate-x-full w-64'}
+              ${sidebarAbierto ? 'lg:static lg:translate-x-0 lg:w-64' : 'lg:w-0 lg:opacity-0 lg:overflow-hidden lg:border-none'}
+            `}
+          >
+            <div className="flex flex-col h-full min-w-[256px]">
+              {/* Cabecera del Sidebar con Logo Amplio */}
+              <div className="px-5 pt-6 pb-5 flex flex-col items-center text-center border-b border-gray-100 relative">
+              <div className="relative w-24 h-24 mb-2.5 shrink-0">
+                <Image
+                  src="/logo-fcsa.png"
+                  alt="Logo Facultad de Ciencias de la Salud - UAC"
+                  fill
+                  className="object-contain"
+                  priority
+                />
               </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-gray-900 leading-tight">
-                  FCSa — UAC
-                </p>
-                <p className="text-[11px] text-gray-500 truncate">
-                  Resoluciones de Titulación
-                </p>
-              </div>
+              <p className="text-xs font-bold text-[#123C6A] leading-snug">
+                Facultad de Ciencias de la Salud
+              </p>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                Universidad Andina del Cusco
+              </p>
 
               <button
                 type="button"
@@ -200,13 +219,13 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     onClick={() => setMenuMovilAbierto(false)}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-colors ${
                       activo
-                        ? 'bg-blue-50/80 text-[#1E73BE] font-semibold'
-                        : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-gray-900'
+                        ? 'bg-[#86E5FC]/25 text-[#123C6A] font-semibold'
+                        : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-[#123C6A]'
                     }`}
                   >
                     <Icono
                       className={`w-4 h-4 shrink-0 ${
-                        activo ? 'text-[#1E73BE]' : 'text-gray-400'
+                        activo ? 'text-[#123C6A]' : 'text-gray-400'
                       }`}
                     />
                     <span>{item.nombre}</span>
@@ -227,15 +246,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         key={item.href}
                         href={item.href}
                         onClick={() => setMenuMovilAbierto(false)}
-                        className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                        className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-colors ${
                           activo
-                            ? 'bg-blue-50/80 text-[#1E73BE] font-semibold'
-                            : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-gray-900'
+                            ? 'bg-[#86E5FC]/25 text-[#123C6A] font-semibold'
+                            : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-[#123C6A]'
                         }`}
                       >
                         <Icono
                           className={`w-4 h-4 shrink-0 ${
-                            activo ? 'text-[#1E73BE]' : 'text-gray-400'
+                            activo ? 'text-[#123C6A]' : 'text-gray-400'
                           }`}
                         />
                         <span>{item.nombre}</span>
@@ -248,9 +267,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
             {/* Perfil */}
             <div className="p-3 border-t border-gray-100 bg-white">
-              <div className="flex items-center justify-between px-2 py-1.5 rounded-lg">
+              <div className="flex items-center justify-between px-2 py-1.5 rounded-xl">
                 <div className="flex items-center gap-2.5 overflow-hidden">
-                  <div className="w-8 h-8 rounded-full bg-[#1E73BE] text-white flex items-center justify-center font-semibold text-xs shrink-0 uppercase">
+                  <div className="w-8 h-8 rounded-full bg-[#123C6A] text-white flex items-center justify-center font-semibold text-xs shrink-0 uppercase">
                     {nombreMostrar.charAt(0)}
                   </div>
                   <div className="flex flex-col overflow-hidden">
@@ -276,7 +295,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* CONTENEDOR PRINCIPAL */}
-        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative bg-[#F8FAFC]">
+        <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-[#F8FAFC]">
           <button
             type="button"
             onClick={() => setMenuMovilAbierto(true)}
@@ -288,6 +307,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           <main className="flex-1 overflow-y-auto p-6 sm:p-8 w-full">
             <div className="w-full">{children}</div>
           </main>
+        </div>
         </div>
       </div>
     </SidebarContext.Provider>

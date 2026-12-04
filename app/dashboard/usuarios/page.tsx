@@ -532,7 +532,7 @@ export default function UsuariosDecanoPage() {
             <button
               type="button"
               onClick={abrirModalCrear}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#155A9C] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
             >
               <UserPlus className="w-4 h-4" />
               <span>Nuevo usuario</span>

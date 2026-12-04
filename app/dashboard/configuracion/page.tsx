@@ -562,7 +562,7 @@ export default function ConfiguracionYCausasPage() {
           onClick={() => setPestana('institucional')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
             pestana === 'institucional'
-              ? 'bg-[#1E73BE] text-white shadow-xs'
+              ? 'bg-[#123C6A] text-white shadow-xs'
               : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >
@@ -575,7 +575,7 @@ export default function ConfiguracionYCausasPage() {
           onClick={() => setPestana('causas')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
             pestana === 'causas'
-              ? 'bg-[#1E73BE] text-white shadow-xs'
+              ? 'bg-[#123C6A] text-white shadow-xs'
               : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >
@@ -597,7 +597,7 @@ export default function ConfiguracionYCausasPage() {
           onClick={() => setPestana('academicos')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
             pestana === 'academicos'
-              ? 'bg-[#1E73BE] text-white shadow-xs'
+              ? 'bg-[#123C6A] text-white shadow-xs'
               : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >

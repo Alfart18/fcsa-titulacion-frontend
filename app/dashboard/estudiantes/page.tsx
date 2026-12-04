@@ -370,7 +370,7 @@ export default function EstudiantesPage() {
                   limpiarFormularioCrear();
                   setModalCrearAbierto(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Nuevo estudiante</span>
@@ -413,7 +413,7 @@ export default function EstudiantesPage() {
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-[#1E73BE] text-white text-xs font-semibold hover:bg-[#175B96] transition-colors"
+              className="px-4 py-2 rounded-xl bg-[#123C6A] text-white text-xs font-semibold hover:bg-[#0D2D50] transition-colors"
             >
               Buscar
             </button>

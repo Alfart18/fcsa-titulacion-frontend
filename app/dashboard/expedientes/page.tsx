@@ -181,6 +181,95 @@ const PASOS_EXPEDIENTE = [
   },
 ] as const;
 
+interface EstiloAccionPaso {
+  etiqueta: string;
+  claseBoton: string;
+  clasePunto: string;
+  claseBadge: string;
+}
+
+const ACCION_POR_PASO: Record<number, EstiloAccionPaso> = {
+  1: {
+    etiqueta: 'Nombramiento de Asesor',
+    claseBoton:
+      'bg-[#F0FBFF] text-[#0E4F73] border-[#86E5FC] hover:bg-[#E0F7FF]',
+    clasePunto: 'bg-[#38C4EC]',
+    claseBadge: 'bg-[#E6F9FF] text-[#0E4F73]',
+  },
+  2: {
+    etiqueta: 'Dictamen de Proyecto',
+    claseBoton:
+      'bg-[#86E5FC]/35 text-[#123C6A] border-[#5CD3F2] hover:bg-[#86E5FC]/55',
+    clasePunto: 'bg-[#0284C7]',
+    claseBadge: 'bg-[#86E5FC]/40 text-[#123C6A]',
+  },
+  3: {
+    etiqueta: 'Inscripción de Proyecto',
+    claseBoton:
+      'bg-[#D9ECFF] text-[#123C6A] border-[#96C7F7] hover:bg-[#C6E2FF]',
+    clasePunto: 'bg-[#1E73BE]',
+    claseBadge: 'bg-[#D9ECFF] text-[#123C6A]',
+  },
+  4: {
+    etiqueta: 'Tercer Dictaminante',
+    claseBoton:
+      'bg-[#1E73BE]/15 text-[#123C6A] border-[#1E73BE]/40 hover:bg-[#1E73BE]/25',
+    clasePunto: 'bg-[#123C6A]',
+    claseBadge: 'bg-[#1E73BE]/15 text-[#123C6A]',
+  },
+  5: {
+    etiqueta: 'Apto para Título',
+    claseBoton:
+      'bg-[#1E73BE] text-white border-[#1E73BE] hover:bg-[#175B96]',
+    clasePunto: 'bg-[#86E5FC]',
+    claseBadge: 'bg-[#1E73BE]/20 text-[#123C6A]',
+  },
+  6: {
+    etiqueta: 'Fecha de Sustentación',
+    claseBoton:
+      'bg-[#123C6A] text-white border-[#123C6A] hover:bg-[#0D2D50]',
+    clasePunto: 'bg-[#86E5FC]',
+    claseBadge: 'bg-[#123C6A]/15 text-[#123C6A]',
+  },
+  7: {
+    etiqueta: 'Título Profesional',
+    claseBoton:
+      'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700',
+    clasePunto: 'bg-emerald-200',
+    claseBadge: 'bg-emerald-100 text-emerald-800',
+  },
+};
+
+function obtenerAccionExpediente(exp: ExpedienteItem): EstiloAccionPaso {
+  if (exp.estado === 'FINALIZADO') {
+    return {
+      etiqueta: 'Ver Expediente',
+      claseBoton:
+        'bg-slate-100 text-[#123C6A] border-slate-200 hover:bg-slate-200/70',
+      clasePunto: 'bg-emerald-500',
+      claseBadge: 'bg-emerald-100 text-emerald-800',
+    };
+  }
+  if (exp.estado === 'ANULADO') {
+    return {
+      etiqueta: 'Ver Anulado',
+      claseBoton:
+        'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
+      clasePunto: 'bg-rose-500',
+      claseBadge: 'bg-rose-100 text-rose-700',
+    };
+  }
+  return (
+    ACCION_POR_PASO[exp.pasoActual] ?? {
+      etiqueta: `Paso ${exp.pasoActual}`,
+      claseBoton:
+        'bg-slate-100 text-[#123C6A] border-slate-200 hover:bg-slate-200/70',
+      clasePunto: 'bg-slate-500',
+      claseBadge: 'bg-gray-100 text-gray-700',
+    }
+  );
+}
+
 const REGEX_CODIGO_UNIVERSITARIO = /^[0-9]{9}[a-zA-Z]$/;
 
 export default function ExpedientesListPage() {
@@ -798,7 +887,7 @@ export default function ExpedientesListPage() {
             <button
               type="button"
               onClick={abrirModalNuevoExpediente}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
             >
               <FolderPlus className="w-4 h-4" />
               <span>Nuevo expediente</span>
@@ -840,7 +929,7 @@ export default function ExpedientesListPage() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Ej. EXP-2026-0001, Cahuascanco, 019100..."
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-xs text-gray-900 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-xs text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
             />
           </div>
         </div>
@@ -855,7 +944,7 @@ export default function ExpedientesListPage() {
               setEscuelaFiltro(e.target.value);
               setPaginaActual(1);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs text-gray-900 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
           >
             <option value="">Todas las Escuelas ({escuelas.length})</option>
             {escuelas.map((esc) => (
@@ -876,7 +965,7 @@ export default function ExpedientesListPage() {
               setEstadoFiltro(e.target.value);
               setPaginaActual(1);
             }}
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs text-gray-900 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
           >
             <option value="">Todos</option>
             <option value="EN_PROCESO">EN PROCESO</option>
@@ -888,7 +977,7 @@ export default function ExpedientesListPage() {
         <div className="md:col-span-2 flex gap-2">
           <button
             type="submit"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E73BE] px-3 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#123C6A] px-3 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
           >
             <Filter className="w-3.5 h-3.5" />
             <span>Filtrar</span>
@@ -918,23 +1007,22 @@ export default function ExpedientesListPage() {
       {/* Tabla de Expedientes */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold uppercase text-gray-500">
-                <th className="py-3.5 px-4">Código / Paso</th>
-                <th className="py-3.5 px-4">Escuela / Título a Obtener</th>
-                <th className="py-3.5 px-4">Tesista(s) y Estado Individual</th>
-                <th className="py-3.5 px-4">Título de Tesis Vigente</th>
-                <th className="py-3.5 px-4">Estado General</th>
-                <th className="py-3.5 px-4 text-right">Acción</th>
+              <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
+                <th className="py-3.5 px-5">Código</th>
+                <th className="py-3.5 px-5">Escuela</th>
+                <th className="py-3.5 px-5">Tesista(s)</th>
+                <th className="py-3.5 px-5">Título de tesis</th>
+                <th className="py-3.5 px-5 text-right">Siguiente paso</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {expedientes.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
-                    className="py-10 text-center text-gray-400 italic"
+                    colSpan={5}
+                    className="py-12 text-center text-gray-400 italic"
                   >
                     {cargando
                       ? 'Cargando expedientes...'
@@ -942,102 +1030,93 @@ export default function ExpedientesListPage() {
                   </td>
                 </tr>
               ) : (
-                expedientes.map((exp) => (
+                expedientes.map((exp) => {
+                  const accion = obtenerAccionExpediente(exp);
+                  return (
                   <tr key={exp.id} className="hover:bg-gray-50/80 transition">
-                    <td className="py-3.5 px-4 align-top">
-                      <span className="font-mono font-bold text-[#1E73BE] text-xs block">
+                    <td className="py-4 px-5 align-middle whitespace-nowrap">
+                      <span className="font-mono font-bold text-[#123C6A] text-sm block">
                         {exp.codigoExpediente}
                       </span>
-                      <span className="text-[10px] text-gray-500 block">
-                        {exp.cantidadTesistas === 2
-                          ? 'Colectivo (2)'
-                          : 'Individual (1)'}{' '}
-                        · Paso {exp.pasoActual}
-                      </span>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-xs text-gray-500">
+                          {exp.cantidadTesistas === 2 ? 'Colectivo' : 'Individual'}
+                        </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${accion.claseBadge}`}
+                        >
+                          Paso {exp.pasoActual}
+                        </span>
+                      </div>
                     </td>
 
-                    <td className="py-3.5 px-4 align-top">
-                      <p className="font-bold text-gray-900">
+                    <td className="py-4 px-5 align-middle">
+                      <p className="font-semibold text-gray-900">
                         {exp.escuelaProfesional.nombre.replace(
                           'Escuela Profesional de ',
                           '',
                         )}
                       </p>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
+                      <p className="text-xs text-gray-500 mt-0.5">
                         {exp.escuelaProfesional.tituloProfesional}
                       </p>
                     </td>
 
-                    <td className="py-3.5 px-4 align-top space-y-1.5">
-                      {exp.tesistas.map((t) => (
-                        <div
-                          key={t.id}
-                          className="flex items-center justify-between gap-2 bg-gray-50 border border-gray-100 px-2.5 py-1 rounded"
-                        >
-                          <div>
-                            <span className="font-semibold text-gray-800">
+                    <td className="py-4 px-5 align-middle">
+                      <div className="space-y-1.5">
+                        {exp.tesistas.map((t) => (
+                          <div key={t.id} className="leading-snug">
+                            <span
+                              className={`font-medium ${
+                                t.estado === 'DESISTIDO'
+                                  ? 'text-gray-400 line-through'
+                                  : 'text-gray-900'
+                              }`}
+                            >
                               {t.persona.nombreCompleto}
                             </span>
                             {t.persona.codigoUniversitario && (
-                              <span className="font-mono text-[10px] text-gray-500 ml-1.5">
+                              <span className="font-mono text-xs text-gray-500 ml-1.5">
                                 ({t.persona.codigoUniversitario})
                               </span>
                             )}
                           </div>
-                          <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                              t.estado === 'TITULADO'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : t.estado === 'APTO'
-                                  ? 'bg-purple-100 text-purple-800'
-                                  : t.estado === 'DESISTIDO'
-                                    ? 'bg-rose-100 text-rose-800 line-through'
-                                    : 'bg-blue-50 text-blue-700'
-                            }`}
-                          >
-                            {t.estado}
-                          </span>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </td>
 
-                    <td className="py-3.5 px-4 align-top max-w-xs">
+                    <td className="py-4 px-5 align-middle max-w-md">
                       {exp.tituloActual ? (
-                        <p className="text-gray-800 font-medium line-clamp-2">
+                        <p className="text-gray-700 leading-snug line-clamp-2">
                           {exp.tituloActual}
                         </p>
                       ) : (
-                        <span className="text-gray-400 italic">
-                          Pendiente de Paso 2 (Dictamen de Proyecto)
+                        <span className="text-gray-400 italic text-xs">
+                          Pendiente de Dictamen de Proyecto
                         </span>
                       )}
                     </td>
 
-                    <td className="py-3.5 px-4 align-top">
-                      <span
-                        className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                          exp.estado === 'EN_PROCESO'
-                            ? 'bg-blue-100 text-blue-800'
-                            : exp.estado === 'FINALIZADO'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-rose-100 text-rose-800'
-                        }`}
-                      >
-                        {exp.estado.replace('_', ' ')}
-                      </span>
-                    </td>
-
-                    <td className="py-3.5 px-4 align-top text-right">
+                    <td className="py-4 px-5 align-middle text-right">
                       <Link
                         href={`/dashboard/expedientes/${exp.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E73BE] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#175B96] transition"
+                        title={
+                          exp.estado === 'EN_PROCESO'
+                            ? `Continuar con Paso ${exp.pasoActual}: ${accion.etiqueta}`
+                            : `Abrir expediente ${exp.codigoExpediente}`
+                        }
+                        className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-[13px] font-semibold transition-all whitespace-nowrap ${accion.claseBoton}`}
                       >
-                        <span>Gestionar 7 Pasos</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${accion.clasePunto}`}
+                        />
+                        <span>{accion.etiqueta}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                       </Link>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -1082,7 +1161,7 @@ export default function ExpedientesListPage() {
       {modalAbierto && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden my-6">
-            <div className="bg-[#1E73BE] text-white px-6 py-4 flex items-center justify-between">
+            <div className="bg-[#123C6A] text-white px-6 py-4 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold">
                   Aperturar Nuevo Expediente de Titulación

@@ -486,7 +486,7 @@ export default function DocentesCatalogoPage() {
                 onClick={() => setModoVista('CATALOGO')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition ${
                   modoVista === 'CATALOGO'
-                    ? 'bg-[#1E73BE] text-white'
+                    ? 'bg-[#123C6A] text-white'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -497,7 +497,7 @@ export default function DocentesCatalogoPage() {
                 onClick={() => setModoVista('EMBUDO')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
                   modoVista === 'EMBUDO'
-                    ? 'bg-[#1E73BE] text-white'
+                    ? 'bg-[#123C6A] text-white'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -510,7 +510,7 @@ export default function DocentesCatalogoPage() {
               <button
                 type="button"
                 onClick={abrirModalCrear}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Registrar Docente</span>

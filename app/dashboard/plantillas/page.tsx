@@ -543,7 +543,7 @@ export default function PlantillasResolucionPage() {
               type="button"
               disabled={!detalle || previsualizando}
               onClick={() => void handlePrevisualizar()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#175B96] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] disabled:opacity-50 transition-colors"
             >
               {previsualizando ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

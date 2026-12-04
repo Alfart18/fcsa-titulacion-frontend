@@ -313,7 +313,7 @@ export default function AuditoriaGlobalPage() {
                   onClick={() => cambiarOrigen('identidad')}
                   className={`px-3.5 py-1.5 rounded-xl font-semibold transition-colors ${
                     origen === 'identidad'
-                      ? 'bg-[#1E73BE] text-white shadow-xs'
+                      ? 'bg-[#123C6A] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
@@ -324,7 +324,7 @@ export default function AuditoriaGlobalPage() {
                   onClick={() => cambiarOrigen('titulacion')}
                   className={`px-3.5 py-1.5 rounded-xl font-semibold transition-colors ${
                     origen === 'titulacion'
-                      ? 'bg-[#1E73BE] text-white shadow-xs'
+                      ? 'bg-[#123C6A] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >

@@ -3,6 +3,9 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --uac-navy: #123c6a;
+  --uac-navy-hover: #0d2d50;
+  --uac-sky: #86e5fc;
 }
 
 @theme inline {
@@ -64,7 +67,7 @@ body {
   a:focus-visible,
   select:focus-visible,
   summary:focus-visible {
-    outline: 2px solid #1e73be;
+    outline: 2px solid #123c6a;
     outline-offset: 2px;
   }
 }
