@@ -416,8 +416,54 @@ export default function ExpedientesListPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setUsuario(obtenerUsuarioSesion());
+      const sesionActual = obtenerUsuarioSesion();
+      setUsuario(sesionActual);
       void cargarEscuelas();
+
+      // Si llega desde Inicio con un código ya validado (?crearCodigo=...), abre directo el formulario
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        const crearCodigo = params.get('crearCodigo')?.trim().toUpperCase();
+        const puedeCrear =
+          sesionActual?.rol === 'ADMIN' ||
+          sesionActual?.rol === 'SECRETARIA_ACADEMICA' ||
+          sesionActual?.rol === 'ADMINISTRATIVO';
+
+        if (crearCodigo && REGEX_CODIGO_UNIVERSITARIO.test(crearCodigo) && puedeCrear) {
+          router.replace('/dashboard/expedientes');
+          setCodigoVerificar(crearCodigo);
+          setExpedienteDuplicado(null);
+          setDuplicadoT2(null);
+          setEsColectivo(false);
+          setPasoInicial(1);
+          setT2({ ...TESISTA_VACIO });
+          setModalAbierto(true);
+          setVerificandoCodigo(true);
+
+          void (async () => {
+            try {
+              const dup = await buscarExpedienteActivoPorCodigo(crearCodigo);
+              if (dup) {
+                setExpedienteDuplicado(dup);
+                setFaseModal('VALIDAR_CODIGO');
+                return;
+              }
+              const p1 = await buscarPersonaPorCodigo(crearCodigo);
+              setT1({
+                nombres: p1?.nombres || '',
+                apellidoPaterno: p1?.apellidoPaterno || '',
+                apellidoMaterno: p1?.apellidoMaterno || '',
+                codigoUniversitario: crearCodigo,
+                telefono: p1?.telefono || '',
+              });
+              setEstudiantesAutocompletados(Boolean(p1));
+              setFaseModal('FORMULARIO');
+            } finally {
+              setVerificandoCodigo(false);
+            }
+          })();
+        }
+      }
     }, 0);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

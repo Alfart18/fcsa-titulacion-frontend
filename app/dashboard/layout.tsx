@@ -181,6 +181,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                   src="/logo-fcsa.png"
                   alt="Logo Facultad de Ciencias de la Salud - UAC"
                   fill
+                  sizes="96px"
                   className="object-contain"
                   priority
                 />
