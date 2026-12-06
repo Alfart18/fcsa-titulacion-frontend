@@ -12,7 +12,6 @@ import {
   Users,
   User,
   X,
-  ShieldCheck,
   Loader2,
   RefreshCw,
   ChevronLeft,
@@ -1202,61 +1201,93 @@ export default function ExpedientesListPage() {
       </div>
 
       {/* =================================================================== */}
-      {/* MODAL DE APERTURA DE NUEVO EXPEDIENTE (CON BLINDAJE DE GRADO/TÍTULO)*/}
+      {/* MODAL DE NUEVO EXPEDIENTE (ESTILO RESUMEN GENERAL + CELESTE UAC)    */}
       {/* =================================================================== */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 overflow-hidden my-6">
-            <div className="bg-[#123C6A] text-white px-6 py-4 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold">
-                  Aperturar Nuevo Expediente de Titulación
-                </h3>
-                <p className="text-[11px] text-blue-200">
-                  {faseModal === 'VALIDAR_CODIGO'
-                    ? 'Paso previo: valida el código universitario para evitar expedientes duplicados'
-                    : 'El código correlativo anual (EXP-AAAA-NNNN) se asigna con bloqueo atómico'}
-                </p>
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setModalAbierto(false)}
+        >
+          <div
+            className={`bg-white rounded-2xl w-full shadow-xl border border-gray-200 overflow-hidden my-6 transition-all ${
+              faseModal === 'VALIDAR_CODIGO' ? 'max-w-xl' : 'max-w-2xl'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Franja superior sutil de los 7 colores UAC */}
+            <div className="grid grid-cols-7 h-[3px] w-full" aria-hidden="true">
+              <span className="bg-[#E53935]" />
+              <span className="bg-[#FB8C00]" />
+              <span className="bg-[#FDD835]" />
+              <span className="bg-[#43A047]" />
+              <span className="bg-[#29B6F6]" />
+              <span className="bg-[#123C6A]" />
+              <span className="bg-[#6A1B9A]" />
+            </div>
+
+            {/* Cabecera blanca limpia estilo Resumen General */}
+            <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                  <FolderPlus className="w-5 h-5 text-[#123C6A]" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#123C6A]">
+                    {faseModal === 'VALIDAR_CODIGO'
+                      ? 'Gestionar Expediente'
+                      : 'Nuevo Expediente'}
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    {faseModal === 'VALIDAR_CODIGO'
+                      ? 'Consulta el estado del trámite por código universitario'
+                      : 'Completa los datos para registrar el expediente'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setModalAbierto(false)}
-                className="text-blue-200 hover:text-white"
+                className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-1.5 rounded-xl transition-colors"
+                aria-label="Cerrar"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {faseModal === 'VALIDAR_CODIGO' ? (
-              <div className="p-6 space-y-5 text-xs max-h-[82vh] overflow-y-auto">
+              <div className="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
                 {expedienteDuplicado ? (
-                  <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-center space-y-4 shadow-sm">
-                    <div className="mx-auto w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
-                      <AlertTriangle className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-1">
-                      <h4 className="text-base font-bold text-gray-900">
-                        Este estudiante ya cuenta con un expediente activo
-                      </h4>
-                      <p className="text-xs text-gray-600 max-w-md mx-auto">
-                        No es necesario crear un expediente nuevo. Puedes ingresar directamente al expediente en curso para continuar con el siguiente paso.
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-white border border-amber-200 p-4 text-left grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-gray-400 block">
-                          Expediente Existente
+                  <div className="space-y-5">
+                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-gray-500">
+                          Expediente en curso
                         </span>
-                        <span className="font-mono text-sm font-extrabold text-[#1E73BE]">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#86E5FC]/40 text-[#123C6A] font-mono text-xs font-bold">
                           {expedienteDuplicado.expediente.codigoExpediente}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-gray-400 block">
-                          Etapa Actual
-                        </span>
-                        <span className="font-bold text-gray-900">
+
+                      <div className="space-y-1">
+                        {expedienteDuplicado.expediente.tesistas.map((t) => (
+                          <p key={t.id} className="text-sm font-bold text-gray-900">
+                            {t.persona.nombreCompleto}{' '}
+                            <span className="font-mono text-xs font-normal text-gray-500">
+                              ({t.persona.codigoUniversitario})
+                            </span>
+                          </p>
+                        ))}
+                        <p className="text-xs text-gray-500">
+                          {expedienteDuplicado.expediente.escuelaProfesional.nombre.replace(
+                            'Escuela Profesional de ',
+                            '',
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="pt-2.5 border-t border-gray-200/70 flex items-center justify-between text-xs">
+                        <span className="text-gray-500">Etapa actual</span>
+                        <span className="font-semibold text-[#123C6A]">
                           {PASOS_EXPEDIENTE.find(
                             (p) =>
                               p.numero ===
@@ -1265,32 +1296,19 @@ export default function ExpedientesListPage() {
                             `Paso ${expedienteDuplicado.expediente.pasoActual}`}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-gray-400 block">
-                          Tesista(s) del Expediente ({expedienteDuplicado.expediente.cantidadTesistas})
-                        </span>
-                        <div className="font-semibold text-gray-900 space-y-0.5 mt-0.5">
-                          {expedienteDuplicado.expediente.tesistas.map((t) => (
-                            <p key={t.id}>
-                              {t.persona.nombreCompleto}{' '}
-                              <span className="font-mono text-[10px] text-gray-500">
-                                ({t.persona.codigoUniversitario})
-                              </span>
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-bold uppercase text-gray-400 block">
-                          Escuela Profesional
-                        </span>
-                        <span className="font-semibold text-gray-800">
-                          {expedienteDuplicado.expediente.escuelaProfesional.nombre}
-                        </span>
-                      </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpedienteDuplicado(null);
+                          setCodigoVerificar('');
+                        }}
+                        className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                      >
+                        Otro código
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -1298,69 +1316,59 @@ export default function ExpedientesListPage() {
                           setModalAbierto(false);
                           router.push(`/dashboard/expedientes/${targetId}`);
                         }}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E73BE] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#175B96] transition-colors"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#00BCE4] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
                       >
-                        <span>
-                          Ir al expediente {expedienteDuplicado.expediente.codigoExpediente}
-                        </span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setExpedienteDuplicado(null);
-                          setCodigoVerificar('');
-                        }}
-                        className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-100 transition-colors"
-                      >
-                        Verificar otro código
+                        <span>Continuar expediente</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleVerificarCodigo} className="space-y-4">
-                    <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-3.5 text-[11px] text-blue-900">
-                      Ingresa el <b>Código Universitario</b> del estudiante (basta un solo código, incluso en tesis colectivas). Si ya pertenece a un expediente activo, te llevaremos directo a él; si no, abriremos el formulario de apertura.
-                    </div>
-
-                    <div>
-                      <label className="block font-bold uppercase text-gray-700 mb-1.5">
-                        Código Universitario del Estudiante *
+                  <form onSubmit={handleVerificarCodigo} className="space-y-5">
+                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2">
+                      <label className="block text-xs font-semibold text-gray-700">
+                        Código Universitario
                       </label>
-                      <input
-                        type="text"
-                        required
-                        autoFocus
-                        maxLength={10}
-                        value={codigoVerificar}
-                        onChange={(e) => setCodigoVerificar(e.target.value)}
-                        placeholder="Ej. 019100452A (9 dígitos + 1 letra)"
-                        className="w-full rounded-lg border border-gray-300 p-2.5 text-sm font-mono uppercase bg-white focus:border-[#1E73BE] focus:outline-none"
-                      />
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          required
+                          autoFocus
+                          maxLength={10}
+                          value={codigoVerificar}
+                          onChange={(e) => setCodigoVerificar(e.target.value.toUpperCase())}
+                          placeholder="Ej. 019100452A"
+                          className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-2.5 text-sm font-mono uppercase tracking-wider text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:outline-none transition-colors"
+                        />
+                      </div>
+                      <p className="text-[11px] text-gray-500">
+                        9 dígitos seguidos de la letra final (basta un código en tesis colectivas).
+                      </p>
                     </div>
 
-                    <div className="flex justify-end gap-2.5 pt-3 border-t border-gray-200">
+                    <div className="flex items-center justify-end gap-3 pt-1">
                       <button
                         type="button"
                         onClick={() => setModalAbierto(false)}
-                        className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-100"
+                        className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                       >
                         Cancelar
                       </button>
                       <button
                         type="submit"
                         disabled={verificandoCodigo}
-                        className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#1E73BE] text-white font-semibold hover:bg-[#175B96] disabled:opacity-60"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
                       >
                         {verificandoCodigo ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Verificando código...</span>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Consultando...</span>
                           </>
                         ) : (
                           <>
-                            <span>Verificar código y continuar</span>
-                            <ArrowRight className="w-4 h-4" />
+                            <Search className="w-3.5 h-3.5" />
+                            <span>Consultar estado</span>
                           </>
                         )}
                       </button>
@@ -1371,16 +1379,15 @@ export default function ExpedientesListPage() {
             ) : (
             <form
               onSubmit={handleCrearExpediente}
-              className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
+              className="p-6 space-y-5 text-xs max-h-[82vh] overflow-y-auto"
             >
-              {/* Banner de Código Verificado */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5">
-                <div className="flex items-center gap-2 text-emerald-900">
+              {/* Resumen del código consultado */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 border border-gray-100 px-4 py-3">
+                <div className="flex items-center gap-2 text-gray-700">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
-                    Código verificado sin expediente activo:{' '}
-                    <b className="font-mono">{t1.codigoUniversitario}</b>
-                    {estudiantesAutocompletados ? ' (datos autocompletados)' : ''}
+                    Código <b className="font-mono text-[#123C6A]">{t1.codigoUniversitario}</b> listo para apertura
+                    {estudiantesAutocompletados ? ' · datos precargados' : ''}
                   </span>
                 </div>
                 <button
@@ -1389,87 +1396,78 @@ export default function ExpedientesListPage() {
                     setExpedienteDuplicado(null);
                     setFaseModal('VALIDAR_CODIGO');
                   }}
-                  className="text-[11px] font-bold text-[#1E73BE] hover:underline"
+                  className="text-xs font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
                 >
                   Cambiar código
                 </button>
               </div>
 
-              {/* Paso inicial del expediente (1 al 7) */}
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <label className="block font-bold uppercase text-gray-800">
-                  1. ¿En qué paso se encuentra el expediente?
-                </label>
-                <select
-                  value={pasoInicial}
-                  onChange={(e) => setPasoInicial(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 p-2.5 text-xs font-semibold text-gray-900 bg-white focus:border-[#1E73BE] focus:outline-none"
-                >
-                  {PASOS_EXPEDIENTE.map((p) => (
-                    <option key={p.numero} value={p.numero}>
-                      {p.titulo}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[11px] text-[#1E73BE] font-medium">
-                  {PASOS_EXPEDIENTE.find((p) => p.numero === pasoInicial)?.descripcion}
-                </p>
-              </div>
-
-              {/* Selección de Escuela Profesional */}
-              <div>
-                <label className="block font-bold uppercase text-gray-700 mb-1.5">
-                  2. Escuela Profesional
-                </label>
-                <select
-                  value={escuelaSeleccionadaId}
-                  onChange={(e) =>
-                    setEscuelaSeleccionadaId(Number(e.target.value))
-                  }
-                  className="w-full rounded-lg border border-gray-300 p-2.5 text-xs font-semibold text-gray-900 bg-white focus:border-[#1E73BE] focus:outline-none"
-                >
-                  {escuelas.map((esc) => (
-                    <option key={esc.id} value={esc.id}>
-                      {esc.nombre} ({esc.siglasDocumento})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Bloque Blindado de Autocompletado en Servidor (Solo Lectura) */}
-              {escuelaSeleccionadaObj && (
-                <div className="bg-blue-50/80 border border-blue-200 rounded-xl p-3.5 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[#1E73BE] font-bold text-[11px]">
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>
-                      Datos Oficiales Derivados en Backend (Protegidos contra alteración):
-                    </span>
+              {/* 1. Etapa inicial y Escuela Profesional */}
+              <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Paso inicial del expediente
+                    </label>
+                    <select
+                      value={pasoInicial}
+                      onChange={(e) => setPasoInicial(Number(e.target.value))}
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-900 bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                    >
+                      {PASOS_EXPEDIENTE.map((p) => (
+                        <option key={p.numero} value={p.numero}>
+                          {p.titulo}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Escuela Profesional
+                    </label>
+                    <select
+                      value={escuelaSeleccionadaId}
+                      onChange={(e) =>
+                        setEscuelaSeleccionadaId(Number(e.target.value))
+                      }
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-medium text-gray-900 bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                    >
+                      {escuelas.map((esc) => (
+                        <option key={esc.id} value={esc.id}>
+                          {esc.nombre.replace('Escuela Profesional de ', '')} ({esc.siglasDocumento})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {escuelaSeleccionadaObj && (
+                  <div className="pt-3 border-t border-gray-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
-                      <span className="text-gray-500 block">
-                        Grado de Bachiller:
+                      <span className="text-[11px] text-gray-500 block">
+                        Grado de Bachiller
                       </span>
-                      <span className="font-bold text-gray-900">
+                      <span className="font-semibold text-gray-900">
                         {escuelaSeleccionadaObj.gradoBachiller}
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-500 block">
-                        Título Profesional a Otorgar:
+                      <span className="text-[11px] text-gray-500 block">
+                        Título Profesional
                       </span>
-                      <span className="font-bold text-gray-900">
+                      <span className="font-semibold text-gray-900">
                         {escuelaSeleccionadaObj.tituloProfesional}
                       </span>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
 
-              {/* Modalidad: 1 o 2 Tesistas */}
+              {/* 2. Modalidad: 1 o 2 Tesistas */}
               <div>
-                <label className="block font-bold uppercase text-gray-700 mb-1.5">
-                  3. Modalidad de Integrantes
+                <label className="block text-xs font-semibold text-gray-700 mb-2">
+                  Modalidad de tesistas
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -1478,38 +1476,38 @@ export default function ExpedientesListPage() {
                       setEsColectivo(false);
                       setDuplicadoT2(null);
                     }}
-                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border font-semibold transition ${
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all ${
                       !esColectivo
-                        ? 'bg-[#1E73BE] text-white border-[#1E73BE]'
-                        : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                        ? 'bg-[#EBF9FF] text-[#123C6A] border-[#00BCE4]'
+                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                     }`}
                   >
                     <User className="w-4 h-4" />
-                    <span>Individual (1 Tesista)</span>
+                    <span>Individual (1 tesista)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setEsColectivo(true)}
-                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border font-semibold transition ${
+                    className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all ${
                       esColectivo
-                        ? 'bg-[#1E73BE] text-white border-[#1E73BE]'
-                        : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                        ? 'bg-[#EBF9FF] text-[#123C6A] border-[#00BCE4]'
+                        : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                     }`}
                   >
                     <Users className="w-4 h-4" />
-                    <span>Tesis Colectiva (2 Tesistas)</span>
+                    <span>Colectiva (2 tesistas)</span>
                   </button>
                 </div>
               </div>
 
               {/* Datos del Tesista 1 */}
-              <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
-                <p className="font-bold text-gray-800">
-                  Datos del Tesista 1 (Obligatorio)
+              <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-3">
+                <p className="text-xs font-bold text-[#123C6A]">
+                  Tesista 1
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] text-gray-600 mb-1">
+                    <label className="block text-[11px] font-medium text-gray-600 mb-1">
                       Nombres *
                     </label>
                     <input
@@ -1521,11 +1519,11 @@ export default function ExpedientesListPage() {
                         setT1((prev) => ({ ...prev, nombres: e.target.value }))
                       }
                       placeholder="Ej. LUZ PAOLA"
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase bg-white"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-gray-600 mb-1">
+                    <label className="block text-[11px] font-medium text-gray-600 mb-1">
                       Apellido Paterno *
                     </label>
                     <input
@@ -1540,11 +1538,11 @@ export default function ExpedientesListPage() {
                         }))
                       }
                       placeholder="Ej. CAHUASCANCO"
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase bg-white"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-gray-600 mb-1">
+                    <label className="block text-[11px] font-medium text-gray-600 mb-1">
                       Apellido Materno *
                     </label>
                     <input
@@ -1559,14 +1557,14 @@ export default function ExpedientesListPage() {
                         }))
                       }
                       placeholder="Ej. ATAYUPANQUI"
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase bg-white"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] text-gray-600 mb-1">
-                      Código Universitario (9 dígitos + 1 letra) *
+                    <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                      Código Universitario *
                     </label>
                     <input
                       type="text"
@@ -1575,12 +1573,12 @@ export default function ExpedientesListPage() {
                       maxLength={10}
                       value={t1.codigoUniversitario}
                       placeholder="Ej. 019100452A"
-                      className="w-full rounded-lg border border-gray-200 p-2 text-xs font-mono uppercase bg-gray-100 text-gray-700 cursor-not-allowed"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono uppercase bg-gray-100/80 text-gray-600 cursor-not-allowed"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-gray-600 mb-1">
-                      Teléfono (Opcional)
+                    <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                      Teléfono (opcional)
                     </label>
                     <input
                       type="text"
@@ -1590,7 +1588,7 @@ export default function ExpedientesListPage() {
                         setT1((prev) => ({ ...prev, telefono: e.target.value }))
                       }
                       placeholder="Ej. 984123456"
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -1598,13 +1596,13 @@ export default function ExpedientesListPage() {
 
               {/* Datos del Tesista 2 (Si es Colectivo) */}
               {esColectivo && (
-                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
-                  <p className="font-bold text-gray-800">
-                    Datos del Tesista 2 (Tesis Colectiva)
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Tesista 2
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Nombres *
                       </label>
                       <input
@@ -1616,11 +1614,11 @@ export default function ExpedientesListPage() {
                           setT2((prev) => ({ ...prev, nombres: e.target.value }))
                         }
                         placeholder="Ej. NURIA"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Apellido Paterno *
                       </label>
                       <input
@@ -1635,11 +1633,11 @@ export default function ExpedientesListPage() {
                           }))
                         }
                         placeholder="Ej. FLORES"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Apellido Materno *
                       </label>
                       <input
@@ -1654,18 +1652,18 @@ export default function ExpedientesListPage() {
                           }))
                         }
                         placeholder="Ej. CÉSPEDES"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1 flex items-center justify-between">
-                        <span>Código Universitario (9 dígitos + 1 letra) *</span>
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1 flex items-center justify-between">
+                        <span>Código Universitario *</span>
                         {verificandoT2 && (
-                          <span className="inline-flex items-center gap-1 text-[#1E73BE] text-[10px]">
+                          <span className="inline-flex items-center gap-1 text-[#00A5C9] text-[10px]">
                             <Loader2 className="w-3 h-3 animate-spin" />
-                            Verificando...
+                            Consultando...
                           </span>
                         )}
                       </label>
@@ -1676,12 +1674,12 @@ export default function ExpedientesListPage() {
                         value={t2.codigoUniversitario}
                         onChange={(e) => void handleCambioCodigoT2(e.target.value)}
                         placeholder="Ej. 019100819K"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono uppercase bg-white focus:border-[#1E73BE] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
-                        Teléfono (Opcional)
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                        Teléfono (opcional)
                       </label>
                       <input
                         type="text"
@@ -1691,17 +1689,17 @@ export default function ExpedientesListPage() {
                           setT2((prev) => ({ ...prev, telefono: e.target.value }))
                         }
                         placeholder="Ej. 984654321"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
                   {duplicadoT2 && (
-                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <div className="flex items-center gap-2 text-amber-900">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                    <div className="rounded-xl border border-gray-200 bg-white p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2 text-gray-700">
+                        <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
                         <span>
-                          <b>{duplicadoT2.tesistaNombre}</b> ya tiene el expediente activo{' '}
-                          <b className="font-mono">{duplicadoT2.expediente.codigoExpediente}</b>.
+                          <b>{duplicadoT2.tesistaNombre}</b> ya tiene el expediente{' '}
+                          <b className="font-mono text-[#123C6A]">{duplicadoT2.expediente.codigoExpediente}</b>.
                         </span>
                       </div>
                       <button
@@ -1711,9 +1709,9 @@ export default function ExpedientesListPage() {
                           setModalAbierto(false);
                           router.push(`/dashboard/expedientes/${targetId}`);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#1E73BE] px-3 py-1.5 font-bold text-white hover:bg-[#175B96]"
+                        className="inline-flex items-center gap-1 rounded-xl bg-[#00BCE4] px-3 py-1.5 font-semibold text-white hover:bg-[#00A5C9] transition-colors"
                       >
-                        <span>Ir al expediente</span>
+                        <span>Continuar</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1725,13 +1723,13 @@ export default function ExpedientesListPage() {
               {/* ANTECEDENTES HISTÓRICOS SEGÚN EL PASO SELECCIONADO (2..7) */}
               {/* ========================================================= */}
               {pasoInicial >= 2 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
-                  <p className="font-bold text-amber-900">
-                    Antecedente Paso 1 — Resolución de Asesor (Histórica) *
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Antecedente Paso 1 — Resolución de Asesor *
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         N° Resolución de Asesor *
                       </label>
                       <input
@@ -1741,11 +1739,11 @@ export default function ExpedientesListPage() {
                         value={histAsesorNum}
                         onChange={(e) => setHistAsesorNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0123"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Fecha de Emisión *
                       </label>
                       <input
@@ -1753,19 +1751,19 @@ export default function ExpedientesListPage() {
                         required
                         value={histAsesorFecha}
                         onChange={(e) => setHistAsesorFecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Docente Asesor (Catálogo)
                       </label>
                       <select
                         value={histAsesorId}
                         onChange={(e) => setHistAsesorId(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1777,8 +1775,8 @@ export default function ExpedientesListPage() {
                     </div>
                     {!histAsesorId && (
                       <div>
-                        <label className="block text-[11px] text-gray-600 mb-1">
-                          Nombre del Asesor (si no está en catálogo) *
+                        <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                          Nombre del Asesor *
                         </label>
                         <input
                           type="text"
@@ -1787,7 +1785,7 @@ export default function ExpedientesListPage() {
                           value={histAsesorNombre}
                           onChange={(e) => setHistAsesorNombre(e.target.value)}
                           placeholder="Ej. Dr. Juan Pérez Quispe"
-                          className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                         />
                       </div>
                     )}
@@ -1796,13 +1794,13 @@ export default function ExpedientesListPage() {
               )}
 
               {pasoInicial >= 3 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
-                  <p className="font-bold text-amber-900">
-                    Antecedente Paso 2 — Resolución de Dictamen (Histórica) *
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Antecedente Paso 2 — Resolución de Dictamen *
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         N° Resolución de Dictamen *
                       </label>
                       <input
@@ -1812,11 +1810,11 @@ export default function ExpedientesListPage() {
                         value={histDictNum}
                         onChange={(e) => setHistDictNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0245"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Fecha de Emisión *
                       </label>
                       <input
@@ -1824,12 +1822,12 @@ export default function ExpedientesListPage() {
                         required
                         value={histDictFecha}
                         onChange={(e) => setHistDictFecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] text-gray-600 mb-1">
+                    <label className="block text-[11px] font-medium text-gray-600 mb-1">
                       Título de la Tesis *
                     </label>
                     <input
@@ -1839,18 +1837,18 @@ export default function ExpedientesListPage() {
                       value={histTituloTesis}
                       onChange={(e) => setHistTituloTesis(e.target.value)}
                       placeholder="Título oficial aprobado en el Dictamen"
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Dictaminante 1 (Catálogo)
                       </label>
                       <select
                         value={histDict1Id}
                         onChange={(e) => setHistDict1Id(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1867,18 +1865,18 @@ export default function ExpedientesListPage() {
                           value={histDict1Nombre}
                           onChange={(e) => setHistDict1Nombre(e.target.value)}
                           placeholder="Nombre completo Dictaminante 1 *"
-                          className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white mt-1.5"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white mt-2 focus:border-[#123C6A] focus:outline-none"
                         />
                       )}
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Dictaminante 2 (Catálogo)
                       </label>
                       <select
                         value={histDict2Id}
                         onChange={(e) => setHistDict2Id(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1895,7 +1893,7 @@ export default function ExpedientesListPage() {
                           value={histDict2Nombre}
                           onChange={(e) => setHistDict2Nombre(e.target.value)}
                           placeholder="Nombre completo Dictaminante 2 *"
-                          className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white mt-1.5"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white mt-2 focus:border-[#123C6A] focus:outline-none"
                         />
                       )}
                     </div>
@@ -1904,13 +1902,13 @@ export default function ExpedientesListPage() {
               )}
 
               {pasoInicial >= 4 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
-                  <p className="font-bold text-amber-900">
-                    Antecedente Paso 3 — Resolución de Inscripción (Histórica) *
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Antecedente Paso 3 — Resolución de Inscripción *
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         N° Resolución de Inscripción *
                       </label>
                       <input
@@ -1920,11 +1918,11 @@ export default function ExpedientesListPage() {
                         value={histInscNum}
                         onChange={(e) => setHistInscNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0310"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Fecha de Emisión *
                       </label>
                       <input
@@ -1932,7 +1930,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histInscFecha}
                         onChange={(e) => setHistInscFecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1940,13 +1938,13 @@ export default function ExpedientesListPage() {
               )}
 
               {pasoInicial >= 5 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
-                  <p className="font-bold text-amber-900">
-                    Antecedente Paso 4 — Resolución de Tercer Dictaminante (Histórica) *
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Antecedente Paso 4 — Resolución de Tercer Dictaminante *
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         N° Resolución 3er Dictaminante *
                       </label>
                       <input
@@ -1956,11 +1954,11 @@ export default function ExpedientesListPage() {
                         value={histTercerDictNum}
                         onChange={(e) => setHistTercerDictNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0412"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Fecha de Emisión *
                       </label>
                       <input
@@ -1968,19 +1966,19 @@ export default function ExpedientesListPage() {
                         required
                         value={histTercerDictFecha}
                         onChange={(e) => setHistTercerDictFecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Tercer Dictaminante (Catálogo)
                       </label>
                       <select
                         value={histDict3Id}
                         onChange={(e) => setHistDict3Id(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1992,7 +1990,7 @@ export default function ExpedientesListPage() {
                     </div>
                     {!histDict3Id && (
                       <div>
-                        <label className="block text-[11px] text-gray-600 mb-1">
+                        <label className="block text-[11px] font-medium text-gray-600 mb-1">
                           Nombre del 3er Dictaminante *
                         </label>
                         <input
@@ -2002,7 +2000,7 @@ export default function ExpedientesListPage() {
                           value={histDict3Nombre}
                           onChange={(e) => setHistDict3Nombre(e.target.value)}
                           placeholder="Ej. Dra. María López"
-                          className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                         />
                       </div>
                     )}
@@ -2011,13 +2009,13 @@ export default function ExpedientesListPage() {
               )}
 
               {pasoInicial >= 6 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
-                  <p className="font-bold text-amber-900">
-                    Antecedente Paso 5 — Resolución de Apto CF (Histórica) *
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Antecedente Paso 5 — Resolución de Apto CF *
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         N° Res. Apto CF {esColectivo ? '(Tesista 1)' : ''} *
                       </label>
                       <input
@@ -2027,11 +2025,11 @@ export default function ExpedientesListPage() {
                         value={histApto1Num}
                         onChange={(e) => setHistApto1Num(e.target.value)}
                         placeholder="Ej. RES-CF-2025-0088"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Fecha de Emisión *
                       </label>
                       <input
@@ -2039,15 +2037,15 @@ export default function ExpedientesListPage() {
                         required
                         value={histApto1Fecha}
                         onChange={(e) => setHistApto1Fecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                   </div>
                   {esColectivo && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-amber-200/70">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-gray-200/70">
                       <div>
-                        <label className="block text-[11px] text-gray-600 mb-1">
-                          N° Res. Apto CF Tesista 2 (opcional si comparten la misma)
+                        <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                          N° Res. Apto CF Tesista 2 (opcional)
                         </label>
                         <input
                           type="text"
@@ -2055,11 +2053,11 @@ export default function ExpedientesListPage() {
                           value={histApto2Num}
                           onChange={(e) => setHistApto2Num(e.target.value)}
                           placeholder="Ej. RES-CF-2025-0089"
-                          className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] text-gray-600 mb-1">
+                        <label className="block text-[11px] font-medium text-gray-600 mb-1">
                           Fecha de Emisión Tesista 2
                         </label>
                         <input
@@ -2067,7 +2065,7 @@ export default function ExpedientesListPage() {
                           required={Boolean(histApto2Num.trim())}
                           value={histApto2Fecha}
                           onChange={(e) => setHistApto2Fecha(e.target.value)}
-                          className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -2076,13 +2074,13 @@ export default function ExpedientesListPage() {
               )}
 
               {pasoInicial >= 7 && (
-                <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5">
-                  <p className="font-bold text-amber-900">
-                    Antecedente Paso 6 — Resolución de Fecha y Hora (Histórica) *
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-200/80 space-y-3">
+                  <p className="text-xs font-bold text-[#123C6A]">
+                    Antecedente Paso 6 — Resolución de Fecha y Hora *
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         N° Resolución Fecha y Hora *
                       </label>
                       <input
@@ -2092,11 +2090,11 @@ export default function ExpedientesListPage() {
                         value={histFechaHoraNum}
                         onChange={(e) => setHistFechaHoraNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0520"
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-mono bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Fecha de Emisión *
                       </label>
                       <input
@@ -2104,25 +2102,25 @@ export default function ExpedientesListPage() {
                         required
                         value={histFechaHoraFecha}
                         onChange={(e) => setHistFechaHoraFecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
-                        Fecha Sustentación (Opcional)
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                        Fecha Sustentación (opcional)
                       </label>
                       <input
                         type="date"
                         value={histSustFecha}
                         onChange={(e) => setHistSustFecha(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
-                        Hora (Opcional)
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
+                        Hora (opcional)
                       </label>
                       <input
                         type="text"
@@ -2130,11 +2128,11 @@ export default function ExpedientesListPage() {
                         value={histSustHora}
                         onChange={(e) => setHistSustHora(e.target.value)}
                         placeholder="Ej. 10:00 a.m."
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-gray-600 mb-1">
+                      <label className="block text-[11px] font-medium text-gray-600 mb-1">
                         Modalidad
                       </label>
                       <select
@@ -2144,7 +2142,7 @@ export default function ExpedientesListPage() {
                             e.target.value as 'PRESENCIAL' | 'VIRTUAL',
                           )
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
                       >
                         <option value="PRESENCIAL">PRESENCIAL</option>
                         <option value="VIRTUAL">VIRTUAL</option>
@@ -2154,26 +2152,26 @@ export default function ExpedientesListPage() {
                 </div>
               )}
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-gray-200">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => setModalAbierto(false)}
-                  className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-100"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardandoExp}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#1E73BE] text-white font-semibold hover:bg-[#175B96] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
                 >
                   {guardandoExp ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Generando Expediente...</span>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Creando expediente...</span>
                     </>
                   ) : (
-                    <span>Crear Expediente</span>
+                    <span>Crear expediente</span>
                   )}
                 </button>
               </div>
