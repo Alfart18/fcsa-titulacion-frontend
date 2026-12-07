@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PanelLeft,
+  GraduationCap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -28,6 +29,7 @@ import {
   UsuarioSesion,
 } from '@/lib/api';
 import { useSidebar } from '../sidebar-context';
+import { FranjaTahuantinsuyo } from '@/components/uac-ui';
 
 type EstadoDocente = 'ACTIVO' | 'INACTIVO' | 'CESANTE';
 
@@ -471,7 +473,7 @@ export default function DocentesCatalogoPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#123C6A] tracking-tight">
               Docentes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
@@ -510,7 +512,7 @@ export default function DocentesCatalogoPage() {
               <button
                 type="button"
                 onClick={abrirModalCrear}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Registrar Docente</span>
@@ -605,7 +607,7 @@ export default function DocentesCatalogoPage() {
               </select>
               <button
                 type="submit"
-                className="p-2 rounded-lg bg-[#1E73BE] text-white hover:bg-[#175B96]"
+                className="p-2.5 rounded-xl bg-[#123C6A] text-white hover:bg-[#0D2D50] transition-colors"
                 title="Filtrar"
               >
                 <Filter className="w-4 h-4" />
@@ -615,9 +617,9 @@ export default function DocentesCatalogoPage() {
 
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold uppercase text-gray-500">
+                  <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
                     <th className="py-3.5 px-4">Nombre Oficial para Resolución</th>
                     <th className="py-3.5 px-4">Correo / Teléfono</th>
                     <th className="py-3.5 px-4">Departamento Académico</th>
@@ -633,7 +635,7 @@ export default function DocentesCatalogoPage() {
                     <tr>
                       <td
                         colSpan={puedeCrearEditar ? 6 : 5}
-                        className="py-10 text-center text-gray-400 italic"
+                        className="py-10 text-center text-gray-400"
                       >
                         {cargando
                           ? 'Cargando catálogo de docentes...'
@@ -650,31 +652,31 @@ export default function DocentesCatalogoPage() {
                         >
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded bg-blue-50 text-[#1E73BE] font-mono font-bold text-[11px]">
+                              <span className="px-2 py-0.5 rounded-md bg-[#EBF9FF] border border-[#BAE8FA] text-[#123C6A] font-mono font-bold text-xs">
                                 {doc.gradoAcademico}
                               </span>
-                              <span className="font-bold text-gray-900">
+                              <span className="font-semibold text-gray-900">
                                 {persona.nombreCompleto}
                               </span>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3.5 px-4 text-xs">
                             <span className="font-mono text-gray-600 block">
                               {persona.correo || '—'}
                             </span>
                             {persona.telefono && (
-                              <span className="text-[10px] text-gray-400">
+                              <span className="text-[11px] text-gray-400">
                                 Tel: {persona.telefono}
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-gray-700">
+                          <td className="py-3.5 px-4 text-gray-700 text-xs">
                             {doc.departamentoAcademico.nombre.replace(
                               'Departamento Académico de ',
                               '',
                             )}
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-[#1E73BE]">
+                          <td className="py-3.5 px-4 font-semibold text-[#123C6A] text-xs">
                             {doc.escuelaProfesional.nombre.replace(
                               'Escuela Profesional de ',
                               '',
@@ -682,12 +684,12 @@ export default function DocentesCatalogoPage() {
                           </td>
                           <td className="py-3.5 px-4">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                                 doc.estado === 'ACTIVO'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : doc.estado === 'CESANTE'
-                                    ? 'bg-amber-100 text-amber-800'
-                                    : 'bg-gray-200 text-gray-700'
+                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    : 'bg-gray-100 text-gray-600 border border-gray-200'
                               }`}
                             >
                               {doc.estado === 'ACTIVO' ? (
@@ -703,9 +705,9 @@ export default function DocentesCatalogoPage() {
                               <button
                                 type="button"
                                 onClick={() => abrirModalEditar(persona)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 font-semibold hover:bg-gray-50"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
                               >
-                                <Edit3 className="w-3.5 h-3.5 text-[#1E73BE]" />
+                                <Edit3 className="w-3.5 h-3.5" />
                                 <span>Editar</span>
                               </button>
                               {puedeDesactivar && doc.estado === 'ACTIVO' && (
@@ -715,7 +717,7 @@ export default function DocentesCatalogoPage() {
                                   onClick={() =>
                                     handleDesactivarDocente(persona)
                                   }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-semibold hover:bg-rose-100 disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 disabled:opacity-50 transition-colors"
                                 >
                                   <UserX className="w-3.5 h-3.5" />
                                   <span>Desactivar</span>
@@ -772,8 +774,8 @@ export default function DocentesCatalogoPage() {
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[#1E73BE]">
-                <Sparkles className="w-4 h-4" />
+              <div className="flex items-center gap-2 text-[#123C6A]">
+                <Sparkles className="w-4 h-4 text-[#00BCE4]" />
                 <h3 className="text-sm font-bold">
                   Docentes Activos por Escuela Profesional
                 </h3>
@@ -785,13 +787,13 @@ export default function DocentesCatalogoPage() {
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <div>
-                <label className="block text-[10px] font-bold uppercase text-gray-500 mb-1">
+                <label className="block text-xs font-semibold text-gray-600 mb-1">
                   Escuela Profesional:
                 </label>
                 <select
                   value={escuelaEmbudoId}
                   onChange={(e) => setEscuelaEmbudoId(Number(e.target.value))}
-                  className="rounded-lg border border-gray-300 px-3 py-2 font-bold text-[#1E73BE] bg-blue-50/50"
+                  className="rounded-xl border border-[#BAE8FA] px-3 py-2 font-semibold text-[#123C6A] bg-[#EBF9FF]"
                 >
                   {escuelas.map((esc) => (
                     <option key={esc.id} value={esc.id}>
@@ -850,7 +852,7 @@ export default function DocentesCatalogoPage() {
                 <button
                   type="button"
                   onClick={() => setIncluirOtrosDeptos((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-[#1E73BE] hover:bg-blue-50 hover:border-blue-200 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#BAE8FA] bg-[#EBF9FF] px-4 py-2 text-xs font-semibold text-[#123C6A] hover:bg-[#D8F3FE] transition-colors"
                 >
                   <span>
                     {incluirOtrosDeptos
@@ -860,12 +862,12 @@ export default function DocentesCatalogoPage() {
                 </button>
 
                 {incluirOtrosDeptos && (
-                  <div className="rounded-xl border border-blue-200 bg-blue-50/30 p-4 space-y-3">
+                  <div className="rounded-xl border border-[#BAE8FA] bg-[#F0FBFF] p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-[#1E73BE]">
+                      <span className="text-xs font-bold text-[#123C6A]">
                         Otros docentes de la Facultad
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-100 text-[#1E73BE] font-mono text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#BAE8FA] text-[#123C6A] font-mono text-[11px] font-bold">
                         {nivelesEmbudo.nivel2.length + nivelesEmbudo.nivel3.length}
                       </span>
                     </div>
@@ -873,12 +875,12 @@ export default function DocentesCatalogoPage() {
                       {[...nivelesEmbudo.nivel2, ...nivelesEmbudo.nivel3].map((d) => (
                         <div
                           key={d.docenteId}
-                          className="p-3 rounded-lg bg-white border border-blue-200 shadow-2xs text-xs"
+                          className="p-3 rounded-lg bg-white border border-gray-200 shadow-2xs text-xs"
                         >
                           <p className="font-bold text-gray-900">
                             {d.gradoAcademico} {d.nombreCompleto}
                           </p>
-                          <p className="text-[11px] text-[#1E73BE] font-semibold mt-0.5">
+                          <p className="text-[11px] text-[#123C6A] font-semibold mt-0.5">
                             {d.escuelaProfesional.nombre}
                           </p>
                           <p className="text-[10px] text-gray-500">
@@ -896,28 +898,38 @@ export default function DocentesCatalogoPage() {
       )}
 
       {/* =================================================================== */}
-      {/* MODAL CREAR / EDITAR DOCENTE                                        */}
+      {/* MODAL CREAR / EDITAR DOCENTE (ESTILO UAC LIMPIO)                    */}
       {/* =================================================================== */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden my-6">
-            <div className="bg-[#1E73BE] text-white px-6 py-4 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold">
-                  {personaEditar
-                    ? 'Editar Ficha de Docente / Ascenso de Grado'
-                    : 'Registrar Nuevo Docente en el Catálogo FCSa'}
-                </h3>
-                <p className="text-[11px] text-blue-200">
-                  Registro integrado en el catálogo de Personas y Docentes
-                </p>
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setModalAbierto(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-gray-200 overflow-hidden my-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FranjaTahuantinsuyo />
+            <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5 text-[#123C6A]" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#123C6A]">
+                    {personaEditar ? 'Editar docente' : 'Registrar docente'}
+                  </h3>
+                  <p className="text-xs text-gray-500">
+                    Datos personales, grado académico y adscripción
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setModalAbierto(false)}
-                className="text-blue-200 hover:text-white"
+                className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -926,23 +938,23 @@ export default function DocentesCatalogoPage() {
               className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
             >
               {personaEditar && (
-                <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2.5 text-[11px] text-[#1E73BE]">
-                  <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-2.5 text-xs text-gray-600">
+                  <ShieldCheck className="w-4 h-4 text-[#123C6A] shrink-0 mt-0.5" />
                   <span>
-                    <b>Garantía de Inmutabilidad Histórica:</b> Si actualiza el grado académico (ej. de <b>Mg.</b> a <b>Dr.</b>), el nuevo grado se aplicará a las resoluciones futuras sin alterar los PDFs ni snapshots emitidos en el pasado.
+                    Si actualizas el grado académico, se aplicará solo a las nuevas resoluciones sin modificar los documentos ya emitidos.
                   </span>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
-                    Grado Académico *
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Grado académico *
                   </label>
                   <select
                     value={gradoForm}
                     onChange={(e) => setGradoForm(e.target.value)}
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs font-bold text-[#1E73BE] bg-white"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm font-semibold text-[#123C6A] focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   >
                     {opcionesGrado.map((g) => (
                       <option key={g} value={g}>
@@ -953,7 +965,7 @@ export default function DocentesCatalogoPage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Nombres *
                   </label>
                   <input
@@ -963,15 +975,15 @@ export default function DocentesCatalogoPage() {
                     value={nombresForm}
                     onChange={(e) => setNombresForm(e.target.value)}
                     placeholder="Ej. ÁNGELA LUZ"
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs uppercase"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm uppercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
-                    Apellido Paterno *
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Apellido paterno *
                   </label>
                   <input
                     type="text"
@@ -980,13 +992,13 @@ export default function DocentesCatalogoPage() {
                     value={apellidoPaternoForm}
                     onChange={(e) => setApellidoPaternoForm(e.target.value)}
                     placeholder="Ej. CABALLERO"
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs uppercase"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm uppercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
-                    Apellido Materno *
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Apellido materno *
                   </label>
                   <input
                     type="text"
@@ -995,15 +1007,15 @@ export default function DocentesCatalogoPage() {
                     value={apellidoMaternoForm}
                     onChange={(e) => setApellidoMaternoForm(e.target.value)}
                     placeholder="Ej. NÚÑEZ"
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs uppercase"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm uppercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
-                    Correo Institucional *
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Correo institucional *
                   </label>
                   <input
                     type="email"
@@ -1012,12 +1024,12 @@ export default function DocentesCatalogoPage() {
                     value={correoForm}
                     onChange={(e) => setCorreoForm(e.target.value)}
                     placeholder="docente@uandina.edu.pe"
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs font-mono lowercase"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm font-mono lowercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Teléfono
                   </label>
                   <input
@@ -1026,21 +1038,21 @@ export default function DocentesCatalogoPage() {
                     value={telefonoForm}
                     onChange={(e) => setTelefonoForm(e.target.value)}
                     placeholder="984123456"
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold uppercase text-gray-700 mb-1">
-                  Escuela Profesional Principal
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Escuela Profesional principal
                 </label>
                 <select
                   value={escuelaFormId}
                   onChange={(e) =>
                     handleCambioEscuelaForm(Number(e.target.value))
                   }
-                  className="w-full rounded-lg border border-gray-300 p-2.5 text-xs bg-white"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                 >
                   {escuelas.map((esc) => (
                     <option key={esc.id} value={esc.id}>
@@ -1051,13 +1063,13 @@ export default function DocentesCatalogoPage() {
               </div>
 
               <div>
-                <label className="block font-bold uppercase text-gray-700 mb-1">
-                  Departamento Académico de Adscripción
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Departamento Académico
                 </label>
                 <select
                   value={deptoFormId}
                   onChange={(e) => setDeptoFormId(Number(e.target.value))}
-                  className="w-full rounded-lg border border-gray-300 p-2.5 text-xs bg-white"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                 >
                   {departamentos.map((dep) => (
                     <option key={dep.id} value={dep.id}>
@@ -1069,41 +1081,35 @@ export default function DocentesCatalogoPage() {
 
               {personaEditar && (
                 <div>
-                  <label className="block font-bold uppercase text-gray-700 mb-1">
-                    Estado del Docente
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Estado del docente
                   </label>
                   <select
                     value={estadoForm}
                     onChange={(e) =>
                       setEstadoForm(e.target.value as EstadoDocente)
                     }
-                    className="w-full rounded-lg border border-gray-300 p-2.5 text-xs bg-white"
+                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
                   >
-                    <option value="ACTIVO">
-                      ACTIVO (Elegible para nuevas resoluciones)
-                    </option>
-                    <option value="INACTIVO">
-                      INACTIVO (No elegible en nuevos trámites, conserva historial)
-                    </option>
-                    <option value="CESANTE">
-                      CESANTE (Baja por cese laboral)
-                    </option>
+                    <option value="ACTIVO">Activo (elegible para nuevas resoluciones)</option>
+                    <option value="INACTIVO">Inactivo (conserva historial)</option>
+                    <option value="CESANTE">Cesante</option>
                   </select>
                 </div>
               )}
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-gray-200">
+              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => setModalAbierto(false)}
-                  className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 font-semibold hover:bg-gray-100"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardando}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#1E73BE] text-white font-semibold hover:bg-[#175B96] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
                 >
                   {guardando ? (
                     <>
@@ -1112,7 +1118,7 @@ export default function DocentesCatalogoPage() {
                     </>
                   ) : (
                     <span>
-                      {personaEditar ? 'Guardar Cambios' : 'Registrar Docente'}
+                      {personaEditar ? 'Guardar cambios' : 'Registrar docente'}
                     </span>
                   )}
                 </button>

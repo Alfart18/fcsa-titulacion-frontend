@@ -28,8 +28,28 @@ import {
   ApiError,
   descargarZipPendientesApi,
   MicroservicioDestino,
+  obtenerUsuarioSesion,
+  UsuarioSesion,
 } from '@/lib/api';
 import { useSidebar } from '../sidebar-context';
+import { mostrarEsperaGlobal } from '@/components/uac-ui';
+import { formatearMayusculasVisual } from '@/lib/tema-uac';
+
+const ETIQUETA_TIPO_RESOLUCION: Record<string, string> = {
+  ASESOR: 'Nombramiento de Asesor',
+  DICTAMEN: 'Dictamen de Proyecto',
+  INSCRIPCION: 'Inscripción de Proyecto',
+  TERCER_DICT: 'Tercer Dictaminante',
+  APTO: 'Apto para Título',
+  FECHA_HORA: 'Fecha de Sustentación',
+  TITULO: 'Título Profesional',
+  COASESOR: 'Coasesor',
+  CAMBIO_ASESOR: 'Cambio de Asesor',
+  CAMBIO_TITULO: 'Cambio de Título',
+  CAMBIO_DICTAMINANTE: 'Cambio de Dictaminante',
+  DESISTIMIENTO: 'Desistimiento',
+  DSE: 'Dejar Sin Efecto',
+};
 
 interface ResolucionPendienteItem {
   id: string;
@@ -37,7 +57,17 @@ interface ResolucionPendienteItem {
   serie: 'ORD' | 'CF';
   tipo: string;
   fechaEmision: string;
+  creadoEn?: string;
+  anioNumeracion?: number;
+  numeroCorrelativo?: number;
   nombreDecanoSnapshot: string;
+  inicialesOperador?: string;
+  usuarioEmisorId?: string;
+  usuarioEmisor?: {
+    id: string;
+    nombresCompletos: string;
+    iniciales: string;
+  } | null;
   idTramiteControl: string;
   versionPdf: number;
   hashVersionGenerado: string;
@@ -76,14 +106,21 @@ interface RespuestaValidacionLote {
   errores: ResultadoArchivoLote[];
 }
 
+const POR_PAGINA = 7;
+
 export default function FirmasLotesPage() {
   const { sidebarAbierto, toggleSidebar } = useSidebar();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Estado de resoluciones pendientes (EMITIDO + VIGENTE)
+  const [usuarioSesion, setUsuarioSesion] = useState<UsuarioSesion | null>(null);
   const [pendientes, setPendientes] = useState<ResolucionPendienteItem[]>([]);
   const [serieFiltro, setSerieFiltro] = useState<'' | 'ORD' | 'CF'>('');
+  const [soloMias, setSoloMias] = useState(false);
+  const [emisorFiltro, setEmisorFiltro] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  const [seleccionadosIds, setSeleccionadosIds] = useState<string[]>([]);
+  const [paginaActual, setPaginaActual] = useState(1);
   const [cargandoPendientes, setCargandoPendientes] = useState(true);
   const [descargandoZip, setDescargandoZip] = useState(false);
 
@@ -112,22 +149,118 @@ export default function FirmasLotesPage() {
   };
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      const sesion = obtenerUsuarioSesion();
+      setUsuarioSesion(sesion);
+      if (sesion?.rol === 'ADMINISTRATIVO') {
+        setSoloMias(true);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     cargarPendientes();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serieFiltro]);
 
-  const pendientesFiltrados = pendientes.filter((item) => {
-    if (!busqueda.trim()) return true;
-    const q = busqueda.toLowerCase();
-    return (
-      item.numeroCompleto.toLowerCase().includes(q) ||
-      item.idTramiteControl.toLowerCase().includes(q) ||
-      item.tipo.toLowerCase().includes(q) ||
-      (item.expediente?.codigoExpediente.toLowerCase().includes(q) ?? false) ||
-      (item.expediente?.escuelaProfesional?.nombre.toLowerCase().includes(q) ?? false)
+  const operadoresDisponibles = Array.from(
+    new Map(
+      pendientes
+        .filter((p) => p.usuarioEmisor?.id || p.usuarioEmisorId)
+        .map((p) => {
+          const id = p.usuarioEmisor?.id || p.usuarioEmisorId || '';
+          const nombre =
+            p.usuarioEmisor?.nombresCompletos ||
+            p.inicialesOperador ||
+            'Operador';
+          const iniciales =
+            p.usuarioEmisor?.iniciales || p.inicialesOperador || '';
+          return [id, { id, nombre, iniciales }] as const;
+        }),
+    ).values(),
+  ).sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+  const cantidadMias = usuarioSesion
+    ? pendientes.filter(
+        (p) =>
+          (p.usuarioEmisor?.id || p.usuarioEmisorId) === usuarioSesion.id,
+      ).length
+    : 0;
+
+  const pendientesFiltrados = [...pendientes]
+    .filter((item) => {
+      const emisorIdItem = item.usuarioEmisor?.id || item.usuarioEmisorId || '';
+      if (soloMias && usuarioSesion) {
+        if (emisorIdItem !== usuarioSesion.id) return false;
+      } else if (emisorFiltro) {
+        if (emisorIdItem !== emisorFiltro) return false;
+      }
+
+      if (!busqueda.trim()) return true;
+      const q = busqueda.toLowerCase();
+      const tipoLegible = (ETIQUETA_TIPO_RESOLUCION[item.tipo] ?? item.tipo).toLowerCase();
+      const emisorNombre = (
+        item.usuarioEmisor?.nombresCompletos ||
+        item.inicialesOperador ||
+        ''
+      ).toLowerCase();
+      const emisorIniciales = (
+        item.usuarioEmisor?.iniciales ||
+        item.inicialesOperador ||
+        ''
+      ).toLowerCase();
+      return (
+        item.numeroCompleto.toLowerCase().includes(q) ||
+        item.tipo.toLowerCase().includes(q) ||
+        tipoLegible.includes(q) ||
+        emisorNombre.includes(q) ||
+        emisorIniciales.includes(q) ||
+        (item.expediente?.codigoExpediente.toLowerCase().includes(q) ?? false) ||
+        (item.expediente?.escuelaProfesional?.nombre.toLowerCase().includes(q) ?? false)
+      );
+    })
+    .sort((a, b) => {
+      const fechaA = Date.parse(a.creadoEn || a.fechaEmision || '') || 0;
+      const fechaB = Date.parse(b.creadoEn || b.fechaEmision || '') || 0;
+      if (fechaB !== fechaA) return fechaB - fechaA;
+      const anioDiff = (b.anioNumeracion ?? 0) - (a.anioNumeracion ?? 0);
+      if (anioDiff !== 0) return anioDiff;
+      return (b.numeroCorrelativo ?? 0) - (a.numeroCorrelativo ?? 0);
+    });
+
+  const idsVisiblesSet = new Set(pendientesFiltrados.map((p) => p.id));
+  const seleccionadosVigentes = seleccionadosIds.filter((id) =>
+    idsVisiblesSet.has(id),
+  );
+  const todosFiltradosSeleccionados =
+    pendientesFiltrados.length > 0 &&
+    pendientesFiltrados.every((p) => seleccionadosVigentes.includes(p.id));
+
+  const toggleSeleccionFila = (id: string) => {
+    setSeleccionadosIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
-  });
+  };
+
+  const toggleSeleccionTodosFiltrados = () => {
+    if (todosFiltradosSeleccionados) {
+      setSeleccionadosIds((prev) => prev.filter((id) => !idsVisiblesSet.has(id)));
+    } else {
+      setSeleccionadosIds((prev) =>
+        Array.from(new Set([...prev, ...pendientesFiltrados.map((p) => p.id)])),
+      );
+    }
+  };
+
+  const totalPaginas = Math.max(1, Math.ceil(pendientesFiltrados.length / POR_PAGINA));
+  const paginaSegura = Math.min(paginaActual, totalPaginas);
+  const inicioIndice = (paginaSegura - 1) * POR_PAGINA;
+  const pendientesPagina = pendientesFiltrados.slice(
+    inicioIndice,
+    inicioIndice + POR_PAGINA,
+  );
 
   // 1. Abrir o descargar PDF autenticado con manejo de errores
   const handleAbrirPdf = async (
@@ -144,15 +277,30 @@ export default function FirmasLotesPage() {
     }
   };
 
-  // 2. Descargar paquete ZIP masivo
+  // 2. Descargar paquete ZIP masivo (seleccionadas, del personal filtrado o todas)
   const handleDescargarZipMasivo = async () => {
     setDescargandoZip(true);
     try {
+      const haySeleccion = seleccionadosVigentes.length > 0;
+      const hayBusquedaTexto = busqueda.trim().length > 0;
+
       await descargarZipPendientesApi({
         serie: serieFiltro || undefined,
+        soloMias: !haySeleccion && soloMias ? true : undefined,
+        usuarioEmisorId:
+          !haySeleccion && !soloMias && emisorFiltro ? emisorFiltro : undefined,
+        ids: haySeleccion
+          ? seleccionadosVigentes
+          : hayBusquedaTexto
+            ? pendientesFiltrados.map((p) => p.id)
+            : undefined,
       });
+
+      const totalDescargado = haySeleccion
+        ? seleccionadosVigentes.length
+        : pendientesFiltrados.length;
       toast.success(
-        'Paquete ZIP generado con resoluciones pendientes y manifiesto_lote.json.',
+        `Paquete ZIP generado con ${totalDescargado} resolución(es) pendiente(s).`,
       );
     } catch (err) {
       if (err instanceof ApiError) toast.error(err.message);
@@ -316,7 +464,7 @@ export default function FirmasLotesPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#123C6A] tracking-tight">
               Firmas Digitales
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
@@ -328,7 +476,7 @@ export default function FirmasLotesPage() {
             <button
               type="button"
               onClick={cargarPendientes}
-              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 h-10 text-[13px] font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 text-gray-500 ${cargandoPendientes ? 'animate-spin' : ''}`}
@@ -339,16 +487,20 @@ export default function FirmasLotesPage() {
             <button
               type="button"
               onClick={handleDescargarZipMasivo}
-              disabled={pendientes.length === 0 || descargandoZip}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] disabled:opacity-50 transition-colors"
+              disabled={pendientesFiltrados.length === 0 || descargandoZip}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
             >
               {descargandoZip ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <FolderArchive className="w-3.5 h-3.5" />
+                <FolderArchive className="w-4 h-4" />
               )}
               <span>
-                Descargar ZIP ({pendientes.length})
+                {seleccionadosVigentes.length > 0
+                  ? `Descargar seleccionados (${seleccionadosVigentes.length})`
+                  : soloMias
+                    ? `Descargar mis ZIP (${pendientesFiltrados.length})`
+                    : `Descargar ZIP (${pendientesFiltrados.length})`}
               </span>
             </button>
           </div>
@@ -358,19 +510,19 @@ export default function FirmasLotesPage() {
       {/* =================================================================== */}
       {/* 2. GRILLA DE 2 COLUMNAS: PENDIENTES DE FIRMA | DRAG & DROP          */}
       {/* =================================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* COLUMNA IZQUIERDA (7 Columnas): Resoluciones en estado EMITIDO */}
         <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between overflow-hidden">
           <div>
             {/* Cabecera de tarjeta y filtros */}
-            <div className="p-6 border-b border-gray-100 space-y-4">
+            <div className="p-5 border-b border-gray-100 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center shrink-0">
-                    <FileText className="w-5 h-5 text-[#1E73BE]" />
+                  <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4 text-[#123C6A]" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-gray-900">
+                    <h2 className="text-base font-bold text-[#123C6A]">
                       Pendientes de firma
                     </h2>
                     <p className="text-xs text-gray-500">
@@ -379,113 +531,244 @@ export default function FirmasLotesPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSoloMias(true);
+                      setEmisorFiltro('');
+                      setPaginaActual(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      soloMias
+                        ? 'bg-[#00BCE4] text-white shadow-xs'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    Mis resoluciones ({cantidadMias})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSoloMias(false);
+                      setPaginaActual(1);
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                      !soloMias
+                        ? 'bg-[#00BCE4] text-white shadow-xs'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                  >
+                    Todas ({pendientes.length})
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                <div className="relative sm:col-span-6">
+                  <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={busqueda}
+                    onChange={(e) => {
+                      setBusqueda(e.target.value);
+                      setPaginaActual(1);
+                    }}
+                    placeholder="Buscar resolución, escuela, tipo o personal..."
+                    className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                  />
+                </div>
+
+                {!soloMias && (
+                  <div className="sm:col-span-3">
+                    <select
+                      value={emisorFiltro}
+                      onChange={(e) => {
+                        setEmisorFiltro(e.target.value);
+                        setPaginaActual(1);
+                      }}
+                      aria-label="Filtrar por personal"
+                      className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs font-medium text-gray-800 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    >
+                      <option value="">Todo el personal</option>
+                      {operadoresDisponibles.map((op) => (
+                        <option key={op.id} value={op.id}>
+                          {formatearMayusculasVisual(op.nombre)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div
+                  className={`flex items-center gap-1 ${
+                    soloMias ? 'sm:col-span-6 sm:justify-end' : 'sm:col-span-3 sm:justify-end'
+                  }`}
+                >
                   {(['', 'ORD', 'CF'] as const).map((s) => (
                     <button
                       key={s || 'TODAS'}
                       type="button"
-                      onClick={() => setSerieFiltro(s)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                      onClick={() => {
+                        setSerieFiltro(s);
+                        setPaginaActual(1);
+                      }}
+                      className={`px-2.5 h-10 rounded-xl text-xs font-semibold transition-colors ${
                         serieFiltro === s
-                          ? 'bg-[#123C6A] text-white shadow-xs'
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          ? 'bg-[#EBF9FF] text-[#123C6A] border border-[#00BCE4]'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-transparent'
                       }`}
                     >
-                      {s === '' ? 'Todas' : `Serie ${s}`}
+                      {s === '' ? 'Todas' : s}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="relative">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Buscar por número, trámite, escuela o expediente..."
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
-                />
-              </div>
+              {seleccionadosVigentes.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#EBF9FF] border border-[#BAE8FA] text-xs">
+                  <span className="font-semibold text-[#123C6A]">
+                    {seleccionadosVigentes.length} resolución(es) marcada(s) para descarga en ZIP
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSeleccionadosIds([])}
+                    className="font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
+                  >
+                    Limpiar selección
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* Tabla de resoluciones pendientes */}
-            <div className="overflow-x-auto max-h-[460px]">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead className="sticky top-0 bg-gray-50 border-b border-gray-200 text-[11px] font-medium text-gray-500">
+            {/* Tabla paginada de resoluciones pendientes (sin scroll interno) */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500">
                   <tr>
-                    <th className="py-2.5 px-4">Resolución</th>
-                    <th className="py-2.5 px-4">Tipo</th>
-                    <th className="py-2.5 px-4">Código de trámite</th>
-                    <th className="py-2.5 px-4 text-right">Documento</th>
+                    <th className="py-3 pl-4 pr-2 w-10">
+                      <input
+                        type="checkbox"
+                        checked={todosFiltradosSeleccionados}
+                        onChange={toggleSeleccionTodosFiltrados}
+                        disabled={pendientesFiltrados.length === 0}
+                        aria-label="Seleccionar todas las resoluciones visibles"
+                        className="w-4 h-4 rounded border-gray-300 accent-[#00BCE4] cursor-pointer"
+                      />
+                    </th>
+                    <th className="py-3 px-3">Resolución</th>
+                    <th className="py-3 px-3">Tipo</th>
+                    <th className="py-3 px-3">Elaborado por</th>
+                    <th className="py-3 pl-3 pr-4 text-right">Documento</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {pendientesFiltrados.length === 0 ? (
+                  {pendientesPagina.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={4}
-                        className="py-12 text-center text-sm text-gray-400"
+                        colSpan={5}
+                        className="py-12 text-center text-sm text-gray-500"
                       >
                         {cargandoPendientes
-                          ? 'Consultando resoluciones en estado EMITIDO...'
-                          : '¡Excelente! No hay resoluciones pendientes de firma en este momento.'}
+                          ? 'Consultando resoluciones pendientes de firma...'
+                          : soloMias
+                            ? 'No tienes resoluciones pendientes de firma en este momento.'
+                            : 'No hay resoluciones pendientes de firma con los filtros seleccionados.'}
                       </td>
                     </tr>
                   ) : (
-                    pendientesFiltrados.map((res) => (
-                      <tr key={res.id} className="hover:bg-gray-50/80 transition-colors">
-                        <td className="py-3.5 px-4 align-top">
-                          <span className="font-mono font-bold text-[#1E73BE] block">
-                            {res.numeroCompleto}
-                          </span>
+                    pendientesPagina.map((res) => {
+                      const seleccionada = seleccionadosVigentes.includes(res.id);
+                      const emisorId = res.usuarioEmisor?.id || res.usuarioEmisorId;
+                      const esMia = Boolean(usuarioSesion && emisorId === usuarioSesion.id);
+                      const nombreEmisor =
+                        res.usuarioEmisor?.nombresCompletos ||
+                        res.inicialesOperador ||
+                        '—';
+                      const inicialesEmisor =
+                        res.usuarioEmisor?.iniciales || res.inicialesOperador || '';
+                      return (
+                      <tr
+                        key={res.id}
+                        className={`transition-colors ${
+                          seleccionada ? 'bg-[#F0FBFF]' : 'hover:bg-gray-50/80'
+                        }`}
+                      >
+                        <td className="py-3 pl-4 pr-2 align-middle">
+                          <input
+                            type="checkbox"
+                            checked={seleccionada}
+                            onChange={() => toggleSeleccionFila(res.id)}
+                            aria-label={`Seleccionar ${res.numeroCompleto}`}
+                            className="w-4 h-4 rounded border-gray-300 accent-[#00BCE4] cursor-pointer"
+                          />
+                        </td>
+                        <td className="py-3 px-3 align-middle">
                           {res.expediente ? (
-                            <>
-                              <Link
-                                href={`/dashboard/expedientes/${res.expediente.id}`}
-                                className="text-[11px] text-gray-500 hover:text-[#1E73BE] hover:underline inline-flex items-center gap-1 mt-0.5"
-                              >
-                                <span>{res.expediente.codigoExpediente}</span>
-                                <ExternalLink className="w-2.5 h-2.5" />
-                              </Link>
-                              <span className="block text-[10px] text-gray-400 truncate max-w-[180px] mt-0.5">
-                                {res.expediente.escuelaProfesional.nombre}
-                              </span>
-                            </>
+                            <Link
+                              href={`/dashboard/expedientes/${res.expediente.id}`}
+                              onClick={() =>
+                                mostrarEsperaGlobal(
+                                  `Abriendo ${formatearMayusculasVisual(res.expediente?.codigoExpediente) || 'expediente'}...`,
+                                  'Cargando ficha y resoluciones del trámite.',
+                                )
+                              }
+                              title={`Ir al expediente ${formatearMayusculasVisual(res.expediente.codigoExpediente)}`}
+                              className="inline-flex items-center gap-1.5 font-mono text-[13px] font-bold text-[#123C6A] hover:text-[#00A5C9] transition-colors"
+                            >
+                              <span>{formatearMayusculasVisual(res.numeroCompleto)}</span>
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                            </Link>
                           ) : (
-                            <span className="block text-[11px] text-gray-400 mt-0.5">
-                              Sin expediente asociado
+                            <span className="font-mono text-[13px] font-bold text-[#123C6A] block">
+                              {formatearMayusculasVisual(res.numeroCompleto)}
                             </span>
                           )}
+                          <span className="block text-xs text-gray-500 mt-0.5">
+                            {res.expediente
+                              ? res.expediente.escuelaProfesional.nombre.replace(
+                                  'Escuela Profesional de ',
+                                  '',
+                                )
+                              : 'Sin expediente asociado'}
+                          </span>
                         </td>
 
-                        <td className="py-3.5 px-4 align-top">
-                          <span className="font-semibold text-gray-800 block">
-                            {res.tipo}
+                        <td className="py-3 px-3 align-middle">
+                          <span className="text-[13px] font-semibold text-gray-900 block leading-snug">
+                            {ETIQUETA_TIPO_RESOLUCION[res.tipo] ?? res.tipo}
                           </span>
                           <span
-                            className={`inline-block mt-1 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
+                            className={`inline-block mt-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                               res.serie === 'CF'
-                                ? 'bg-purple-50 text-purple-700 border-purple-200'
-                                : 'bg-blue-50 text-[#1E73BE] border-blue-200'
+                                ? 'bg-violet-50 text-violet-700 border-violet-200'
+                                : 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
                             }`}
                           >
                             Serie {res.serie}
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 align-top font-mono text-[10px] text-gray-600">
-                          <span className="block font-semibold text-gray-800">
-                            {res.idTramiteControl}
+                        <td className="py-3 px-3 align-middle">
+                          <span className="text-xs font-semibold text-gray-900 block leading-snug">
+                            {formatearMayusculasVisual(nombreEmisor)}
                           </span>
-                          <span className="block mt-0.5 text-gray-500">
-                            v{res.versionPdf} · HASH:{' '}
-                            {res.hashVersionGenerado.slice(0, 8)}...
-                          </span>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            {inicialesEmisor && (
+                              <span className="font-mono text-[11px] text-gray-500">
+                                /{formatearMayusculasVisual(inicialesEmisor)}
+                              </span>
+                            )}
+                            {esMia && (
+                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                                Tú
+                              </span>
+                            )}
+                          </div>
                         </td>
 
-                        <td className="py-3.5 px-4 align-top text-right">
-                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                        <td className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               type="button"
                               onClick={() =>
@@ -496,7 +779,7 @@ export default function FirmasLotesPage() {
                                 )
                               }
                               title="Visualizar PDF emitido sin firma"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-[11px] font-semibold hover:bg-gray-100 transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Ver</span>
@@ -513,7 +796,7 @@ export default function FirmasLotesPage() {
                                 )
                               }
                               title="Descargar PDF emitido para firmar en Tocapu"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#123C6A] text-white text-[11px] font-semibold hover:bg-[#0D2D50] transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-[#00BCE4] text-white text-xs font-semibold hover:bg-[#00A5C9] transition-colors"
                             >
                               <Download className="w-3.5 h-3.5" />
                               <span>Descargar</span>
@@ -521,33 +804,87 @@ export default function FirmasLotesPage() {
                           </div>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   )}
                 </tbody>
               </table>
             </div>
           </div>
 
-          <div className="px-6 py-3.5 border-t border-gray-100 bg-gray-50/70 text-xs text-gray-500 flex flex-wrap justify-between items-center gap-2">
+          <div className="px-5 py-3.5 border-t border-gray-100 bg-gray-50/70 text-xs text-gray-600 flex flex-wrap justify-between items-center gap-3">
             <span>
-              Total pendientes de firma:{' '}
-              <b className="text-gray-800">{pendientes.length}</b> resolución(es)
+              {pendientesFiltrados.length > 0 ? (
+                <>
+                  Mostrando{' '}
+                  <b className="text-gray-900">
+                    {inicioIndice + 1}–
+                    {Math.min(inicioIndice + POR_PAGINA, pendientesFiltrados.length)}
+                  </b>{' '}
+                  de <b className="text-gray-900">{pendientesFiltrados.length}</b>{' '}
+                  pendiente(s)
+                </>
+              ) : (
+                <>
+                  Total pendientes: <b className="text-gray-900">0</b>
+                </>
+              )}
             </span>
-            <span>
-              Firme en <b className="text-gray-700">Tocapu</b> y valide en el panel derecho
-            </span>
+
+            {totalPaginas > 1 ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={paginaSegura <= 1}
+                  onClick={() => setPaginaActual((p) => Math.max(1, p - 1))}
+                  className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-40 transition-colors"
+                >
+                  Anterior
+                </button>
+                {Array.from({ length: totalPaginas }, (_, idx) => idx + 1).map(
+                  (num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setPaginaActual(num)}
+                      className={`w-7 h-7 rounded-lg text-xs font-semibold transition-colors ${
+                        num === paginaSegura
+                          ? 'bg-[#00BCE4] text-white shadow-xs'
+                          : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      {num}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  disabled={paginaSegura >= totalPaginas}
+                  onClick={() =>
+                    setPaginaActual((p) => Math.min(totalPaginas, p + 1))
+                  }
+                  className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-40 transition-colors"
+                >
+                  Siguiente
+                </button>
+              </div>
+            ) : (
+              <span>
+                Firme en <b className="text-gray-800">Tocapu</b> y valide en el panel derecho
+              </span>
+            )}
           </div>
         </div>
 
         {/* COLUMNA DERECHA (5 Columnas): Zona Drag-and-Drop de Subida en Lote */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
-                <UploadCloud className="w-5 h-5 text-emerald-600" />
+              <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
+                <UploadCloud className="w-4 h-4 text-emerald-600" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-gray-900">
+                <h2 className="text-base font-bold text-[#123C6A]">
                   Subir documentos firmados
                 </h2>
                 <p className="text-xs text-gray-500">
@@ -562,10 +899,10 @@ export default function FirmasLotesPage() {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-2xl p-7 text-center cursor-pointer transition-all ${
+              className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
                 arrastrandoSobreZona
-                  ? 'border-[#1E73BE] bg-blue-50/80'
-                  : 'border-blue-200/80 hover:border-[#1E73BE] bg-blue-50/40'
+                  ? 'border-[#00BCE4] bg-[#EBF9FF]'
+                  : 'border-[#BAE8FA] hover:border-[#00BCE4] bg-[#F0FBFF]/60'
               }`}
             >
               <input
@@ -576,8 +913,8 @@ export default function FirmasLotesPage() {
                 onChange={handleFileInputChange}
                 className="hidden"
               />
-              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mx-auto mb-3">
-                <UploadCloud className="w-6 h-6 text-[#1E73BE]" />
+              <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm mx-auto mb-2.5 border border-[#BAE8FA]">
+                <UploadCloud className="w-5 h-5 text-[#00BCE4]" />
               </div>
               <p className="text-sm font-bold text-gray-900">
                 Suelta aquí los PDFs firmados o el .ZIP
@@ -597,16 +934,16 @@ export default function FirmasLotesPage() {
                   <button
                     type="button"
                     onClick={() => setArchivosEnBandeja([])}
-                    className="text-rose-600 hover:underline font-semibold text-[11px]"
+                    className="text-rose-600 hover:underline font-semibold text-xs"
                   >
                     Vaciar bandeja
                   </button>
                 )}
               </div>
 
-              <div className="max-h-56 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl bg-gray-50/50">
+              <div className="max-h-52 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl bg-gray-50/50">
                 {archivosEnBandeja.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-gray-400">
+                  <div className="py-7 px-4 text-center text-xs text-gray-500">
                     Ningún archivo en cola. Arrastre sus PDFs firmados o un archivo .ZIP arriba para validarlos.
                   </div>
                 ) : (
@@ -621,7 +958,7 @@ export default function FirmasLotesPage() {
                           {esZip ? (
                             <FolderArchive className="w-4 h-4 text-amber-600 shrink-0" />
                           ) : (
-                            <FileText className="w-4 h-4 text-[#1E73BE] shrink-0" />
+                            <FileText className="w-4 h-4 text-[#123C6A] shrink-0" />
                           )}
                           <div className="truncate">
                             <p className="font-semibold text-gray-800 truncate flex items-center gap-1.5">
@@ -632,7 +969,7 @@ export default function FirmasLotesPage() {
                                 </span>
                               )}
                             </p>
-                            <p className="text-[10px] text-gray-400 font-mono">
+                            <p className="text-[11px] text-gray-500 font-mono mt-0.5">
                               {formatearTamano(file.size)}
                               {esZip ? ' · Se descomprimirá automáticamente' : ''}
                             </p>
@@ -659,7 +996,7 @@ export default function FirmasLotesPage() {
             type="button"
             disabled={archivosEnBandeja.length === 0 || validandoLote}
             onClick={handleValidarLote}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#123C6A] py-3 px-4 text-xs font-bold text-white shadow-sm hover:bg-[#0D2D50] disabled:opacity-50 transition-colors"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] h-10 px-4 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
           >
             {validandoLote ? (
               <>
@@ -679,31 +1016,31 @@ export default function FirmasLotesPage() {
       </div>
 
       {/* =================================================================== */}
-      {/* 3. REPORTE FORENSE Y RESULTADO DEL LOTE PROCESADO                   */}
+      {/* 3. RESULTADO DEL LOTE PROCESADO                                     */}
       {/* =================================================================== */}
       {resultadoLote && (
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-gray-900">
+                <h3 className="text-lg font-bold text-[#123C6A]">
                   Resultado de la validación
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm text-gray-500">
                   Resumen por archivo procesado
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold flex-wrap">
+            <div className="flex items-center gap-2 text-[13px] font-semibold flex-wrap">
               <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
                 Recibidos: {resultadoLote.totalRecibidos}
               </span>
               <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Exitosos (FIRMADO): {resultadoLote.exitosos}
+                Validados: {resultadoLote.exitosos}
               </span>
               <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
                 Rechazados: {resultadoLote.fallidos}
@@ -714,11 +1051,10 @@ export default function FirmasLotesPage() {
           {/* 1. Lista de Archivos Exitosos */}
           {resultadoLote.procesados.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+              <h4 className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>
-                  Resoluciones Validadas y Pasadas a Estado FIRMADO (
-                  {resultadoLote.procesados.length})
+                  Resoluciones validadas y firmadas ({resultadoLote.procesados.length})
                 </span>
               </h4>
 
@@ -726,36 +1062,34 @@ export default function FirmasLotesPage() {
                 {resultadoLote.procesados.map((item, idx) => (
                   <div
                     key={`${item.nombreArchivo}-${idx}`}
-                    className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-1.5 text-xs"
+                    className="p-4 rounded-xl bg-gray-50 border border-emerald-200/80 space-y-2 text-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-emerald-950">
-                        {item.numeroCompleto}
+                      <span className="font-mono font-bold text-[#123C6A] text-[15px]">
+                        {formatearMayusculasVisual(item.numeroCompleto)}
                       </span>
-                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {item.metodoIdentificacion}
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Firmado
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-gray-700">
-                      <b>Archivo:</b> {item.nombreArchivo} ({item.idTramiteDetectado})
+                    <p className="text-[13px] text-gray-700">
+                      <b>Archivo:</b> {item.nombreArchivo}
                       {item.origenZip ? ` · desde ${item.origenZip}` : ''}
                     </p>
-                    <p className="text-[11px] text-gray-700">
-                      <b>Certificado X.509 (CN):</b> {item.firmanteCertificado}
-                    </p>
-                    <p className="text-[10px] font-mono text-gray-500 truncate">
-                      SHA-256: {item.sha256Archivo}
+                    <p className="text-[13px] text-gray-700">
+                      <b>Firmante:</b>{' '}
+                      {formatearMayusculasVisual(item.firmanteCertificado)}
                     </p>
 
                     <div className="pt-2 flex items-center justify-between gap-2">
                       {item.expedienteCerradoComoTitulado ? (
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-semibold">
-                          ★ Expediente Cerrado como TITULADO
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-semibold">
+                          Expediente titulado
                         </span>
                       ) : (
-                        <span className="text-[11px] text-emerald-700 font-medium">
-                          Almacenado en repositorio firmado
+                        <span className="text-[13px] text-emerald-700 font-medium">
+                          Guardado en repositorio oficial
                         </span>
                       )}
 
@@ -769,9 +1103,9 @@ export default function FirmasLotesPage() {
                               false,
                             )
                           }
-                          className="text-xs font-semibold text-[#1E73BE] hover:underline"
+                          className="text-[13px] font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
                         >
-                          Abrir PDF Firmado →
+                          Ver PDF firmado →
                         </button>
                       )}
                     </div>
@@ -781,14 +1115,13 @@ export default function FirmasLotesPage() {
             </div>
           )}
 
-          {/* 2. Lista de Archivos Rechazados (Auditoría Forense) */}
+          {/* 2. Lista de Archivos Rechazados */}
           {resultadoLote.errores.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+              <h4 className="text-sm font-semibold text-rose-700 flex items-center gap-1.5">
                 <XCircle className="w-4 h-4" />
                 <span>
-                  Archivos Rechazados y Registrados en Auditoría Forense (
-                  {resultadoLote.errores.length})
+                  Archivos rechazados ({resultadoLote.errores.length})
                 </span>
               </h4>
 
@@ -796,26 +1129,23 @@ export default function FirmasLotesPage() {
                 {resultadoLote.errores.map((errItem, idx) => (
                   <div
                     key={`${errItem.nombreArchivo}-${idx}`}
-                    className="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5 text-xs"
+                    className="p-4 rounded-xl bg-rose-50/50 border border-rose-200 space-y-2 text-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-rose-950 truncate">
+                      <span className="font-semibold text-rose-950 truncate">
                         {errItem.nombreArchivo}
                       </span>
-                      <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 shrink-0">
+                      <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 shrink-0">
                         {errItem.codigoError}
                       </span>
                     </div>
-                    <p className="text-[11px] text-rose-800 font-medium">
+                    <p className="text-[13px] text-rose-800">
                       {errItem.mensajeError}
                     </p>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-rose-600/80 pt-1">
-                      <span className="truncate max-w-[240px]">
-                        SHA-256: {errItem.sha256Archivo}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-sans font-semibold">
-                        <AlertTriangle className="w-3 h-3" />
-                        Auditado
+                    <div className="flex items-center justify-end text-xs text-rose-600/80 pt-1">
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        Registrado en auditoría
                       </span>
                     </div>
                   </div>

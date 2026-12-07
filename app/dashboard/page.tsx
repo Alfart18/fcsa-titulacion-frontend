@@ -37,6 +37,7 @@ import {
 import { toast } from 'sonner';
 import { apiFetch, ApiError, obtenerUsuarioSesion } from '@/lib/api';
 import { useSidebar } from './sidebar-context';
+import { FranjaTahuantinsuyo, mostrarEsperaGlobal } from '@/components/uac-ui';
 
 interface AutoridadFacultad {
   id: string;
@@ -716,15 +717,7 @@ export default function DashboardPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Franja sutil de los 7 colores UAC */}
-            <div className="grid grid-cols-7 h-[3px] w-full" aria-hidden="true">
-              <span className="bg-[#E53935]" />
-              <span className="bg-[#FB8C00]" />
-              <span className="bg-[#FDD835]" />
-              <span className="bg-[#43A047]" />
-              <span className="bg-[#29B6F6]" />
-              <span className="bg-[#123C6A]" />
-              <span className="bg-[#6A1B9A]" />
-            </div>
+            <FranjaTahuantinsuyo />
 
             {/* Cabecera limpia estilo Resumen General */}
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
@@ -855,8 +848,15 @@ export default function DashboardPage() {
                       type="button"
                       onClick={() => {
                         const expId = resultadoValidacion.expediente?.id;
+                        const codExp = resultadoValidacion.expediente?.codigoExpediente;
                         setModalCodigoAbierto(false);
-                        if (expId) router.push(`/dashboard/expedientes/${expId}`);
+                        if (expId) {
+                          mostrarEsperaGlobal(
+                            `Abriendo ${codExp || 'expediente'}...`,
+                            'Cargando ficha y resoluciones del trámite.',
+                          );
+                          router.push(`/dashboard/expedientes/${expId}`);
+                        }
                       }}
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] transition-colors"
                     >
@@ -910,6 +910,10 @@ export default function DashboardPage() {
                         onClick={() => {
                           const cod = resultadoValidacion.codigo;
                           setModalCodigoAbierto(false);
+                          mostrarEsperaGlobal(
+                            'Preparando formulario...',
+                            'Abriendo registro de nuevo expediente.',
+                          );
                           router.push(
                             `/dashboard/expedientes?crearCodigo=${encodeURIComponent(cod)}`,
                           );

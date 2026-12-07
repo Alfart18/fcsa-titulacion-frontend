@@ -220,45 +220,68 @@ export async function iniciarSesionApi(
 // DESCARGA Y VISUALIZACIÓN DE DOCUMENTOS PDF Y LOTES ZIP AUTENTICADOS
 // ============================================================================
 
+function notificarEsperaPdf(
+  visible: boolean,
+  titulo?: string,
+  subtitulo?: string,
+): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('fcsa:espera', {
+      detail: { visible, titulo, subtitulo },
+    }),
+  );
+}
+
 export async function abrirPdfAutenticado(
   endpoint: string,
   servicio: MicroservicioDestino = 'documentos',
   descargar = false,
   nombreArchivoDescarga = 'resolucion_uac.pdf',
 ): Promise<void> {
-  const baseUrl = obtenerBaseUrlServicio(servicio);
-  const rutaLimpia = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-  const token = obtenerToken();
+  notificarEsperaPdf(
+    true,
+    descargar ? 'Descargando documento PDF...' : 'Cargando documento PDF...',
+    'Espera un momento mientras se prepara el archivo.',
+  );
 
-  const response = await fetch(`${baseUrl}${rutaLimpia}`, {
-    method: 'GET',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  try {
+    const baseUrl = obtenerBaseUrlServicio(servicio);
+    const rutaLimpia = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const token = obtenerToken();
 
-  if (!response.ok) {
-    const mensaje = await extraerMensajeError(
-      response,
-      'No se pudo generar o descargar el documento PDF.',
-    );
-    manejarExpiracionSesion(response.status, true);
-    throw new ApiError(response.status, mensaje);
+    const response = await fetch(`${baseUrl}${rutaLimpia}`, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+
+    if (!response.ok) {
+      const mensaje = await extraerMensajeError(
+        response,
+        'No se pudo generar o descargar el documento PDF.',
+      );
+      manejarExpiracionSesion(response.status, true);
+      throw new ApiError(response.status, mensaje);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    if (descargar) {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = nombreArchivoDescarga;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else {
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+  } finally {
+    notificarEsperaPdf(false);
   }
-
-  const blob = await response.blob();
-  const blobUrl = URL.createObjectURL(blob);
-
-  if (descargar) {
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = nombreArchivoDescarga;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  } else {
-    window.open(blobUrl, '_blank', 'noopener,noreferrer');
-  }
-
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 }
 
 export interface PrevisualizarPdfPayload {
@@ -306,39 +329,97 @@ export async function previsualizarPdfResolucionApi(
 export async function descargarZipPendientesApi(filtros?: {
   serie?: 'ORD' | 'CF';
   expedienteId?: string;
+  usuarioEmisorId?: string;
+  soloMias?: boolean;
+  ids?: string[];
 }): Promise<void> {
-  const baseUrl = obtenerBaseUrlServicio('firmas');
-  const params = new URLSearchParams();
-  if (filtros?.serie) params.set('serie', filtros.serie);
-  if (filtros?.expedienteId) params.set('expedienteId', filtros.expedienteId);
+  notificarEsperaPdf(
+    true,
+    'Preparando paquete ZIP...',
+    'Empaquetando las resoluciones seleccionadas pendientes de firma.',
+  );
 
-  const query = params.toString() ? `?${params.toString()}` : '';
-  const token = obtenerToken();
+  try {
+    const baseUrl = obtenerBaseUrlServicio('firmas');
+    const params = new URLSearchParams();
+    if (filtros?.serie) params.set('serie', filtros.serie);
+    if (filtros?.expedienteId) params.set('expedienteId', filtros.expedienteId);
+    if (filtros?.soloMias) {
+      params.set('soloMias', 'true');
+    } else if (filtros?.usuarioEmisorId) {
+      params.set('usuarioEmisorId', filtros.usuarioEmisorId);
+    }
+    if (filtros?.ids && filtros.ids.length > 0) {
+      params.set('ids', filtros.ids.join(','));
+    }
 
-  const response = await fetch(`${baseUrl}/firmas/pendientes/zip${query}`, {
-    method: 'GET',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const token = obtenerToken();
 
-  if (!response.ok) {
-    const mensaje = await extraerMensajeError(
-      response,
-      'No se pudo generar el archivo ZIP de resoluciones pendientes.',
-    );
-    manejarExpiracionSesion(response.status, true);
-    throw new ApiError(response.status, mensaje);
+    const response = await fetch(`${baseUrl}/firmas/pendientes/zip${query}`, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+
+    if (!response.ok) {
+      const mensaje = await extraerMensajeError(
+        response,
+        'No se pudo generar el archivo ZIP de resoluciones pendientes.',
+      );
+      manejarExpiracionSesion(response.status, true);
+      throw new ApiError(response.status, mensaje);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const fechaStr = new Date().toISOString().slice(0, 10);
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const matchNombre = disposition.match(/filename="?([^"]+)"?/i);
+    const nombreDescarga =
+      matchNombre?.[1] || `LOTE_PENDIENTES_FIRMA_FCSA_${fechaStr}.zip`;
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = nombreDescarga;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+  } finally {
+    notificarEsperaPdf(false);
   }
+}
 
-  const blob = await response.blob();
-  const blobUrl = URL.createObjectURL(blob);
-  const fechaStr = new Date().toISOString().slice(0, 10);
+export interface RespuestaEnvioCorreoApi {
+  ok: boolean;
+  resolucionId: string;
+  numeroCompleto: string;
+  remitente: string;
+  destinatarios: string[];
+  cc: string[];
+  asunto: string;
+  adjuntosNombres: string[];
+  fechaEnvio: string;
+  messageId: string;
+}
 
-  const a = document.createElement('a');
-  a.href = blobUrl;
-  a.download = `LOTE_PENDIENTES_FIRMA_FCSA_${fechaStr}.zip`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+export async function enviarResolucionPorCorreoApi(
+  formData: FormData,
+): Promise<RespuestaEnvioCorreoApi> {
+  notificarEsperaPdf(
+    true,
+    'Enviando correo institucional...',
+    'Adjuntando resolución firmada y despachando notificación vía SMTP.',
+  );
 
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+  try {
+    return await apiFetch<RespuestaEnvioCorreoApi>('/firmas/envios/enviar', {
+      servicio: 'firmas',
+      method: 'POST',
+      body: formData,
+    });
+  } finally {
+    notificarEsperaPdf(false);
+  }
 }

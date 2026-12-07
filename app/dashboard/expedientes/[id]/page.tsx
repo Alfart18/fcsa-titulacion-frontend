@@ -22,12 +22,14 @@ import {
   RotateCcw,
   UserMinus,
   Loader2,
-  Sparkles,
+  X,
   AlertTriangle,
   ExternalLink,
   ChevronRight,
   PanelLeft,
   Eye,
+  ListChecks,
+  FolderOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -41,6 +43,12 @@ import {
 } from '@/lib/api';
 import { useSidebar } from '../../sidebar-context';
 import { SelectorDocente } from './selector-docente';
+import {
+  formatearMayusculasVisual,
+  formatearNombreDocenteVisual,
+  PASOS_EXPEDIENTE_TEMA,
+} from '@/lib/tema-uac';
+import { EstadoCargaPagina, FranjaTahuantinsuyo } from '@/components/uac-ui';
 
 type EstadoExpediente = 'EN_PROCESO' | 'FINALIZADO' | 'ANULADO';
 type EstadoTesista = 'ACTIVO' | 'APTO' | 'DESISTIDO' | 'TITULADO';
@@ -59,6 +67,22 @@ type TipoResolucionBackend =
   | 'CAMBIO_DICTAMINANTE'
   | 'DESISTIMIENTO'
   | 'DSE';
+
+const ETIQUETA_TIPO_RESOLUCION: Record<TipoResolucionBackend, string> = {
+  ASESOR: 'Nombramiento de Asesor',
+  DICTAMEN: 'Dictamen de Proyecto',
+  INSCRIPCION: 'Inscripción de Proyecto',
+  TERCER_DICT: 'Tercer Dictaminante',
+  APTO: 'Apto para Título',
+  FECHA_HORA: 'Fecha y Hora de Sustentación',
+  TITULO: 'Título Profesional',
+  COASESOR: 'Coasesor',
+  CAMBIO_ASESOR: 'Cambio de Asesor',
+  CAMBIO_TITULO: 'Cambio de Título',
+  CAMBIO_DICTAMINANTE: 'Cambio de Dictaminante',
+  DESISTIMIENTO: 'Desistimiento',
+  DSE: 'Dejar Sin Efecto',
+};
 
 interface EscuelaCatalogo {
   id: number;
@@ -844,9 +868,10 @@ export default function ExpedienteDetallePage() {
 
   if (cargando || !ficha) {
     return (
-      <div className="py-16 text-center text-xs text-gray-500 animate-pulse">
-        Cargando ficha integral del expediente y árbol de resoluciones...
-      </div>
+      <EstadoCargaPagina
+        titulo="Cargando expediente..."
+        subtitulo="Consultando datos, avances y resoluciones del trámite."
+      />
     );
   }
 
@@ -890,7 +915,7 @@ export default function ExpedienteDetallePage() {
     {
       numero: 1,
       tipo: 'ASESOR' as TipoResolucionBackend,
-      nombre: '1. Nombramiento de Asesor',
+      nombre: 'Nombramiento de Asesor',
       serie: 'ORD',
       completado: p1Firmado,
       enEmitido: Boolean(ficha.asesorResolucionId) && !p1Firmado,
@@ -900,15 +925,15 @@ export default function ExpedienteDetallePage() {
         !ficha.asesorResolucionId &&
         sinFirmaPendiente,
       detalleEstado: !ficha.asesorResolucionId
-        ? 'Listo para designar Docente Asesor.'
+        ? 'Listo para designar al docente asesor'
         : p1Firmado
-          ? `Firmado (${asesorActualNombre || 'Asesor registrado'})`
-          : 'Resolución en estado EMITIDO — Requiere firma digital en el módulo de Firmas para desbloquear el Paso 2.',
+          ? `Firmado · ${asesorActualNombre ? formatearNombreDocenteVisual(asesorActualNombre) : 'Asesor registrado'}`
+          : 'Emitida · pendiente de firma para pasar al Paso 2',
     },
     {
       numero: 2,
       tipo: 'DICTAMEN' as TipoResolucionBackend,
-      nombre: '2. Dictamen de Proyecto (Título + 2 Dictaminantes)',
+      nombre: 'Dictamen de Proyecto',
       serie: 'ORD',
       completado: p2Firmado,
       enEmitido:
@@ -923,17 +948,17 @@ export default function ExpedienteDetallePage() {
         !ficha.dictaminantesResolucionId &&
         sinFirmaPendiente,
       detalleEstado: !p1Firmado
-        ? 'Bloqueado: Requiere Paso 1 en estado VIGENTE + FIRMADO.'
+        ? 'Requiere completar y firmar el Paso 1'
         : p2Firmado
-          ? 'Proyecto dictaminado y firmado.'
+          ? 'Título y 2 dictaminantes firmados'
           : Boolean(ficha.dictaminantesResolucionId)
-            ? 'Resolución EMITIDA — Pendiente de firma digital PKCS#7.'
-            : 'Listo para registrar Título y designar 2 Dictaminantes.',
+            ? 'Emitida · pendiente de firma'
+            : 'Listo para registrar título y 2 dictaminantes',
     },
     {
       numero: 3,
       tipo: 'INSCRIPCION' as TipoResolucionBackend,
-      nombre: '3. Inscripción de Proyecto',
+      nombre: 'Inscripción de Proyecto',
       serie: 'ORD',
       completado: p3Firmado,
       enEmitido: Boolean(ficha.inscripcionResolucionId) && !p3Firmado,
@@ -944,17 +969,17 @@ export default function ExpedienteDetallePage() {
         !ficha.inscripcionResolucionId &&
         sinFirmaPendiente,
       detalleEstado: !p2Firmado
-        ? 'Bloqueado: Requiere Paso 2 en estado VIGENTE + FIRMADO.'
+        ? 'Requiere completar y firmar el Paso 2'
         : p3Firmado
-          ? 'Proyecto inscrito y resolución firmada.'
+          ? 'Proyecto inscrito y resolución firmada'
           : Boolean(ficha.inscripcionResolucionId)
-            ? 'Resolución EMITIDA — Pendiente de firma digital PKCS#7.'
-            : 'Listo para emitir resolución de inscripción del proyecto.',
+            ? 'Emitida · pendiente de firma'
+            : 'Listo para emitir inscripción del proyecto',
     },
     {
       numero: 4,
       tipo: 'TERCER_DICT' as TipoResolucionBackend,
-      nombre: '4. Tercer Dictaminante (Obligatorio)',
+      nombre: 'Tercer Dictaminante',
       serie: 'ORD',
       completado: p4Firmado,
       enEmitido:
@@ -967,17 +992,17 @@ export default function ExpedienteDetallePage() {
         !resTercerDictOrig &&
         sinFirmaPendiente,
       detalleEstado: !p3Firmado
-        ? 'Bloqueado: Requiere Paso 3 en estado VIGENTE + FIRMADO.'
+        ? 'Requiere completar y firmar el Paso 3'
         : p4Firmado
-          ? `Terna completa firmada (${dict3ActualNombre || '3er Dictaminante'}).`
+          ? `Terna completa · ${dict3ActualNombre ? formatearNombreDocenteVisual(dict3ActualNombre) : '3er dictaminante'}`
           : Boolean(ficha.dictaminante3Id)
-            ? 'Resolución EMITIDA — Pendiente de firma digital PKCS#7.'
-            : 'Listo para designar al Tercer Dictaminante.',
+            ? 'Emitida · pendiente de firma'
+            : 'Listo para designar al tercer dictaminante',
     },
     {
       numero: 5,
       tipo: 'APTO' as TipoResolucionBackend,
-      nombre: '5. Apto para Título Profesional (Individual por Tesista)',
+      nombre: 'Apto para Título Profesional',
       serie: 'CF',
       completado: todosAptosFirmados,
       enEmitido:
@@ -989,15 +1014,15 @@ export default function ExpedienteDetallePage() {
         p4Firmado &&
         tesistasActivos.some((t) => !t.aptoResolucionId),
       detalleEstado: !p4Firmado
-        ? 'Bloqueado: Requiere Paso 4 en estado VIGENTE + FIRMADO.'
+        ? 'Requiere completar y firmar el Paso 4'
         : todosAptosFirmados
-          ? 'Todos los tesistas activos cuentan con Apto CF firmado.'
-          : 'Pendiente emitir o firmar digitalmente el Apto individual de tesista(s).',
+          ? 'Apto de Consejo de Facultad firmado'
+          : 'Pendiente emitir o firmar el Apto por tesista',
     },
     {
       numero: 6,
       tipo: 'FECHA_HORA' as TipoResolucionBackend,
-      nombre: '6. Fecha y Hora de Sustentación (Jurado de 4)',
+      nombre: 'Fecha y Hora de Sustentación',
       serie: 'ORD',
       completado: p6Firmado,
       enEmitido: Boolean(ficha.fechaHoraResolucionId) && !p6Firmado,
@@ -1008,17 +1033,17 @@ export default function ExpedienteDetallePage() {
         !ficha.fechaHoraResolucionId &&
         sinFirmaPendiente,
       detalleEstado: !todosAptosFirmados
-        ? 'Bloqueado: TODOS los tesistas activos deben tener su Apto VIGENTE + FIRMADO.'
+        ? 'Requiere todos los Aptos firmados en el Paso 5'
         : p6Firmado
-          ? 'Fecha, hora y Jurado firmados (Dictaminantes congelados).'
+          ? 'Jurado, fecha y hora firmados'
           : Boolean(ficha.fechaHoraResolucionId)
-            ? 'Resolución EMITIDA — Pendiente de firma digital PKCS#7.'
-            : 'Listo para conformar Jurado y programar fecha/hora.',
+            ? 'Emitida · pendiente de firma'
+            : 'Listo para programar jurado, fecha y hora',
     },
     {
       numero: 7,
       tipo: 'TITULO' as TipoResolucionBackend,
-      nombre: '7. Título Profesional (Calificación 14 a 20)',
+      nombre: 'Título Profesional',
       serie: 'CF',
       completado: todosTituladosFirmados,
       enEmitido:
@@ -1030,12 +1055,17 @@ export default function ExpedienteDetallePage() {
         p6Firmado &&
         tesistasActivos.some((t) => !t.tituloResolucionId),
       detalleEstado: !p6Firmado
-        ? 'Bloqueado: Requiere Paso 6 en estado VIGENTE + FIRMADO.'
+        ? 'Requiere completar y firmar el Paso 6'
         : todosTituladosFirmados
-          ? 'Todos los tesistas cuentan con Resolución de Título firmada.'
-          : 'Listo para registrar calificación entera (14-20) por tesista.',
+          ? 'Resolución de Título firmada'
+          : 'Listo para registrar nota (14–20) y emitir título',
     },
   ];
+
+  const pasosCompletadosCount = etapas.filter((e) => e.completado).length;
+  const porcentajeProgreso = Math.round((pasosCompletadosCount / etapas.length) * 100);
+  const claseInput =
+    'w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors';
 
   const abrirFormulario = (tipo: TipoResolucionBackend) => {
     setErrorEmision(null);
@@ -1079,10 +1109,9 @@ export default function ExpedienteDetallePage() {
       setPresidenteId(ficha.dictaminante1Id || '');
       setSecretarioId(ficha.dictaminante2Id || '');
       setVocalId(ficha.dictaminante3Id || '');
-      const proxSemana = new Date(Date.now() + 7 * 86400000)
-        .toISOString()
-        .slice(0, 10);
-      setFechaSustProgramada(proxSemana);
+      const proxFecha = new Date();
+      proxFecha.setDate(proxFecha.getDate() + 7);
+      setFechaSustProgramada(proxFecha.toISOString().slice(0, 10));
     }
     if (tipo === 'TITULO') {
       const sinTit = tesistasActivos.find((t) => !t.tituloResolucionId);
@@ -1316,200 +1345,228 @@ export default function ExpedienteDetallePage() {
   const ternaVigentesOpciones = [
     {
       id: ficha.dictaminante1Id || '',
-      nombre: dict1ActualNombre || 'Dictaminante 1',
+      nombre: dict1ActualNombre
+        ? formatearNombreDocenteVisual(dict1ActualNombre)
+        : 'Dictaminante 1',
     },
     {
       id: ficha.dictaminante2Id || '',
-      nombre: dict2ActualNombre || 'Dictaminante 2',
+      nombre: dict2ActualNombre
+        ? formatearNombreDocenteVisual(dict2ActualNombre)
+        : 'Dictaminante 2',
     },
     {
       id: ficha.dictaminante3Id || '',
-      nombre: dict3ActualNombre || 'Dictaminante 3',
+      nombre: dict3ActualNombre
+        ? formatearNombreDocenteVisual(dict3ActualNombre)
+        : 'Dictaminante 3',
     },
   ].filter((x) => Boolean(x.id));
 
   return (
     <div className="space-y-6 pb-12 w-full">
-      {/* Breadcrumbs y Botón de Sidebar */}
-      <nav className="flex items-center text-sm text-gray-500">
-        <button
-          type="button"
-          className="hidden lg:flex p-1.5 mr-3 rounded-md text-gray-500 hover:bg-gray-200 transition-colors"
-          title={sidebarAbierto ? 'Ocultar menú' : 'Mostrar menú'}
-          onClick={toggleSidebar}
-        >
-          <PanelLeft className="w-4 h-4" />
-        </button>
-        <Link href="/dashboard" className="hover:text-gray-900 transition-colors">
-          Inicio
-        </Link>
-        <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
-        <Link
-          href="/dashboard/expedientes"
-          className="hover:text-gray-900 transition-colors"
-        >
-          Expedientes y 7 Pasos
-        </Link>
-        <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
-        <span className="font-mono font-medium text-gray-800">
-          {ficha.codigoExpediente}
-        </span>
-      </nav>
-
-      {/* Barra Superior de Regreso y Estado General */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
-        <div className="flex items-center gap-3">
+      {/* 1. Cabecera alineada a los demás módulos UAC */}
+      <div className="flex flex-col gap-4">
+        <nav className="flex items-center text-sm text-gray-500">
+          <button
+            type="button"
+            className="hidden lg:flex p-1.5 mr-3 rounded-md text-gray-500 hover:bg-gray-200 transition-colors"
+            title={sidebarAbierto ? 'Ocultar menú' : 'Mostrar menú'}
+            onClick={toggleSidebar}
+          >
+            <PanelLeft className="w-4 h-4" />
+          </button>
+          <Link href="/dashboard" className="hover:text-gray-900 transition-colors">
+            Inicio
+          </Link>
+          <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
           <Link
             href="/dashboard/expedientes"
-            className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50"
+            className="hover:text-gray-900 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            Expedientes
           </Link>
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="font-mono text-base font-extrabold text-[#1E73BE]">
-                {ficha.codigoExpediente}
-              </span>
-              <span className="text-xs font-semibold text-gray-600 bg-gray-100 px-2.5 py-0.5 rounded">
-                {ficha.escuelaProfesional.nombre}
-              </span>
-              <span className="text-[11px] font-bold text-[#1E73BE] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
-                Paso actual: {ficha.pasoActual}
-              </span>
+          <ChevronRight className="w-4 h-4 mx-1 text-gray-400" />
+          <span className="font-mono font-medium text-gray-800">
+            {ficha.codigoExpediente}
+          </span>
+        </nav>
+
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <Link
+              href="/dashboard/expedientes"
+              title="Volver al listado de expedientes"
+              className="mt-1 p-2.5 rounded-xl border border-gray-200 bg-white text-gray-600 shadow-xs hover:bg-gray-50 hover:text-[#123C6A] transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <div>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-bold font-mono text-[#123C6A] tracking-tight">
+                  {formatearMayusculasVisual(ficha.codigoExpediente)}
+                </h1>
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                  {ficha.escuelaProfesional.nombre.replace(
+                    'Escuela Profesional de ',
+                    '',
+                  )}
+                </span>
+                <span
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                    PASOS_EXPEDIENTE_TEMA[ficha.pasoActual]?.claseBadge ??
+                    'bg-gray-100 text-gray-700'
+                  }`}
+                >
+                  <span>Paso {ficha.pasoActual} de 7</span>
+                </span>
+              </div>
+              <p className="text-sm text-gray-500 mt-1">
+                {ficha.escuelaProfesional.gradoBachiller} ·{' '}
+                <span className="text-gray-700 font-medium">
+                  {ficha.escuelaProfesional.tituloProfesional}
+                </span>
+              </p>
             </div>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Grado: <b>{ficha.escuelaProfesional.gradoBachiller}</b> → Título:{' '}
-              <b>{ficha.escuelaProfesional.tituloProfesional}</b>
-            </p>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {dictaminantesCongeladosPorPaso6 && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Dictaminantes Congelados (Paso 6 Vigente)</span>
-            </span>
-          )}
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {dictaminantesCongeladosPorPaso6 && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                <Lock className="w-4 h-4 text-gray-500" />
+                <span>Jurado fijado</span>
+              </span>
+            )}
 
-          {puedeCambiarEstado ? (
-            <select
-              value={ficha.estado}
-              disabled={cambiandoEstado}
-              onChange={(e) =>
-                void handleCambiarEstadoExpediente(
-                  e.target.value as EstadoExpediente,
-                )
-              }
-              className={`px-3 py-1.5 rounded-full text-xs font-extrabold border cursor-pointer focus:outline-none ${
-                ficha.estado === 'EN_PROCESO'
-                  ? 'bg-blue-100 text-blue-800 border-blue-200'
+            {puedeCambiarEstado ? (
+              <select
+                value={ficha.estado}
+                disabled={cambiandoEstado}
+                onChange={(e) =>
+                  void handleCambiarEstadoExpediente(
+                    e.target.value as EstadoExpediente,
+                  )
+                }
+                aria-label="Estado del expediente"
+                className={`px-4 py-2 rounded-xl text-sm font-semibold border cursor-pointer focus:outline-none shadow-xs transition-colors ${
+                  ficha.estado === 'EN_PROCESO'
+                    ? 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                    : ficha.estado === 'FINALIZADO'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                }`}
+              >
+                <option value="EN_PROCESO">En proceso</option>
+                <option value="FINALIZADO">Finalizado</option>
+                <option value="ANULADO">Anulado</option>
+              </select>
+            ) : (
+              <span
+                className={`px-4 py-2 rounded-xl text-sm font-semibold border ${
+                  ficha.estado === 'EN_PROCESO'
+                    ? 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                    : ficha.estado === 'FINALIZADO'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                }`}
+              >
+                {ficha.estado === 'EN_PROCESO'
+                  ? 'En proceso'
                   : ficha.estado === 'FINALIZADO'
-                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                    : 'bg-rose-100 text-rose-800 border-rose-200'
-              }`}
-            >
-              <option value="EN_PROCESO">EXPEDIENTE: EN PROCESO</option>
-              <option value="FINALIZADO">EXPEDIENTE: FINALIZADO</option>
-              <option value="ANULADO">EXPEDIENTE: ANULADO</option>
-            </select>
-          ) : (
-            <span
-              className={`px-3.5 py-1 rounded-full text-xs font-extrabold ${
-                ficha.estado === 'EN_PROCESO'
-                  ? 'bg-blue-100 text-blue-800'
-                  : ficha.estado === 'FINALIZADO'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-rose-100 text-rose-800'
-              }`}
-            >
-              EXPEDIENTE: {ficha.estado.replace('_', ' ')}
-            </span>
-          )}
+                    ? 'Finalizado'
+                    : 'Anulado'}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Aviso Destacado si existe Resolución EMITIDA pendiente de Firma Digital */}
+      {/* 2. Aviso limpio si existe resolución pendiente de firma (sin dorado/ámbar) */}
       {resolucionesPendientesFirma.length > 0 && (
-        <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-xs text-amber-950 space-y-1">
-              <p className="font-bold">
-                Firma digital PKCS#7 pendiente — Avance de pasos bloqueado por seguridad jurídica
+        <div className="bg-white border border-[#86E5FC] rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#EBF9FF] border border-[#BAE8FA] flex items-center justify-center shrink-0">
+              <FileSignature className="w-5 h-5 text-[#123C6A]" />
+            </div>
+            <div>
+              <p className="text-base font-bold text-[#123C6A]">
+                Resolución pendiente de firma
               </p>
-              <p className="text-amber-900">
-                La(s) resolución(es){' '}
-                <span className="font-mono font-bold">
+              <p className="text-sm text-gray-600 mt-0.5">
+                <span className="font-mono font-semibold text-[#123C6A]">
                   {resolucionesPendientesFirma
                     .map((r) => r.numeroCompleto)
                     .join(', ')}
                 </span>{' '}
-                se encuentra(n) en estado <b>EMITIDO</b>. Debe descargar el PDF, firmarlo digitalmente (ReFirma/Tocapu) y validarlo criptográficamente en el módulo de Firmas antes de emitir la siguiente resolución.
+                debe firmarse y validarse en el módulo de Firmas antes de continuar con el siguiente paso.
               </p>
             </div>
           </div>
 
           <Link
             href="/dashboard/firmas"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1E73BE] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#175B96] transition shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-5 h-10 text-sm font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors shrink-0"
           >
             <FileSignature className="w-4 h-4" />
-            <span>Ir a Firma Digital</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Ir a Firmas</span>
+            <ExternalLink className="w-4 h-4" />
           </Link>
         </div>
       )}
 
       {/* =================================================================== */}
-      {/* ESPACIO ACTIVO DE EMISIÓN + VISTA PREVIA DEL PDF EN VIVO            */}
+      {/* 3. ESPACIO ACTIVO DE EMISIÓN + VISTA PREVIA DEL PDF EN VIVO         */}
       {/* =================================================================== */}
       {accionActiva && (
         <div
           ref={workspaceEmisionRef}
-          className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start scroll-mt-20"
+          className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start scroll-mt-6"
         >
           {/* COLUMNA IZQUIERDA (5 Columnas): FORMULARIO ACTIVO */}
-          <div className="xl:col-span-5 bg-white rounded-2xl border border-blue-200 p-5 shadow-sm">
-            <form onSubmit={handleEjecutarEmision} className="space-y-4 text-xs">
-              <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-                <div>
-                  <h3 className="text-sm font-bold text-[#1E73BE]">
-                    Formulario de Emisión: {accionActiva.replaceAll('_', ' ')}
-                  </h3>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    Complete los campos y verifique el borrador en tiempo real.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccionActiva(null);
-                    setErrorEmision(null);
-                    limpiarPreview();
-                  }}
-                  className="text-gray-400 hover:text-gray-600 text-xs font-bold shrink-0 ml-2"
-                >
-                  ✕ Cerrar
-                </button>
-              </div>
+          <div className="xl:col-span-5 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            {/* Franja superior sutil de los 7 colores UAC */}
+            <FranjaTahuantinsuyo />
 
-              {/* Mensaje de error del backend (ej. bloqueo por firma digital pendiente) */}
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-[#123C6A]">
+                  {ETIQUETA_TIPO_RESOLUCION[accionActiva]}
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Completa los datos y revisa el borrador a la derecha
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAccionActiva(null);
+                  setErrorEmision(null);
+                  limpiarPreview();
+                }}
+                aria-label="Cerrar formulario"
+                className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleEjecutarEmision} className="p-6 space-y-4">
+              {/* Mensaje de error del backend */}
               {errorEmision && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-2">
-                  <div className="flex items-start gap-2">
+                <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-2">
+                  <div className="flex items-start gap-2.5">
                     <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    <p className="font-semibold text-[11px] leading-relaxed">
+                    <p className="font-medium text-xs leading-relaxed">
                       {errorEmision}
                     </p>
                   </div>
                   {errorEmision.toLowerCase().includes('firma') && (
                     <Link
                       href="/dashboard/firmas"
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1E73BE] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123C6A] hover:underline"
                     >
                       <FileSignature className="w-3.5 h-3.5" />
-                      <span>Ir al módulo de Firma Digital y Validación</span>
+                      <span>Ir al módulo de Firmas</span>
                     </Link>
                   )}
                 </div>
@@ -1517,10 +1574,10 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 1: NOMBRAMIENTO DE ASESOR */}
               {accionActiva === 'ASESOR' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Seleccionar Docente Asesor:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Docente Asesor
                     </label>
                     <SelectorDocente
                       value={asesorId}
@@ -1530,15 +1587,15 @@ export default function ExpedienteDetallePage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Fecha de Carta de Aceptación del Asesor *
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Fecha de carta de aceptación *
                     </label>
                     <input
                       type="date"
                       required
                       value={fechaCartaAceptacion}
                       onChange={(e) => setFechaCartaAceptacion(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     />
                   </div>
                 </div>
@@ -1546,23 +1603,23 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 2: DICTAMEN DE PROYECTO */}
               {accionActiva === 'DICTAMEN' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Título Oficial del Proyecto de Tesis:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Título del proyecto de tesis *
                     </label>
                     <textarea
                       rows={3}
                       required
                       value={tituloProyecto}
                       onChange={(e) => setTituloProyecto(e.target.value)}
-                      placeholder="Ingrese el título completo del proyecto de tesis..."
-                      className="w-full rounded-lg border border-gray-300 p-2.5 text-xs uppercase"
+                      placeholder="Ingresa el título completo del proyecto de tesis..."
+                      className={claseInput}
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Dictaminante 1 (Excluye automáticamente al Asesor):
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Dictaminante 1
                     </label>
                     <SelectorDocente
                       value={dict1Id}
@@ -1570,12 +1627,11 @@ export default function ExpedienteDetallePage() {
                       docentes={docentesEmbudo}
                       excluirIds={[ficha.asesorDocenteId]}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Dictaminante 2 (Excluye Asesor y Dictaminante 1):
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Dictaminante 2
                     </label>
                     <SelectorDocente
                       value={dict2Id}
@@ -1583,7 +1639,6 @@ export default function ExpedienteDetallePage() {
                       docentes={docentesEmbudo}
                       excluirIds={[ficha.asesorDocenteId, dict1Id]}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
                     />
                   </div>
                 </div>
@@ -1591,15 +1646,15 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 3: INSCRIPCIÓN DE PROYECTO */}
               {accionActiva === 'INSCRIPCION' && (
-                <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
-                  <p className="font-bold text-[#1E73BE]">
-                    Emisión de Resolución de Inscripción de Proyecto
+                <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-2">
+                  <p className="text-xs font-semibold text-[#123C6A]">
+                    Título a inscribir
                   </p>
-                  <p className="text-gray-700">
-                    <b>Título a inscribir:</b> {ficha.tituloActual}
+                  <p className="text-sm font-medium text-gray-900 leading-relaxed">
+                    {ficha.tituloActual}
                   </p>
-                  <p className="text-[11px] text-gray-600">
-                    Al confirmar, el sistema asignará un número correlativo ORD para la{' '}
+                  <p className="text-xs text-gray-500 pt-1">
+                    Se asignará numeración correlativa para{' '}
                     <b>{ficha.escuelaProfesional.nombre}</b>.
                   </p>
                 </div>
@@ -1607,9 +1662,9 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 4: TERCER DICTAMINANTE */}
               {accionActiva === 'TERCER_DICT' && (
-                <div className="space-y-3">
-                  <label className="block font-bold text-gray-700">
-                    Seleccionar Tercer Dictaminante (Excluye Asesor y D1/D2):
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Tercer Dictaminante
                   </label>
                   <SelectorDocente
                     value={dict3Id}
@@ -1627,50 +1682,53 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 5: APTO PARA TÍTULO PROFESIONAL (CF) */}
               {accionActiva === 'APTO' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Tesista Activo a Declarar Apto (Individual Serie CF):
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Tesista a declarar Apto
                     </label>
                     <select
                       value={tesistaSeleccionadoId}
                       onChange={(e) =>
                         setTesistaSeleccionadoId(e.target.value)
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {tesistasActivos
                         .filter((t) => !t.aptoResolucionId)
                         .map((t) => (
                           <option key={t.id} value={t.id}>
-                            {t.persona.nombreCompleto} (
-                            {t.persona.codigoUniversitario || 'S/C'})
+                            {formatearMayusculasVisual(t.persona.nombreCompleto)} (
+                            {formatearMayusculasVisual(
+                              t.persona.codigoUniversitario,
+                            ) || 'S/C'}
+                            )
                           </option>
                         ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      N.° de Informe de Secretaría Académica:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      N.° de Informe de Secretaría Académica *
                     </label>
                     <input
                       type="text"
                       required
                       value={numInformeSec}
                       onChange={(e) => setNumInformeSec(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase"
+                      className={`${claseInput} uppercase`}
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Fecha del Informe:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Fecha del informe *
                     </label>
                     <input
                       type="date"
                       required
                       value={fechaInformeSec}
                       onChange={(e) => setFechaInformeSec(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                      className={claseInput}
                     />
                   </div>
                 </div>
@@ -1678,20 +1736,25 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 6: FECHA Y HORA DE SUSTENTACIÓN */}
               {accionActiva === 'FECHA_HORA' && (
-                <div className="space-y-3">
-                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                    Distribuya los 3 Dictaminantes vigentes en los cargos de Presidente, Secretario y Vocal. El Asesor (
-                    <b>{asesorActualNombre || 'Asesor'}</b>) se integra automáticamente como 4.° miembro.
+                <div className="space-y-4">
+                  <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 text-[13px] text-gray-600 leading-relaxed">
+                    Asigna los cargos de Presidente, Secretario y Vocal entre los 3 dictaminantes.{' '}
+                    <b className="text-gray-900">
+                      {asesorActualNombre
+                        ? formatearNombreDocenteVisual(asesorActualNombre)
+                        : 'El asesor'}
+                    </b>{' '}
+                    se incluye automáticamente como 4.° miembro.
                   </div>
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className="space-y-3">
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Presidente del Jurado:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Presidente del Jurado
                       </label>
                       <select
                         value={presidenteId}
                         onChange={(e) => setPresidenteId(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className={claseInput}
                       >
                         {ternaVigentesOpciones.map((d) => (
                           <option key={d.id} value={d.id}>
@@ -1701,13 +1764,13 @@ export default function ExpedienteDetallePage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Secretario del Jurado:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Secretario del Jurado
                       </label>
                       <select
                         value={secretarioId}
                         onChange={(e) => setSecretarioId(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className={claseInput}
                       >
                         {ternaVigentesOpciones.map((d) => (
                           <option key={d.id} value={d.id}>
@@ -1717,13 +1780,13 @@ export default function ExpedienteDetallePage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Vocal / Dictaminante:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Vocal / Dictaminante
                       </label>
                       <select
                         value={vocalId}
                         onChange={(e) => setVocalId(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className={claseInput}
                       >
                         {ternaVigentesOpciones.map((d) => (
                           <option key={d.id} value={d.id}>
@@ -1733,10 +1796,10 @@ export default function ExpedienteDetallePage() {
                       </select>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Fecha Programada:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Fecha programada *
                       </label>
                       <input
                         type="date"
@@ -1745,12 +1808,12 @@ export default function ExpedienteDetallePage() {
                         onChange={(e) =>
                           setFechaSustProgramada(e.target.value)
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Hora (24h HH:mm):
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Hora (24h) *
                       </label>
                       <input
                         type="time"
@@ -1759,14 +1822,14 @@ export default function ExpedienteDetallePage() {
                         onChange={(e) =>
                           setHoraSustProgramada(e.target.value)
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Modalidad:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Modalidad
                       </label>
                       <select
                         value={modalidadSust}
@@ -1775,22 +1838,22 @@ export default function ExpedienteDetallePage() {
                             e.target.value as 'PRESENCIAL' | 'VIRTUAL',
                           )
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                        className={claseInput}
                       >
-                        <option value="PRESENCIAL">PRESENCIAL</option>
-                        <option value="VIRTUAL">VIRTUAL</option>
+                        <option value="PRESENCIAL">Presencial</option>
+                        <option value="VIRTUAL">Virtual</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Lugar / Referencia:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Lugar / Referencia *
                       </label>
                       <input
                         type="text"
                         required
                         value={lugarSust}
                         onChange={(e) => setLugarSust(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                   </div>
@@ -1799,32 +1862,35 @@ export default function ExpedienteDetallePage() {
 
               {/* PASO 7: TÍTULO PROFESIONAL (CF) */}
               {accionActiva === 'TITULO' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Tesista que Aprobó la Sustentación:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Tesista que aprobó la sustentación
                     </label>
                     <select
                       value={tesistaSeleccionadoId}
                       onChange={(e) =>
                         setTesistaSeleccionadoId(e.target.value)
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {tesistasActivos
                         .filter((t) => !t.tituloResolucionId)
                         .map((t) => (
                           <option key={t.id} value={t.id}>
-                            {t.persona.nombreCompleto} (
-                            {t.persona.codigoUniversitario || 'S/C'})
+                            {formatearMayusculasVisual(t.persona.nombreCompleto)} (
+                            {formatearMayusculasVisual(
+                              t.persona.codigoUniversitario,
+                            ) || 'S/C'}
+                            )
                           </option>
                         ))}
                     </select>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Nota Entera (14 a 20):
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Nota (14 a 20) *
                       </label>
                       <input
                         type="number"
@@ -1834,27 +1900,27 @@ export default function ExpedienteDetallePage() {
                         required
                         value={notaSust}
                         onChange={(e) => setNotaSust(Number(e.target.value))}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs font-bold"
+                        className={`${claseInput} font-bold`}
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Fecha Real Sustentación:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Fecha de sustentación *
                       </label>
                       <input
                         type="date"
                         required
                         value={fechaSustReal}
                         onChange={(e) => setFechaSustReal(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                   </div>
-                  <div className="p-3 rounded-lg bg-blue-50 border border-blue-200">
-                    <span className="text-[10px] font-bold uppercase text-gray-500 block">
-                      Mención Calculada Automáticamente:
+                  <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-gray-500">
+                      Mención correspondiente
                     </span>
-                    <span className="font-extrabold text-[#1E73BE] text-xs">
+                    <span className="font-bold text-[#123C6A] text-sm">
                       {calcularMencionPreview(notaSust)}
                     </span>
                   </div>
@@ -1863,10 +1929,10 @@ export default function ExpedienteDetallePage() {
 
               {/* COMPLEMENTARIA 1: CAMBIO DE ASESOR */}
               {accionActiva === 'CAMBIO_ASESOR' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Nuevo Docente Asesor (Excluye Asesor actual y Dictaminantes):
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Nuevo Docente Asesor
                     </label>
                     <SelectorDocente
                       value={asesorId}
@@ -1879,19 +1945,18 @@ export default function ExpedienteDetallePage() {
                         ficha.dictaminante3Id,
                       ]}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Causa Oficial del Cambio:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Motivo del cambio
                     </label>
                     <select
                       value={causaIdSeleccionada}
                       onChange={(e) =>
                         setCausaIdSeleccionada(Number(e.target.value))
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {causas
                         .filter((c) => c.ambito === 'CAMBIO_ASESOR')
@@ -1904,8 +1969,8 @@ export default function ExpedienteDetallePage() {
                   </div>
                   {causaSeleccionadaObj?.requiereDetalleManual && (
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Especificar Detalle Manual de la Causa:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Especificar motivo *
                       </label>
                       <input
                         type="text"
@@ -1914,7 +1979,7 @@ export default function ExpedienteDetallePage() {
                         onChange={(e) =>
                           setDetalleCausaManual(e.target.value)
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                   )}
@@ -1923,28 +1988,28 @@ export default function ExpedienteDetallePage() {
 
               {/* COMPLEMENTARIA 2: CAMBIO DE TÍTULO (DICE / DEBE DECIR) */}
               {accionActiva === 'CAMBIO_TITULO' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-500 mb-1">
-                      DICE (Título Vigente Actual):
+                    <label className="block text-xs font-semibold text-gray-500 mb-1.5">
+                      Dice (título actual)
                     </label>
                     <textarea
                       rows={2}
                       readOnly
                       value={ficha.tituloActual || ''}
-                      className="w-full rounded-lg border border-gray-200 bg-gray-100 p-2 text-xs text-gray-600"
+                      className="w-full rounded-xl border border-gray-200 bg-gray-100/80 px-3 py-2.5 text-sm text-gray-600 cursor-not-allowed"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-[#1E73BE] mb-1">
-                      DEBE DECIR (Nuevo Título Modificado):
+                    <label className="block text-xs font-semibold text-[#123C6A] mb-1.5">
+                      Debe decir (nuevo título) *
                     </label>
                     <textarea
                       rows={3}
                       required
                       value={tituloProyecto}
                       onChange={(e) => setTituloProyecto(e.target.value)}
-                      className="w-full rounded-lg border border-blue-400 p-2 text-xs uppercase"
+                      className={claseInput}
                     />
                   </div>
                 </div>
@@ -1952,15 +2017,15 @@ export default function ExpedienteDetallePage() {
 
               {/* COMPLEMENTARIA 3: CAMBIO DE DICTAMINANTE */}
               {accionActiva === 'CAMBIO_DICTAMINANTE' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Dictaminante Vigente que Sale:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Dictaminante que sale
                     </label>
                     <select
                       value={dictSalienteId}
                       onChange={(e) => setDictSalienteId(e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {ternaVigentesOpciones.map((d) => (
                         <option key={d.id} value={d.id}>
@@ -1970,8 +2035,8 @@ export default function ExpedienteDetallePage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Nuevo Docente Dictaminante Entrante:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Nuevo Dictaminante
                     </label>
                     <SelectorDocente
                       value={dictEntranteId}
@@ -1984,19 +2049,18 @@ export default function ExpedienteDetallePage() {
                         ficha.dictaminante3Id,
                       ]}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Causa Oficial del Reemplazo:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Motivo del reemplazo
                     </label>
                     <select
                       value={causaIdSeleccionada}
                       onChange={(e) =>
                         setCausaIdSeleccionada(Number(e.target.value))
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {causas
                         .filter((c) => c.ambito === 'CAMBIO_DICTAMINANTE')
@@ -2009,8 +2073,8 @@ export default function ExpedienteDetallePage() {
                   </div>
                   {causaSeleccionadaObj?.requiereDetalleManual && (
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Especificar Detalle Manual de la Causa:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Especificar motivo *
                       </label>
                       <input
                         type="text"
@@ -2019,7 +2083,7 @@ export default function ExpedienteDetallePage() {
                         onChange={(e) =>
                           setDetalleCausaManual(e.target.value)
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                   )}
@@ -2028,29 +2092,32 @@ export default function ExpedienteDetallePage() {
 
               {/* COMPLEMENTARIA 4: DESISTIMIENTO */}
               {accionActiva === 'DESISTIMIENTO' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Tesista que Presenta el Desistimiento:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Tesista que desiste
                     </label>
                     <select
                       value={tesistaSeleccionadoId}
                       onChange={(e) =>
                         setTesistaSeleccionadoId(e.target.value)
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {tesistasActivos.map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.persona.nombreCompleto} (
-                          {t.persona.codigoUniversitario || 'S/C'})
+                          {formatearMayusculasVisual(t.persona.nombreCompleto)} (
+                          {formatearMayusculasVisual(
+                            t.persona.codigoUniversitario,
+                          ) || 'S/C'}
+                          )
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Referencia de Solicitud Externa:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Referencia de solicitud *
                     </label>
                     <input
                       type="text"
@@ -2059,12 +2126,12 @@ export default function ExpedienteDetallePage() {
                       onChange={(e) =>
                         setRefSolicitudDesistimiento(e.target.value)
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs uppercase"
+                      className={`${claseInput} uppercase`}
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Fundamento / Observación (Opcional):
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Observación (opcional)
                     </label>
                     <input
                       type="text"
@@ -2072,7 +2139,7 @@ export default function ExpedienteDetallePage() {
                       onChange={(e) =>
                         setFundamentoDesistimiento(e.target.value)
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                      className={claseInput}
                     />
                   </div>
                 </div>
@@ -2080,27 +2147,27 @@ export default function ExpedienteDetallePage() {
 
               {/* COMPLEMENTARIA 5: DEJAR SIN EFECTO (DSE) */}
               {accionActiva === 'DSE' && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Serie de la Resolución DSE:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Serie de la resolución
                     </label>
                     <select
                       value={serieDse}
                       onChange={(e) =>
                         setSerieDse(e.target.value as 'ORD' | 'CF')
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
-                      <option value="ORD">ORDINARIA (ORD)</option>
-                      <option value="CF">CONSEJO DE FACULTAD (CF)</option>
+                      <option value="ORD">Ordinaria (ORD)</option>
+                      <option value="CF">Consejo de Facultad (CF)</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Seleccionar Resolución(es) VIGENTES a Dejar Sin Efecto:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Resoluciones vigentes a dejar sin efecto
                     </label>
-                    <div className="max-h-36 overflow-y-auto border border-gray-200 rounded-lg p-2 space-y-1.5 bg-gray-50">
+                    <div className="max-h-40 overflow-y-auto border border-gray-200 rounded-xl p-3 space-y-2 bg-gray-50">
                       {resoluciones
                         .filter(
                           (r) =>
@@ -2110,7 +2177,7 @@ export default function ExpedienteDetallePage() {
                         .map((r) => (
                           <label
                             key={r.id}
-                            className="flex items-center gap-2 text-xs cursor-pointer"
+                            className="flex items-center gap-2.5 text-xs cursor-pointer"
                           >
                             <input
                               type="checkbox"
@@ -2128,24 +2195,26 @@ export default function ExpedienteDetallePage() {
                                 }
                               }}
                             />
-                            <span className="font-mono font-bold">
+                            <span className="font-mono font-semibold text-[#123C6A]">
                               {r.numeroCompleto}
                             </span>
-                            <span className="text-gray-600">— {r.tipo}</span>
+                            <span className="text-gray-600">
+                              · {ETIQUETA_TIPO_RESOLUCION[r.tipo] ?? r.tipo}
+                            </span>
                           </label>
                         ))}
                     </div>
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">
-                      Causa del DSE:
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Motivo
                     </label>
                     <select
                       value={causaIdSeleccionada}
                       onChange={(e) =>
                         setCausaIdSeleccionada(Number(e.target.value))
                       }
-                      className="w-full rounded-lg border border-gray-300 p-2 text-xs bg-white"
+                      className={claseInput}
                     >
                       {causas
                         .filter((c) => c.ambito === 'DSE')
@@ -2158,8 +2227,8 @@ export default function ExpedienteDetallePage() {
                   </div>
                   {causaSeleccionadaObj?.requiereDetalleManual && (
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1">
-                        Especificar Detalle Manual de la Causa:
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Especificar motivo *
                       </label>
                       <input
                         type="text"
@@ -2168,11 +2237,11 @@ export default function ExpedienteDetallePage() {
                         onChange={(e) =>
                           setDetalleCausaManual(e.target.value)
                         }
-                        className="w-full rounded-lg border border-gray-300 p-2 text-xs"
+                        className={claseInput}
                       />
                     </div>
                   )}
-                  <label className="flex items-center gap-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-bold cursor-pointer">
+                  <label className="flex items-center gap-2.5 p-3 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-800 text-xs font-semibold cursor-pointer">
                     <input
                       type="checkbox"
                       checked={reinicioIntegralDse}
@@ -2180,56 +2249,56 @@ export default function ExpedienteDetallePage() {
                         setReinicioIntegralDse(e.target.checked)
                       }
                     />
-                    <span>
-                      Marcar Reinicio Integral en los datos de la resolución DSE
-                    </span>
+                    <span>Reinicio integral del trámite</span>
                   </label>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={procesandoAccion}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#1E73BE] py-2.5 px-4 text-xs font-bold text-white shadow hover:bg-[#175B96] disabled:opacity-60 transition"
-              >
-                {procesandoAccion ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Emitiendo Resolución...</span>
-                  </>
-                ) : (
-                  <span>Confirmar Emisión y Asignar Número Oficial</span>
-                )}
-              </button>
+              <div className="pt-2 flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={procesandoAccion}
+                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] py-3 px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
+                >
+                  {procesandoAccion ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Emitiendo...</span>
+                    </>
+                  ) : (
+                    <span>Confirmar y emitir</span>
+                  )}
+                </button>
+              </div>
             </form>
           </div>
 
           {/* COLUMNA DERECHA (7 Columnas): VISTA PREVIA PDF EN VIVO */}
-          <div className="xl:col-span-7 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden xl:sticky xl:top-20">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-gray-200 bg-gray-50/80">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1E73BE] shrink-0">
+          <div className="xl:col-span-7 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden xl:sticky xl:top-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-100">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#123C6A] shrink-0">
                   <Eye className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xs font-extrabold text-gray-900">
-                      Vista Previa del PDF (En vivo)
+                    <h3 className="text-sm font-bold text-[#123C6A]">
+                      Vista previa del documento
                     </h3>
                     {previewCargando ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-[#1E73BE]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-[#123C6A]">
                         <Loader2 className="w-3 h-3 animate-spin" />
-                        <span>Generando...</span>
+                        <span>Actualizando...</span>
                       </span>
                     ) : previewUrl && !previewError ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        <span>Sincronizado</span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span>Listo</span>
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[11px] text-gray-500 truncate">
-                    Borrador A4 — {accionActiva.replaceAll('_', ' ')} ({ficha.codigoExpediente})
+                  <p className="text-xs text-gray-500 truncate">
+                    {ETIQUETA_TIPO_RESOLUCION[accionActiva]} · {ficha.codigoExpediente}
                   </p>
                 </div>
               </div>
@@ -2239,7 +2308,7 @@ export default function ExpedienteDetallePage() {
                   type="button"
                   onClick={handleActualizarPreview}
                   disabled={previewCargando}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-semibold disabled:opacity-50 transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold disabled:opacity-50 transition-colors"
                 >
                   <RefreshCw
                     className={`w-3.5 h-3.5 ${previewCargando ? 'animate-spin' : ''}`}
@@ -2250,66 +2319,59 @@ export default function ExpedienteDetallePage() {
                   type="button"
                   onClick={handleAbrirPreviewEnPestana}
                   disabled={!previewUrl}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1E73BE] hover:bg-[#175B96] text-white text-[11px] font-semibold disabled:opacity-40 transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123C6A] hover:bg-[#0D2D50] text-white text-xs font-semibold disabled:opacity-40 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Abrir PDF en pestaña</span>
+                  <span>Abrir PDF</span>
                 </button>
               </div>
             </div>
 
-            <div className="relative h-[680px] xl:h-[780px] bg-slate-100">
+            <div className="relative h-[680px] xl:h-[760px] bg-slate-100">
               {previewError ? (
                 <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
-                  <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                   <div className="space-y-1 max-w-md">
-                    <p className="text-xs font-bold text-gray-900">
-                      Vista previa en vivo no disponible por el momento
+                    <p className="text-sm font-bold text-gray-900">
+                      Vista previa no disponible
                     </p>
-                    <p className="text-[11px] text-rose-700 font-medium">
+                    <p className="text-xs text-rose-600">
                       {previewError}
-                    </p>
-                    <p className="text-[11px] text-gray-500 leading-relaxed pt-1">
-                      Si acaba de actualizar el backend, reinicie{' '}
-                      <span className="font-mono font-semibold text-gray-700">
-                        documentos-service
-                      </span>{' '}
-                      y vuelva a intentar. Puede continuar completando el formulario con normalidad.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleActualizarPreview}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1E73BE] hover:bg-[#175B96] text-white text-xs font-bold shadow-xs transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123C6A] hover:bg-[#0D2D50] text-white text-xs font-semibold shadow-xs transition-colors"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Reintentar vista previa</span>
+                    <span>Reintentar</span>
                   </button>
                 </div>
               ) : previewUrl ? (
                 <>
                   <iframe
                     src={`${previewUrl}#toolbar=1&navpanes=0`}
-                    title="Vista previa del PDF de la resolución en vivo"
+                    title="Vista previa del PDF de la resolución"
                     className="w-full h-full border-0 bg-white"
                   />
                   {previewCargando && (
-                    <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-blue-200 px-3 py-1.5 text-[11px] font-bold text-[#1E73BE] shadow-sm backdrop-blur-xs">
+                    <div className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-[#123C6A] shadow-sm">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Actualizando borrador...</span>
+                      <span>Actualizando...</span>
                     </div>
                   )}
                 </>
               ) : (
                 <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-2.5">
-                  <Loader2 className="w-7 h-7 text-[#1E73BE] animate-spin" />
-                  <p className="text-xs font-bold text-gray-800">
-                    Generando vista previa A4 en vivo...
+                  <Loader2 className="w-7 h-7 text-[#123C6A] animate-spin" />
+                  <p className="text-sm font-semibold text-gray-800">
+                    Preparando vista previa...
                   </p>
-                  <p className="text-[11px] text-gray-500 max-w-xs">
-                    El documento borrador se actualiza automáticamente al modificar cualquier campo del formulario.
+                  <p className="text-xs text-gray-500 max-w-xs">
+                    El borrador se actualiza automáticamente al editar el formulario.
                   </p>
                 </div>
               )}
@@ -2319,146 +2381,341 @@ export default function ExpedienteDetallePage() {
       )}
 
       {/* =================================================================== */}
-      {/* GRILLA PRINCIPAL: IZQUIERDA (7 PASOS + DATOS) | DERECHA (ASISTENTE) */}
+      {/* 4. GRILLA PRINCIPAL: IZQUIERDA (7 PASOS) | DERECHA (DATOS Y ACCIÓN) */}
       {/* =================================================================== */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* COLUMNA DE DATOS Y 7 PASOS */}
-        <div
-          className={
-            accionActiva
-              ? 'xl:col-span-12 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start'
-              : 'xl:col-span-7 space-y-6'
-          }
-        >
-          {/* 1. Punteros Consolidados Vigentes del Expediente */}
-          <div
-            className={`bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4 ${
-              accionActiva ? 'xl:col-span-5' : ''
-            }`}
-          >
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                Información Vigente Consolidada del Expediente
-              </h3>
-              {ficha.libroInscripcionId && (
-                <span className="font-mono text-xs font-bold bg-blue-50 text-[#1E73BE] px-2.5 py-1 rounded border border-blue-200">
-                  Inscrito en Libro Oficial
-                </span>
-              )}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* COLUMNA IZQUIERDA (7 cols): PROGRESO DEL TRÁMITE (7 PASOS) */}
+        <div className="xl:col-span-7 bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="px-6 py-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
+                <ListChecks className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#123C6A]">
+                  Progreso del trámite
+                </h2>
+                <p className="text-xs text-gray-500">
+                  {pasosCompletadosCount} de 7 pasos completados y firmados
+                </p>
+              </div>
             </div>
 
-            <div>
-              <span className="text-[11px] font-bold uppercase text-gray-400 block">
-                Título del Proyecto / Tesis Vigente:
+            <div className="flex items-center gap-3">
+              {/* Indicador segmentado con los 7 colores del arcoíris */}
+              <div
+                className="grid grid-cols-7 gap-1 w-36"
+                title={`${pasosCompletadosCount} de 7 pasos completados`}
+              >
+                {etapas.map((etapa) => {
+                  const tema = PASOS_EXPEDIENTE_TEMA[etapa.numero];
+                  const activo = etapa.habilitado || etapa.enEmitido;
+                  return (
+                    <span
+                      key={etapa.numero}
+                      className={`h-2.5 rounded-full transition-all ${
+                        etapa.completado
+                          ? tema?.claseBarra ?? 'bg-emerald-600'
+                          : activo
+                            ? 'bg-emerald-500 ring-2 ring-emerald-200'
+                            : 'bg-gray-200'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="text-sm font-bold text-[#123C6A] tabular-nums">
+                {porcentajeProgreso}%
               </span>
-              <p className="text-sm font-bold text-gray-900 mt-0.5">
-                {ficha.tituloActual ||
-                  '(Aún sin título registrado — Se registra en el Paso 2: Dictamen)'}
+            </div>
+          </div>
+
+          <div className="p-5 space-y-3">
+            {etapas.map((etapa) => {
+              const tema = PASOS_EXPEDIENTE_TEMA[etapa.numero];
+              const esPasoActivo = etapa.habilitado || etapa.enEmitido;
+              return (
+                <div
+                  key={etapa.numero}
+                  className={`px-4 py-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 transition-all ${
+                    esPasoActivo
+                      ? 'bg-emerald-50/75 border-emerald-300 shadow-xs'
+                      : etapa.completado
+                        ? 'bg-white border-gray-200/80'
+                        : 'bg-gray-50/60 border-transparent'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div
+                      className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${
+                        etapa.completado
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : esPasoActivo
+                            ? tema?.claseNumero ?? 'bg-emerald-600 text-white'
+                            : 'bg-gray-100 text-gray-400'
+                      }`}
+                    >
+                      {etapa.completado ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : etapa.enEmitido ? (
+                        <Clock className="w-4 h-4" />
+                      ) : (
+                        etapa.numero
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            etapa.completado || esPasoActivo
+                              ? tema?.claseBadge ?? 'bg-gray-100 text-gray-700'
+                              : 'bg-gray-100 text-gray-400 border border-gray-200/70'
+                          }`}
+                        >
+                          <span>Paso {etapa.numero}</span>
+                        </span>
+
+                        <span
+                          className={`text-sm font-semibold ${
+                            esPasoActivo
+                              ? 'text-emerald-950'
+                              : etapa.completado
+                                ? 'text-gray-900'
+                                : 'text-gray-400'
+                          }`}
+                        >
+                          {etapa.nombre}
+                        </span>
+
+                        {esPasoActivo && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white">
+                            {etapa.enEmitido ? 'Pendiente de firma' : 'En proceso'}
+                          </span>
+                        )}
+
+                        {etapa.serie === 'CF' && (
+                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                            Consejo de Facultad
+                          </span>
+                        )}
+                      </div>
+                      <p
+                        className={`text-xs mt-1 ${
+                          esPasoActivo
+                            ? 'text-emerald-800'
+                            : etapa.completado
+                              ? 'text-gray-600'
+                              : 'text-gray-400'
+                        }`}
+                      >
+                        {etapa.detalleEstado}
+                      </p>
+                    </div>
+                  </div>
+
+                  {etapa.enEmitido ? (
+                    <Link
+                      href="/dashboard/firmas"
+                      className="inline-flex items-center justify-center gap-1.5 w-[156px] h-9 px-3.5 rounded-lg bg-[#00BCE4] hover:bg-[#00A5C9] text-white text-[13px] font-semibold transition-colors shrink-0"
+                    >
+                      <FileSignature className="w-3.5 h-3.5" />
+                      <span>Ir a Firmas</span>
+                    </Link>
+                  ) : (
+                    etapa.habilitado && (
+                      <button
+                        type="button"
+                        onClick={() => abrirFormulario(etapa.tipo)}
+                        className="inline-flex items-center justify-center w-[156px] h-9 px-3.5 rounded-lg bg-[#00BCE4] hover:bg-[#00A5C9] text-white text-[13px] font-semibold transition-colors shrink-0"
+                      >
+                        Preparar Paso {etapa.numero}
+                      </button>
+                    )
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* COLUMNA DERECHA (5 cols): DATOS DEL EXPEDIENTE + OTRAS ACCIONES */}
+        <div className="xl:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-gray-100">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
+                <FolderOpen className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-[#123C6A]">
+                  Datos del expediente
+                </h2>
+                <p className="text-xs text-gray-500">
+                  {ficha.cantidadTesistas === 2 ? 'Tesis colectiva' : 'Tesis individual'}
+                </p>
+              </div>
+            </div>
+            {ficha.libroInscripcionId && (
+              <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                Inscrito
+              </span>
+            )}
+          </div>
+
+          {/* Título de tesis */}
+          <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+            <p className="text-xs font-semibold text-gray-500 mb-1">
+              Título de tesis
+            </p>
+            {ficha.tituloActual ? (
+              <p className="text-sm font-semibold text-gray-900 leading-relaxed">
+                {ficha.tituloActual}
+              </p>
+            ) : (
+              <p className="text-sm text-gray-400 italic">
+                Se registra en el Paso 2 (Dictamen de Proyecto)
+              </p>
+            )}
+          </div>
+
+          {/* Tesistas */}
+          <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-3">
+            <p className="text-xs font-semibold text-gray-500">
+              {ficha.tesistas.length > 1 ? 'Tesistas' : 'Tesista'}
+            </p>
+            <div className="space-y-3 divide-y divide-gray-200/70">
+              {ficha.tesistas.map((t, idx) => {
+                const rApto = obtenerResolucionPorId(t.aptoResolucionId);
+                const rTit = obtenerResolucionPorId(t.tituloResolucionId);
+                const notaMostrar =
+                  t.notaSustentacion ??
+                  rTit?.datosEspecificos?.notaSustentacion ??
+                  null;
+                const resMostrar =
+                  t.resultadoSustentacion ??
+                  rTit?.datosEspecificos?.resultadoSustentacion ??
+                  null;
+
+                return (
+                  <div key={t.id} className={idx > 0 ? 'pt-3' : ''}>
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span
+                        className={`text-sm font-bold ${
+                          t.estado === 'DESISTIDO'
+                            ? 'text-gray-400 line-through'
+                            : 'text-gray-900'
+                        }`}
+                      >
+                        {formatearMayusculasVisual(t.persona.nombreCompleto)}
+                      </span>
+                      {t.estado !== 'ACTIVO' && (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                            t.estado === 'TITULADO'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : t.estado === 'APTO'
+                                ? 'bg-purple-100 text-purple-800'
+                                : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          {t.estado === 'TITULADO'
+                            ? 'Titulado'
+                            : t.estado === 'APTO'
+                              ? 'Apto'
+                              : 'Desistido'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs font-mono text-gray-600 mt-0.5">
+                      Código:{' '}
+                      {formatearMayusculasVisual(t.persona.codigoUniversitario) ||
+                        '—'}
+                    </p>
+                    {(rApto || rTit) && (
+                      <div className="mt-2 space-y-1 text-xs text-gray-600">
+                        {rApto && (
+                          <p>
+                            Apto:{' '}
+                            <span className="font-mono font-semibold text-[#123C6A]">
+                              {rApto.numeroCompleto}
+                            </span>
+                          </p>
+                        )}
+                        {rTit && (
+                          <p>
+                            Título:{' '}
+                            <span className="font-mono font-semibold text-emerald-700">
+                              {rTit.numeroCompleto}
+                            </span>
+                            {notaMostrar !== null && (
+                              <span className="text-gray-700">
+                                {' '}
+                                · Nota {notaMostrar}
+                                {resMostrar ? ` (${resMostrar})` : ''}
+                              </span>
+                            )}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Asesor y Dictaminantes */}
+          <div className="grid grid-cols-1 gap-3">
+            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 mb-1">
+                Docente Asesor
+              </p>
+              <p className="text-sm font-semibold text-gray-900">
+                {asesorActualNombre
+                  ? formatearNombreDocenteVisual(asesorActualNombre)
+                  : 'Sin designar'}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-lg bg-gray-50 border border-gray-200">
-                <span className="text-[10px] font-bold uppercase text-gray-400 block">
-                  Docente Asesor Vigente:
-                </span>
-                <span className="font-bold text-gray-900">
-                  {asesorActualNombre || 'Sin designar'}
-                </span>
-              </div>
-              <div className="p-3 rounded-lg bg-gray-50 border border-gray-200">
-                <span className="text-[10px] font-bold uppercase text-gray-400 block">
-                  Terna de Dictaminantes Vigente:
-                </span>
-                <div className="font-semibold text-gray-800 space-y-0.5 mt-0.5">
-                  <p>1. {dict1ActualNombre || '—'}</p>
-                  <p>2. {dict2ActualNombre || '—'}</p>
-                  <p>3. {dict3ActualNombre || '—'}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Tabla de Tesistas */}
-            <div>
-              <h4 className="text-[11px] font-bold uppercase text-gray-500 mb-2">
-                Tesista(s) del Expediente
-              </h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-gray-200 text-[10px] uppercase text-gray-400">
-                      <th className="py-1.5">Tesista</th>
-                      <th className="py-1.5">Código</th>
-                      <th className="py-1.5">Estado</th>
-                      <th className="py-1.5">Res. Apto (CF)</th>
-                      <th className="py-1.5">Res. Título y Mención (CF)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {ficha.tesistas.map((t) => {
-                      const rApto = obtenerResolucionPorId(t.aptoResolucionId);
-                      const rTit = obtenerResolucionPorId(t.tituloResolucionId);
-                      const notaMostrar =
-                        t.notaSustentacion ??
-                        rTit?.datosEspecificos?.notaSustentacion ??
-                        null;
-                      const resMostrar =
-                        t.resultadoSustentacion ??
-                        rTit?.datosEspecificos?.resultadoSustentacion ??
-                        null;
-
-                      return (
-                        <tr key={t.id}>
-                          <td className="py-2 font-bold text-gray-900">
-                            {t.persona.nombreCompleto}
-                          </td>
-                          <td className="py-2 font-mono">
-                            {t.persona.codigoUniversitario || '—'}
-                          </td>
-                          <td className="py-2">
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                t.estado === 'TITULADO'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : t.estado === 'APTO'
-                                    ? 'bg-purple-100 text-purple-800'
-                                    : t.estado === 'DESISTIDO'
-                                      ? 'bg-rose-100 text-rose-800'
-                                      : 'bg-blue-50 text-blue-700'
-                              }`}
-                            >
-                              {t.estado}
-                            </span>
-                          </td>
-                          <td className="py-2 font-mono text-[11px]">
-                            {rApto
-                              ? `${rApto.numeroCompleto} (${rApto.estadoDocumental})`
-                              : 'Pendiente'}
-                          </td>
-                          <td className="py-2 font-mono text-[11px]">
-                            {rTit
-                              ? `${rTit.numeroCompleto}${notaMostrar !== null ? ` [Nota: ${notaMostrar}${resMostrar ? ` - ${resMostrar}` : ''}]` : ''} (${rTit.estadoDocumental})`
-                              : 'Pendiente'}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+              <p className="text-xs font-semibold text-gray-500 mb-1.5">
+                Dictaminantes
+              </p>
+              <div className="space-y-1 text-sm font-medium text-gray-900">
+                <p>
+                  <span className="text-gray-400 font-semibold mr-2">1.</span>
+                  {dict1ActualNombre
+                    ? formatearNombreDocenteVisual(dict1ActualNombre)
+                    : '—'}
+                </p>
+                <p>
+                  <span className="text-gray-400 font-semibold mr-2">2.</span>
+                  {dict2ActualNombre
+                    ? formatearNombreDocenteVisual(dict2ActualNombre)
+                    : '—'}
+                </p>
+                <p>
+                  <span className="text-gray-400 font-semibold mr-2">3.</span>
+                  {dict3ActualNombre
+                    ? formatearNombreDocenteVisual(dict3ActualNombre)
+                    : '—'}
+                </p>
               </div>
             </div>
+          </div>
 
-            {/* Botonera de Resoluciones Complementarias y Excepciones */}
-            {puedeEmitir && (
-              <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-bold uppercase text-gray-500 mr-1">
-                  Complementarias:
-                </span>
+          {/* Otras acciones / Resoluciones complementarias */}
+          {puedeEmitir && (
+            <div className="pt-4 border-t border-gray-100 space-y-2.5">
+              <p className="text-[13px] font-semibold text-gray-500">
+                Resoluciones complementarias
+              </p>
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => abrirFormulario('CAMBIO_ASESOR')}
                   disabled={!p1Firmado || !expedienteEnProceso}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 disabled:opacity-40"
+                  className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 transition-colors"
                 >
                   Cambio de Asesor
                 </button>
@@ -2466,9 +2723,9 @@ export default function ExpedienteDetallePage() {
                   type="button"
                   onClick={() => abrirFormulario('CAMBIO_TITULO')}
                   disabled={!p2Firmado || !expedienteEnProceso}
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 disabled:opacity-40"
+                  className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 transition-colors"
                 >
-                  Cambio de Título (DICE/DEBE DECIR)
+                  Cambio de Título
                 </button>
                 <button
                   type="button"
@@ -2480,10 +2737,10 @@ export default function ExpedienteDetallePage() {
                   }
                   title={
                     dictaminantesCongeladosPorPaso6
-                      ? 'Bloqueado: Los dictaminantes están congelados en Paso 6'
+                      ? 'Los dictaminantes ya fueron fijados en el Paso 6'
                       : ''
                   }
-                  className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 disabled:opacity-40"
+                  className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-[13px] font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 transition-colors"
                 >
                   Cambio de Dictaminante
                 </button>
@@ -2495,167 +2752,64 @@ export default function ExpedienteDetallePage() {
                     dictaminantesCongeladosPorPaso6 ||
                     !expedienteEnProceso
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50/70 text-[13px] font-semibold text-amber-800 hover:bg-amber-100/70 disabled:opacity-40 transition-colors"
                 >
-                  <UserMinus className="w-3.5 h-3.5" />
+                  <UserMinus className="w-4 h-4" />
                   <span>Desistimiento</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => abrirFormulario('DSE')}
                   disabled={resoluciones.length === 0 || !expedienteEnProceso}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-900 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-[13px] font-semibold text-rose-700 hover:bg-rose-100/70 disabled:opacity-40 transition-colors"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Dejar Sin Efecto (DSE)</span>
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Dejar Sin Efecto</span>
                 </button>
               </div>
-            )}
-          </div>
-
-          {/* 2. Flujo Secuencial de los 7 Pasos */}
-          <div
-            className={`bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3 ${
-              accionActiva ? 'xl:col-span-7' : ''
-            }`}
-          >
-            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
-              Flujo Secuencial Obligatorio (7 Pasos de Titulación)
-            </h3>
-
-            <div className="space-y-2.5">
-              {etapas.map((etapa) => (
-                <div
-                  key={etapa.numero}
-                  className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 transition ${
-                    etapa.completado
-                      ? 'bg-emerald-50/50 border-emerald-200'
-                      : etapa.enEmitido
-                        ? 'bg-amber-50/70 border-amber-300'
-                        : etapa.habilitado
-                          ? 'bg-blue-50/60 border-blue-300'
-                          : 'bg-gray-50 border-gray-200 opacity-75'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
-                        etapa.completado
-                          ? 'bg-emerald-600 text-white'
-                          : etapa.enEmitido
-                            ? 'bg-amber-500 text-white'
-                            : etapa.habilitado
-                              ? 'bg-[#1E73BE] text-white'
-                              : 'bg-gray-300 text-gray-700'
-                      }`}
-                    >
-                      {etapa.completado ? (
-                        <CheckCircle2 className="w-4 h-4" />
-                      ) : etapa.enEmitido ? (
-                        <Clock className="w-4 h-4" />
-                      ) : (
-                        etapa.numero
-                      )}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-gray-900">
-                          {etapa.nombre}
-                        </span>
-                        <span
-                          className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                            etapa.serie === 'CF'
-                              ? 'bg-purple-100 text-purple-800'
-                              : 'bg-blue-100 text-blue-800'
-                          }`}
-                        >
-                          Serie {etapa.serie}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-gray-600 mt-0.5">
-                        {etapa.detalleEstado}
-                      </p>
-                    </div>
-                  </div>
-
-                  {etapa.enEmitido ? (
-                    <Link
-                      href="/dashboard/firmas"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition"
-                    >
-                      <FileSignature className="w-3.5 h-3.5" />
-                      <span>Firmar en Firmas</span>
-                    </Link>
-                  ) : (
-                    etapa.habilitado && (
-                      <button
-                        type="button"
-                        onClick={() => abrirFormulario(etapa.tipo)}
-                        className="px-3.5 py-1.5 rounded-lg bg-[#1E73BE] hover:bg-[#175B96] text-white text-xs font-bold shadow-xs transition"
-                      >
-                        Preparar Paso {etapa.numero}
-                      </button>
-                    )
-                  )}
-                </div>
-              ))}
             </div>
-          </div>
+          )}
         </div>
-
-        {/* =================================================================== */}
-        {/* COLUMNA DERECHA (5 Columnas): ASISTENTE EN ESPERA (SI NO HAY FORM)  */}
-        {/* =================================================================== */}
-        {!accionActiva && (
-          <div className="xl:col-span-5 space-y-6">
-            <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm sticky top-20">
-              <div className="py-12 text-center space-y-2">
-                <Sparkles className="w-8 h-8 text-[#1E73BE] mx-auto opacity-70" />
-                <h3 className="text-sm font-bold text-gray-900">
-                  Asistente de Emisión de Resoluciones
-                </h3>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  Seleccione el botón <b>&quot;Preparar Paso&quot;</b> en la línea de progreso o cualquiera de las <b>Resoluciones Complementarias</b> para abrir su formulario validado junto a la vista previa del PDF en vivo.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* =================================================================== */}
-      {/* HISTORIAL DOCUMENTAL INMUTABLE DEL EXPEDIENTE                       */}
+      {/* 5. RESOLUCIONES EMITIDAS (HISTORIAL DOCUMENTAL)                     */}
       {/* =================================================================== */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-bold text-gray-900">
-              Historial Documental del Expediente ({resoluciones.length})
-            </h3>
-            <p className="text-xs text-gray-500">
-              Cadena de resoluciones, Sello de Doble Vía (ID-TRAMITE + HASH) y descarga de PDF oficial
-            </p>
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="px-6 py-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-[#123C6A]">
+                Resoluciones emitidas ({resoluciones.length})
+              </h2>
+              <p className="text-xs text-gray-500">
+                Documentos generados y firmados de este expediente
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => void cargarTodo()}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E73BE] hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Refrescar Historial</span>
+            <RefreshCw className="w-3.5 h-3.5 text-gray-500" />
+            <span>Actualizar</span>
           </button>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase text-gray-500">
-                <th className="py-2.5 px-3">Número Oficial</th>
-                <th className="py-2.5 px-3">Tipo / Serie</th>
-                <th className="py-2.5 px-3">Sit. Jurídica</th>
-                <th className="py-2.5 px-3">Est. Documental</th>
-                <th className="py-2.5 px-3">Sello ID-Trámite y Versión</th>
-                <th className="py-2.5 px-3 text-right">Acciones</th>
+              <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
+                <th className="py-3.5 px-5">Número</th>
+                <th className="py-3.5 px-5">Resolución</th>
+                <th className="py-3.5 px-5">Situación</th>
+                <th className="py-3.5 px-5">Firma</th>
+                <th className="py-3.5 px-5">Control</th>
+                <th className="py-3.5 px-5 text-right">Documento</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -2663,86 +2817,87 @@ export default function ExpedienteDetallePage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="py-8 text-center text-gray-400 italic"
+                    className="py-10 text-center text-sm text-gray-500"
                   >
                     Aún no se han emitido resoluciones en este expediente.
                   </td>
                 </tr>
               ) : (
                 [...resoluciones].reverse().map((res) => (
-                  <tr key={res.id} className="hover:bg-gray-50/70">
-                    <td className="py-3 px-3 font-mono font-bold text-[#1E73BE]">
-                      {res.numeroCompleto}
+                  <tr key={res.id} className="hover:bg-gray-50/70 transition-colors">
+                    <td className="py-3.5 px-5 font-mono text-sm font-bold text-[#123C6A] whitespace-nowrap">
+                      {formatearMayusculasVisual(res.numeroCompleto)}
                     </td>
-                    <td className="py-3 px-3">
-                      <span className="font-semibold text-gray-900">
-                        {res.tipo}
+                    <td className="py-3.5 px-5">
+                      <span className="text-sm font-medium text-gray-900">
+                        {ETIQUETA_TIPO_RESOLUCION[res.tipo] ?? res.tipo}
                       </span>
-                      <span
-                        className={`ml-2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
-                          res.serie === 'CF'
-                            ? 'bg-purple-100 text-purple-800'
-                            : 'bg-blue-100 text-blue-800'
-                        }`}
-                      >
-                        {res.serie}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          res.situacionJuridica === 'VIGENTE'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : res.situacionJuridica === 'MODIFICADA'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-rose-100 text-rose-800'
-                        }`}
-                      >
-                        {res.situacionJuridica}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          res.estadoDocumental === 'FIRMADO'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-amber-100 text-amber-900'
-                        }`}
-                      >
-                        {res.estadoDocumental}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 font-mono text-[11px] text-gray-500">
-                      {res.idTramiteControl} | v{res.versionPdf}
-                      {res.hashVersionGenerado
-                        ? ` (${res.hashVersionGenerado.slice(0, 8)})`
-                        : ''}
-                    </td>
-                    <td className="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => void handleVerPdf(res)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1E73BE] text-white text-[11px] font-semibold hover:bg-[#175B96]"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>
-                          {res.estadoDocumental === 'FIRMADO' &&
-                          res.pdfFirmadoPath
-                            ? 'Ver PDF Firmado'
-                            : 'Ver PDF'}
+                      {res.serie === 'CF' && (
+                        <span className="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-100">
+                          CF
                         </span>
-                      </button>
+                      )}
+                    </td>
+                    <td className="py-4 px-5">
+                      <span
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          res.situacionJuridica === 'VIGENTE'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : res.situacionJuridica === 'MODIFICADA'
+                              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                              : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
+                      >
+                        {res.situacionJuridica === 'VIGENTE'
+                          ? 'Vigente'
+                          : res.situacionJuridica === 'MODIFICADA'
+                            ? 'Modificada'
+                            : 'Sin efecto'}
+                      </span>
+                    </td>
+                    <td className="py-4 px-5">
+                      <span
+                        className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          res.estadoDocumental === 'FIRMADO'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]'
+                        }`}
+                      >
+                        {res.estadoDocumental === 'FIRMADO'
+                          ? 'Firmado'
+                          : 'Pendiente'}
+                      </span>
+                    </td>
+                    <td className="py-4 px-5 font-mono text-[13px] text-gray-600 whitespace-nowrap">
+                      {formatearMayusculasVisual(res.idTramiteControl)} · v{res.versionPdf}
+                    </td>
+                    <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleVerPdf(res)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-[#123C6A] text-[13px] font-semibold hover:bg-gray-50 transition-colors"
+                        >
+                          <FileText className="w-4 h-4" />
+                          <span>
+                            {res.estadoDocumental === 'FIRMADO' &&
+                            res.pdfFirmadoPath
+                              ? 'PDF firmado'
+                              : 'Ver PDF'}
+                          </span>
+                        </button>
 
-                      {res.estadoDocumental === 'EMITIDO' &&
-                        res.situacionJuridica === 'VIGENTE' && (
-                          <Link
-                            href="/dashboard/firmas"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] font-semibold hover:bg-amber-700"
-                          >
-                            <FileSignature className="w-3.5 h-3.5" />
-                            <span>Firmar en Firmas</span>
-                          </Link>
-                        )}
+                        {res.estadoDocumental === 'EMITIDO' &&
+                          res.situacionJuridica === 'VIGENTE' && (
+                            <Link
+                              href="/dashboard/firmas"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00BCE4] text-white text-[13px] font-semibold shadow-xs hover:bg-[#00A5C9] transition-colors"
+                            >
+                              <FileSignature className="w-4 h-4" />
+                              <span>Ir a Firmas</span>
+                            </Link>
+                          )}
+                      </div>
                     </td>
                   </tr>
                 ))

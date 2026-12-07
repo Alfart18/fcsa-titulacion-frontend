@@ -35,6 +35,7 @@ import {
   UsuarioSesion,
 } from '@/lib/api';
 import { useSidebar } from '../sidebar-context';
+import { FranjaTahuantinsuyo } from '@/components/uac-ui';
 
 type EstadoUsuario = 'ACTIVO' | 'DESACTIVADO';
 type TabModalUsuario = 'DATOS' | 'PASSWORD' | 'ACTIVIDAD';
@@ -72,7 +73,7 @@ const ETIQUETAS_ROL: Record<RolUsuario, string> = {
 const CLASE_BADGE_ROL: Record<RolUsuario, string> = {
   ADMIN: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
   DECANO: 'bg-purple-50 text-purple-700 border border-purple-200',
-  SECRETARIA_ACADEMICA: 'bg-blue-50 text-[#1E73BE] border border-blue-200',
+  SECRETARIA_ACADEMICA: 'bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]',
   ADMINISTRATIVO: 'bg-gray-100 text-gray-700 border border-gray-200',
 };
 
@@ -508,7 +509,7 @@ export default function UsuariosDecanoPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#123C6A] tracking-tight">
               Usuarios
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
@@ -521,7 +522,7 @@ export default function UsuariosDecanoPage() {
               type="button"
               onClick={cargarUsuarios}
               disabled={cargando}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors disabled:opacity-60"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`}
@@ -532,7 +533,7 @@ export default function UsuariosDecanoPage() {
             <button
               type="button"
               onClick={abrirModalCrear}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
             >
               <UserPlus className="w-4 h-4" />
               <span>Nuevo usuario</span>
@@ -541,18 +542,18 @@ export default function UsuariosDecanoPage() {
         </div>
       </div>
 
-      {/* 2. Resumen compacto + Decano Firmante (Estilo tarjetas pastel de Inicio) */}
+      {/* 2. Resumen compacto + Decano Firmante */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-6 grid grid-cols-3 gap-4">
-          <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-5 flex items-center justify-between gap-3">
+          <div className="bg-[#F0FBFF] border border-[#BAE8FA] rounded-2xl p-5 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-gray-600">Total</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">
+              <p className="text-2xl font-bold text-[#123C6A] mt-1 tabular-nums">
                 {usuarios.length}
               </p>
             </div>
             <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm shrink-0">
-              <Users className="w-5 h-5 text-[#1E73BE]" />
+              <Users className="w-5 h-5 text-[#123C6A]" />
             </div>
           </div>
 
@@ -611,7 +612,7 @@ export default function UsuariosDecanoPage() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre, correo institucional o iniciales..."
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
           />
         </div>
 
@@ -619,7 +620,7 @@ export default function UsuariosDecanoPage() {
           <select
             value={rolFiltro}
             onChange={(e) => setRolFiltro(e.target.value as '' | RolUsuario)}
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
           >
             <option value="">Todos los roles</option>
             <option value="ADMIN">Administrador (ADMIN)</option>
@@ -635,7 +636,7 @@ export default function UsuariosDecanoPage() {
             onChange={(e) =>
               setEstadoFiltro(e.target.value as '' | EstadoUsuario)
             }
-            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#1E73BE] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/15 transition-colors"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
           >
             <option value="">Todos los estados</option>
             <option value="ACTIVO">Solo Activos</option>
@@ -647,9 +648,9 @@ export default function UsuariosDecanoPage() {
       {/* 5. Tabla de Usuarios */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-medium text-gray-500">
+              <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
                 <th className="py-3 px-4">Usuario</th>
                 <th className="py-3 px-4">Correo</th>
                 <th className="py-3 px-4">Iniciales</th>
@@ -686,22 +687,22 @@ export default function UsuariosDecanoPage() {
                             {u.gradoTitulo} {u.nombresCompletos}
                           </span>
                           {esMiCuenta && (
-                            <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#1E73BE] border border-blue-200 text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA] text-[10px] font-semibold">
                               Tú
                             </span>
                           )}
                           {u.esDecanoFirmante && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                               ★ FIRMANTE VIGENTE
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-gray-600">
+                      <td className="py-3.5 px-4 font-mono text-xs text-gray-600">
                         {u.correo}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 rounded-md bg-gray-100 font-mono font-semibold text-[#1E73BE]">
+                        <span className="px-2 py-0.5 rounded-md bg-[#EBF9FF] border border-[#BAE8FA] font-mono text-xs font-semibold text-[#123C6A]">
                           /{u.iniciales}
                         </span>
                       </td>
@@ -766,9 +767,9 @@ export default function UsuariosDecanoPage() {
                               type="button"
                               onClick={() => abrirModalEditar(u, 'DATOS')}
                               title="Editar datos, rol y actividad"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-[11px] font-semibold hover:bg-gray-50 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
                             >
-                              <Edit3 className="w-3.5 h-3.5 text-[#1E73BE]" />
+                              <Edit3 className="w-3.5 h-3.5" />
                               <span>Editar</span>
                             </button>
                           )}
@@ -810,19 +811,20 @@ export default function UsuariosDecanoPage() {
 
       {/* 6. Modal Crear / Gestionar Usuario Completo */}
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+            <FranjaTahuantinsuyo />
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-gray-900">
+                <h3 className="text-base font-bold text-[#123C6A]">
                   {usuarioEditar
-                    ? `Administrar Cuenta: ${usuarioEditar.nombresCompletos}`
-                    : 'Registrar Nuevo Usuario Institucional'}
+                    ? `Administrar cuenta: ${usuarioEditar.nombresCompletos}`
+                    : 'Registrar nuevo usuario'}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {usuarioEditar
                     ? `${usuarioEditar.correo} · /${usuarioEditar.iniciales}`
-                    : 'Control de acceso RBAC, credenciales iniciales y siglas en PDF'}
+                    : 'Control de acceso, credenciales iniciales y siglas en PDF'}
                 </p>
               </div>
               <button
@@ -842,36 +844,36 @@ export default function UsuariosDecanoPage() {
                   onClick={() => handleCambiarTabModal('DATOS')}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
                     tabModal === 'DATOS'
-                      ? 'border-[#1E73BE] text-[#1E73BE]'
+                      ? 'border-[#00BCE4] text-[#123C6A]'
                       : 'border-transparent text-gray-500 hover:text-gray-800'
                   }`}
                 >
                   <UserCog className="w-3.5 h-3.5" />
-                  <span>Datos y Permisos</span>
+                  <span>Datos y permisos</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCambiarTabModal('PASSWORD')}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
                     tabModal === 'PASSWORD'
-                      ? 'border-amber-600 text-amber-700'
+                      ? 'border-[#00BCE4] text-[#123C6A]'
                       : 'border-transparent text-gray-500 hover:text-gray-800'
                   }`}
                 >
                   <KeyRound className="w-3.5 h-3.5" />
-                  <span>Restablecer Contraseña</span>
+                  <span>Restablecer contraseña</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCambiarTabModal('ACTIVIDAD')}
                   className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
                     tabModal === 'ACTIVIDAD'
-                      ? 'border-[#1E73BE] text-[#1E73BE]'
+                      ? 'border-[#00BCE4] text-[#123C6A]'
                       : 'border-transparent text-gray-500 hover:text-gray-800'
                   }`}
                 >
                   <History className="w-3.5 h-3.5" />
-                  <span>Actividad Reciente</span>
+                  <span>Actividad reciente</span>
                 </button>
               </div>
             )}
@@ -880,12 +882,12 @@ export default function UsuariosDecanoPage() {
               {usuarioEditar && tabModal === 'ACTIVIDAD' ? (
                 <div className="p-6 space-y-3 text-xs">
                   {cargandoActividad ? (
-                    <div className="py-10 text-center text-gray-400 flex flex-col items-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin text-[#1E73BE]" />
+                    <div className="py-10 text-center text-gray-500 flex flex-col items-center gap-2">
+                      <Loader2 className="w-5 h-5 animate-spin text-[#00BCE4]" />
                       <span>Cargando últimos registros de actividad...</span>
                     </div>
                   ) : actividadUsuario.length === 0 ? (
-                    <div className="py-10 text-center text-gray-400 italic">
+                    <div className="py-10 text-center text-gray-400">
                       Este usuario aún no registra eventos recientes en auditoría.
                     </div>
                   ) : (
@@ -896,7 +898,7 @@ export default function UsuariosDecanoPage() {
                           className="p-3 bg-white hover:bg-gray-50/80 flex flex-wrap items-center justify-between gap-2"
                         >
                           <div>
-                            <span className="inline-block px-2 py-0.5 rounded bg-blue-50 text-[#1E73BE] border border-blue-200 font-mono text-[10px] font-bold">
+                            <span className="inline-block px-2 py-0.5 rounded bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA] font-mono text-[10px] font-bold">
                               {ev.accion}
                             </span>
                             <span className="ml-2 text-gray-500 font-mono text-[11px]">
@@ -940,7 +942,7 @@ export default function UsuariosDecanoPage() {
                             value={gradoTitulo}
                             onChange={(e) => setGradoTitulo(e.target.value)}
                             placeholder="Dr. / Lic. / Ing."
-                            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                            className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:outline-none"
                           />
                         </div>
                         <div className="sm:col-span-3">
@@ -956,7 +958,7 @@ export default function UsuariosDecanoPage() {
                               setNombresCompletos(e.target.value)
                             }
                             placeholder="NOMBRE COMPLETO DEL USUARIO"
-                            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs uppercase focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                            className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs uppercase focus:border-[#123C6A] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -973,7 +975,7 @@ export default function UsuariosDecanoPage() {
                             value={correo}
                             onChange={(e) => setCorreo(e.target.value)}
                             placeholder="usuario@uandina.edu.pe"
-                            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs font-mono focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                            className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-mono focus:border-[#123C6A] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -987,7 +989,7 @@ export default function UsuariosDecanoPage() {
                             value={iniciales}
                             onChange={(e) => setIniciales(e.target.value)}
                             placeholder="Ej. JCPG"
-                            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs font-mono uppercase focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                            className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-mono uppercase focus:border-[#123C6A] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -995,7 +997,7 @@ export default function UsuariosDecanoPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block font-semibold text-gray-700 mb-1">
-                            Rol en el Sistema (RBAC)
+                            Rol en el Sistema
                           </label>
                           <select
                             value={rol}
@@ -1006,7 +1008,7 @@ export default function UsuariosDecanoPage() {
                               if (nuevoRol !== 'DECANO')
                                 setEsDecanoFirmante(false);
                             }}
-                            className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs bg-white font-semibold disabled:bg-gray-100 disabled:text-gray-500 focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                            className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs bg-white font-semibold disabled:bg-gray-100 disabled:text-gray-500 focus:border-[#123C6A] focus:outline-none"
                           >
                             <option value="ADMINISTRATIVO">
                               Administrativo (ADMINISTRATIVO)
@@ -1037,9 +1039,9 @@ export default function UsuariosDecanoPage() {
                               <button
                                 type="button"
                                 onClick={handleGenerarPassword}
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E73BE] hover:underline"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#123C6A] hover:underline"
                               >
-                                <Sparkles className="w-3 h-3" />
+                                <Sparkles className="w-3 h-3 text-[#00BCE4]" />
                                 <span>Generar</span>
                               </button>
                             </div>
@@ -1051,7 +1053,7 @@ export default function UsuariosDecanoPage() {
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 placeholder="Mín. 8 chars (Mayús, minús, núm)"
-                                className="w-full rounded-xl border border-gray-300 pl-3 pr-16 py-2.5 text-xs focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                                className="w-full rounded-xl border border-gray-200 pl-3 pr-16 py-2.5 text-xs focus:border-[#123C6A] focus:outline-none"
                               />
                               <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
                                 {password && (
@@ -1059,7 +1061,7 @@ export default function UsuariosDecanoPage() {
                                     type="button"
                                     onClick={() => void handleCopiarPassword()}
                                     title="Copiar contraseña"
-                                    className="p-1 text-gray-400 hover:text-[#1E73BE] rounded"
+                                    className="p-1 text-gray-400 hover:text-[#123C6A] rounded"
                                   >
                                     <Copy className="w-3.5 h-3.5" />
                                   </button>
@@ -1099,7 +1101,7 @@ export default function UsuariosDecanoPage() {
                                   setEsDecanoFirmante(false);
                                 }
                               }}
-                              className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs bg-white disabled:bg-gray-100 disabled:text-gray-500 focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs bg-white disabled:bg-gray-100 disabled:text-gray-500 focus:border-[#123C6A] focus:outline-none"
                             >
                               <option value="ACTIVO">
                                 ACTIVO (Acceso permitido)
@@ -1171,9 +1173,9 @@ export default function UsuariosDecanoPage() {
                         <button
                           type="button"
                           onClick={handleGenerarPassword}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-[#1E73BE] border border-blue-200 text-[11px] font-semibold hover:bg-blue-100"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA] text-[11px] font-semibold hover:bg-[#D8F3FE]"
                         >
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Sparkles className="w-3.5 h-3.5 text-[#00BCE4]" />
                           <span>Generar clave segura</span>
                         </button>
                       </div>
@@ -1186,7 +1188,7 @@ export default function UsuariosDecanoPage() {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Mín. 8 caracteres (mayúscula, minúscula y número)"
-                          className="w-full rounded-xl border border-gray-300 pl-3.5 pr-20 py-2.5 text-xs font-mono focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                          className="w-full rounded-xl border border-gray-200 pl-3.5 pr-20 py-2.5 text-xs font-mono focus:border-[#123C6A] focus:outline-none"
                         />
                         <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                           {password && (
@@ -1194,7 +1196,7 @@ export default function UsuariosDecanoPage() {
                               type="button"
                               onClick={() => void handleCopiarPassword()}
                               title="Copiar contraseña"
-                              className="p-1 text-gray-500 hover:text-[#1E73BE] rounded"
+                              className="p-1 text-gray-500 hover:text-[#123C6A] rounded"
                             >
                               <Copy className="w-4 h-4" />
                             </button>
@@ -1225,7 +1227,7 @@ export default function UsuariosDecanoPage() {
                           value={confirmarPassword}
                           onChange={(e) => setConfirmarPassword(e.target.value)}
                           placeholder="Repita la nueva contraseña"
-                          className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs font-mono focus:border-[#1E73BE] focus:outline-none focus:ring-2 focus:ring-[#1E73BE]/20"
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-mono focus:border-[#123C6A] focus:outline-none"
                         />
                         {confirmarPassword && password !== confirmarPassword && (
                           <p className="text-[11px] text-rose-600 mt-1 font-medium">
@@ -1249,8 +1251,8 @@ export default function UsuariosDecanoPage() {
                       disabled={guardando}
                       className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-white font-semibold shadow-sm transition-colors disabled:opacity-50 ${
                         usuarioEditar && tabModal === 'PASSWORD'
-                          ? 'bg-amber-600 hover:bg-amber-700'
-                          : 'bg-[#1E73BE] hover:bg-[#155A9C]'
+                          ? 'bg-[#123C6A] hover:bg-[#0D2D50]'
+                          : 'bg-[#00BCE4] hover:bg-[#00A5C9]'
                       }`}
                     >
                       {guardando ? (

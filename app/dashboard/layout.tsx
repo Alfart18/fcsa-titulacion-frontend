@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   FolderKanban,
   FileSignature,
+  Send,
   Users,
   GraduationCap,
   ShieldAlert,
@@ -30,6 +31,7 @@ import {
   UsuarioSesion,
 } from '@/lib/api';
 import { SidebarContext } from './sidebar-context';
+import { FranjaTahuantinsuyo, OverlayEsperaGlobal } from '@/components/uac-ui';
 
 interface ItemNavegacion {
   nombre: string;
@@ -50,6 +52,7 @@ const MENU_ITEMS: ItemNavegacion[] = [
   { nombre: 'Inicio', href: '/dashboard', icono: LayoutDashboard, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Expedientes', href: '/dashboard/expedientes', icono: FolderKanban, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Firmas', href: '/dashboard/firmas', icono: FileSignature, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
+  { nombre: 'Envíos', href: '/dashboard/envios', icono: Send, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Libros Oficiales', href: '/dashboard/libros', icono: BookOpen, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Docentes', href: '/dashboard/docentes', icono: GraduationCap, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Estudiantes', href: '/dashboard/estudiantes', icono: UserSquare2, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
@@ -151,19 +154,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <SidebarContext.Provider value={{ sidebarAbierto, toggleSidebar }}>
       <div className="h-screen bg-[#F8FAFC] flex flex-col font-sans overflow-hidden">
-        {/* Franja superior de los 7 colores del Tahuantinsuyo (UAC) */}
-        <div
-          className="grid grid-cols-7 h-1 w-full shrink-0 z-50"
-          aria-hidden="true"
-        >
-          <span className="bg-[#E53935]" />
-          <span className="bg-[#FB8C00]" />
-          <span className="bg-[#FDD835]" />
-          <span className="bg-[#43A047]" />
-          <span className="bg-[#29B6F6]" />
-          <span className="bg-[#123C6A]" />
-          <span className="bg-[#6A1B9A]" />
-        </div>
+        {/* Franja superior de los 7 colores del arcoíris / Tahuantinsuyo (UAC) */}
+        <FranjaTahuantinsuyo altura="h-1" />
+        <OverlayEsperaGlobal />
 
         <div className="flex-1 flex min-h-0 overflow-hidden relative">
           {/* BARRA LATERAL */}

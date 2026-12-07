@@ -29,6 +29,7 @@ import {
   UsuarioSesion,
 } from '@/lib/api';
 import { useSidebar } from '../sidebar-context';
+import { FranjaTahuantinsuyo, mostrarEsperaGlobal } from '@/components/uac-ui';
 
 interface TesistaParticipacion {
   id: string;
@@ -309,10 +310,10 @@ export default function EstudiantesPage() {
   const badgeEstadoTesista = (estado: TesistaParticipacion['estado']) => {
     if (estado === 'TITULADO')
       return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (estado === 'APTO') return 'bg-blue-50 text-[#1E73BE] border-blue-200';
+    if (estado === 'APTO') return 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]';
     if (estado === 'DESISTIDO')
       return 'bg-rose-50 text-rose-700 border-rose-200';
-    return 'bg-amber-50 text-amber-700 border-amber-200';
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
   };
 
   return (
@@ -343,7 +344,7 @@ export default function EstudiantesPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#123C6A] tracking-tight">
               Estudiantes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
@@ -355,7 +356,7 @@ export default function EstudiantesPage() {
             <button
               type="button"
               onClick={() => void cargarEstudiantes(pagina, terminoAplicado)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 transition-colors"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 text-gray-500 ${cargando ? 'animate-spin' : ''}`}
@@ -370,7 +371,7 @@ export default function EstudiantesPage() {
                   limpiarFormularioCrear();
                   setModalCrearAbierto(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Nuevo estudiante</span>
@@ -384,11 +385,11 @@ export default function EstudiantesPage() {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5 text-[#1E73BE]" />
+            <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5 text-[#123C6A]" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">
+              <h2 className="text-base font-bold text-[#123C6A]">
                 Estudiantes Registrados
               </h2>
               <p className="text-xs text-gray-500">
@@ -408,12 +409,12 @@ export default function EstudiantesPage() {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar por nombre, código (019200997j) o correo..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#1E73BE] focus:bg-white focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-[#123C6A] text-white text-xs font-semibold hover:bg-[#0D2D50] transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-[#123C6A] text-white text-xs font-semibold hover:bg-[#0D2D50] transition-colors"
             >
               Buscar
             </button>
@@ -425,7 +426,7 @@ export default function EstudiantesPage() {
                   setTerminoAplicado('');
                   setPagina(1);
                 }}
-                className="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                className="px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
               >
                 Limpiar
               </button>
@@ -435,8 +436,8 @@ export default function EstudiantesPage() {
 
         {/* Tabla */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-gray-50 border-b border-gray-200 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500">
               <tr>
                 <th className="py-3.5 px-5">Código Universitario</th>
                 <th className="py-3.5 px-5">Nombre Completo</th>
@@ -466,7 +467,7 @@ export default function EstudiantesPage() {
                     className="hover:bg-gray-50/80 transition-colors"
                   >
                     <td className="py-3.5 px-5">
-                      <span className="inline-flex items-center gap-1.5 font-mono font-bold text-[#1E73BE] bg-blue-50/70 border border-blue-100 px-2.5 py-1 rounded-lg">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#123C6A] bg-[#EBF9FF] border border-[#BAE8FA] px-2.5 py-1 rounded-lg">
                         <Hash className="w-3 h-3" />
                         {est.codigoUniversitario || 'Sin código'}
                       </span>
@@ -476,20 +477,20 @@ export default function EstudiantesPage() {
                       <span className="font-semibold text-gray-900 block">
                         {est.nombreCompleto}
                       </span>
-                      <span className="text-[11px] text-gray-400">
+                      <span className="text-xs text-gray-400">
                         {est.apellidoPaterno} {est.apellidoMaterno},{' '}
                         {est.nombres}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-5 text-gray-600">
+                    <td className="py-3.5 px-5 text-gray-600 text-xs">
                       <span className="inline-flex items-center gap-1.5">
                         <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                         <span>{est.correo || '—'}</span>
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-5 text-gray-600">
+                    <td className="py-3.5 px-5 text-gray-600 text-xs">
                       <span className="inline-flex items-center gap-1.5">
                         <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                         <span>{est.telefono || '—'}</span>
@@ -498,11 +499,11 @@ export default function EstudiantesPage() {
 
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           Estudiante
                         </span>
                         {est.esDocente && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1E73BE] border border-blue-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
                             Docente
                           </span>
                         )}
@@ -515,7 +516,7 @@ export default function EstudiantesPage() {
                           type="button"
                           onClick={() => void abrirDetalleEstudiante(est)}
                           title="Ver expedientes asociados"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-[11px] font-semibold hover:bg-gray-100 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-100 transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Detalle</span>
@@ -526,7 +527,7 @@ export default function EstudiantesPage() {
                             type="button"
                             onClick={() => abrirModalEditar(est)}
                             title="Editar datos del estudiante"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-[#1E73BE] text-[11px] font-semibold hover:bg-blue-100 transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>Editar</span>
@@ -572,19 +573,20 @@ export default function EstudiantesPage() {
 
       {/* Modal 1: Registrar Nuevo Estudiante (POST /personas/estudiantes) */}
       {modalCrearAbierto && puedeGestionar && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-xl max-w-lg w-full overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-lg w-full overflow-hidden">
+            <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center">
-                  <UserPlus className="w-5 h-5 text-[#1E73BE]" />
+                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                  <UserPlus className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">
-                    Registrar Estudiante
+                  <h3 className="text-base font-bold text-[#123C6A]">
+                    Registrar estudiante
                   </h3>
                   <p className="text-xs text-gray-500">
-                    Si omite el correo, se autogenera con @uandina.edu.pe
+                    Si omite el correo, se genera con @uandina.edu.pe
                   </p>
                 </div>
               </div>
@@ -599,10 +601,10 @@ export default function EstudiantesPage() {
 
             <form
               onSubmit={handleCrearEstudiante}
-              className="p-6 space-y-4 text-xs"
+              className="p-6 space-y-4 text-sm"
             >
               <div className="space-y-1.5">
-                <label className="block font-semibold text-gray-700">
+                <label className="block text-xs font-semibold text-gray-700">
                   Nombres *
                 </label>
                 <input
@@ -612,14 +614,14 @@ export default function EstudiantesPage() {
                   value={nuevoNombres}
                   onChange={(e) => setNuevoNombres(e.target.value)}
                   placeholder="Ej. María Fernanda"
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
-                    Apellido Paterno *
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Apellido paterno *
                   </label>
                   <input
                     type="text"
@@ -628,12 +630,12 @@ export default function EstudiantesPage() {
                     value={nuevoApPat}
                     onChange={(e) => setNuevoApPat(e.target.value)}
                     placeholder="Ej. Quispe"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
-                    Apellido Materno *
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Apellido materno *
                   </label>
                   <input
                     type="text"
@@ -642,15 +644,15 @@ export default function EstudiantesPage() {
                     value={nuevoApMat}
                     onChange={(e) => setNuevoApMat(e.target.value)}
                     placeholder="Ej. Huamán"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
-                    Código Universitario *
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Código universitario *
                   </label>
                   <input
                     type="text"
@@ -661,15 +663,15 @@ export default function EstudiantesPage() {
                     value={nuevoCodigo}
                     onChange={(e) => setNuevoCodigo(e.target.value)}
                     placeholder="019200997j"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 font-mono text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 font-mono text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
-                  <p className="text-[10px] text-gray-400">
-                    Formato: 9 dígitos + 1 letra (ej. 019200997j)
+                  <p className="text-[11px] text-gray-400">
+                    Formato: 9 dígitos + 1 letra
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
+                  <label className="block text-xs font-semibold text-gray-700">
                     Teléfono (opcional)
                   </label>
                   <input
@@ -678,14 +680,14 @@ export default function EstudiantesPage() {
                     value={nuevoTelefono}
                     onChange={(e) => setNuevoTelefono(e.target.value)}
                     placeholder="+51 984 000 000"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-semibold text-gray-700">
-                  Correo Electrónico (opcional)
+                <label className="block text-xs font-semibold text-gray-700">
+                  Correo electrónico (opcional)
                 </label>
                 <input
                   type="email"
@@ -693,7 +695,7 @@ export default function EstudiantesPage() {
                   value={nuevoCorreo}
                   onChange={(e) => setNuevoCorreo(e.target.value)}
                   placeholder="Si se deja vacío: {codigo}@uandina.edu.pe"
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                 />
               </div>
 
@@ -702,21 +704,21 @@ export default function EstudiantesPage() {
                   type="button"
                   disabled={creando}
                   onClick={() => setModalCrearAbierto(false)}
-                  className="px-4 py-2 rounded-xl border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={creando}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1E73BE] font-bold text-white hover:bg-[#175B96] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-xs font-semibold text-white hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
                 >
                   {creando ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <UserPlus className="w-4 h-4" />
                   )}
-                  <span>Guardar Estudiante</span>
+                  <span>Guardar estudiante</span>
                 </button>
               </div>
             </form>
@@ -726,16 +728,17 @@ export default function EstudiantesPage() {
 
       {/* Modal 2: Editar Estudiante (PATCH /personas/:id) */}
       {editandoPersona && puedeGestionar && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-xl max-w-lg w-full overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-lg w-full overflow-hidden">
+            <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center">
-                  <Pencil className="w-5 h-5 text-[#1E73BE]" />
+                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                  <Pencil className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">
-                    Editar Estudiante
+                  <h3 className="text-base font-bold text-[#123C6A]">
+                    Editar estudiante
                   </h3>
                   <p className="text-xs text-gray-500">
                     {editandoPersona.nombreCompleto}
@@ -753,10 +756,10 @@ export default function EstudiantesPage() {
 
             <form
               onSubmit={handleGuardarEdicion}
-              className="p-6 space-y-4 text-xs"
+              className="p-6 space-y-4 text-sm"
             >
               <div className="space-y-1.5">
-                <label className="block font-semibold text-gray-700">
+                <label className="block text-xs font-semibold text-gray-700">
                   Nombres *
                 </label>
                 <input
@@ -765,14 +768,14 @@ export default function EstudiantesPage() {
                   maxLength={120}
                   value={editNombres}
                   onChange={(e) => setEditNombres(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
-                    Apellido Paterno *
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Apellido paterno *
                   </label>
                   <input
                     type="text"
@@ -780,12 +783,12 @@ export default function EstudiantesPage() {
                     maxLength={100}
                     value={editApPat}
                     onChange={(e) => setEditApPat(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
-                    Apellido Materno *
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Apellido materno *
                   </label>
                   <input
                     type="text"
@@ -793,15 +796,15 @@ export default function EstudiantesPage() {
                     maxLength={100}
                     value={editApMat}
                     onChange={(e) => setEditApMat(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
-                    Código Universitario
+                  <label className="block text-xs font-semibold text-gray-700">
+                    Código universitario
                   </label>
                   <input
                     type="text"
@@ -810,12 +813,12 @@ export default function EstudiantesPage() {
                     title="Debe tener exactamente 9 dígitos seguidos de 1 letra (ej. 019200997j)"
                     value={editCodigo}
                     onChange={(e) => setEditCodigo(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 font-mono text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 font-mono text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block font-semibold text-gray-700">
+                  <label className="block text-xs font-semibold text-gray-700">
                     Teléfono
                   </label>
                   <input
@@ -823,21 +826,21 @@ export default function EstudiantesPage() {
                     maxLength={30}
                     value={editTelefono}
                     onChange={(e) => setEditTelefono(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block font-semibold text-gray-700">
-                  Correo Institucional
+                <label className="block text-xs font-semibold text-gray-700">
+                  Correo institucional
                 </label>
                 <input
                   type="email"
                   maxLength={150}
                   value={editCorreo}
                   onChange={(e) => setEditCorreo(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-gray-900 focus:border-[#1E73BE] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
                 />
               </div>
 
@@ -846,19 +849,19 @@ export default function EstudiantesPage() {
                   type="button"
                   disabled={guardandoEdicion}
                   onClick={() => setEditandoPersona(null)}
-                  className="px-4 py-2 rounded-xl border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardandoEdicion}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1E73BE] font-bold text-white hover:bg-[#175B96] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-xs font-semibold text-white hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
                 >
                   {guardandoEdicion && (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   )}
-                  <span>Guardar Cambios</span>
+                  <span>Guardar cambios</span>
                 </button>
               </div>
             </form>
@@ -868,18 +871,19 @@ export default function EstudiantesPage() {
 
       {/* Modal 3: Detalle del Estudiante y sus Expedientes (GET /personas/:id) */}
       {detallePersona && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-xl max-w-lg w-full overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-lg w-full overflow-hidden">
+            <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center">
-                  <FolderKanban className="w-5 h-5 text-[#1E73BE]" />
+                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                  <FolderKanban className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900">
+                  <h3 className="text-base font-bold text-[#123C6A]">
                     {detallePersona.nombreCompleto}
                   </h3>
-                  <p className="text-xs font-mono text-[#1E73BE]">
+                  <p className="text-xs font-mono text-gray-500">
                     {detallePersona.codigoUniversitario || 'Sin código'}
                   </p>
                 </div>
@@ -893,38 +897,38 @@ export default function EstudiantesPage() {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs">
+            <div className="p-6 space-y-4 text-sm">
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-100">
                 <div>
-                  <span className="text-[10px] uppercase text-gray-400 font-semibold block">
+                  <span className="text-xs text-gray-500 font-medium block">
                     Correo
                   </span>
-                  <span className="text-gray-800 font-medium">
+                  <span className="text-gray-900 font-medium text-xs break-all">
                     {detallePersona.correo || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase text-gray-400 font-semibold block">
+                  <span className="text-xs text-gray-500 font-medium block">
                     Teléfono
                   </span>
-                  <span className="text-gray-800 font-medium">
+                  <span className="text-gray-900 font-medium text-xs">
                     {detallePersona.telefono || '—'}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-bold text-gray-800">
-                  Expedientes de Titulación Asociados
+                <h4 className="font-bold text-[#123C6A] text-sm">
+                  Expedientes de titulación asociados
                 </h4>
                 {cargandoDetalle ? (
-                  <div className="py-6 text-center text-gray-400 flex items-center justify-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#1E73BE]" />
+                  <div className="py-6 text-center text-gray-500 flex items-center justify-center gap-2 text-xs">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#00BCE4]" />
                     <span>Cargando participaciones...</span>
                   </div>
                 ) : !detallePersona.tesista ||
                   detallePersona.tesista.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 text-center text-gray-400">
+                  <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 text-center text-xs text-gray-500">
                     Este estudiante aún no participa en expedientes registrados.
                   </div>
                 ) : (
@@ -937,17 +941,23 @@ export default function EstudiantesPage() {
                         <div>
                           <Link
                             href={`/dashboard/expedientes/${t.expedienteId}`}
-                            className="font-mono font-bold text-[#1E73BE] hover:underline inline-flex items-center gap-1"
+                            onClick={() =>
+                              mostrarEsperaGlobal(
+                                `Abriendo ${t.codigoExpediente}...`,
+                                'Cargando ficha y resoluciones del expediente.',
+                              )
+                            }
+                            className="font-mono font-bold text-[#123C6A] hover:text-[#00A5C9] inline-flex items-center gap-1"
                           >
                             <span>{t.codigoExpediente}</span>
-                            <ExternalLink className="w-3 h-3" />
+                            <ExternalLink className="w-3.5 h-3.5" />
                           </Link>
-                          <span className="block text-[11px] text-gray-500">
+                          <span className="block text-xs text-gray-500">
                             Tesista N.º {t.orden}
                           </span>
                         </div>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${badgeEstadoTesista(
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeEstadoTesista(
                             t.estado,
                           )}`}
                         >
@@ -963,7 +973,7 @@ export default function EstudiantesPage() {
                 <button
                   type="button"
                   onClick={() => setDetallePersona(null)}
-                  className="px-4 py-2 rounded-xl border border-gray-200 bg-white font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
                   Cerrar
                 </button>

@@ -25,6 +25,7 @@ import {
   UsuarioSesion,
 } from '@/lib/api';
 import { useSidebar } from '../sidebar-context';
+import { EstadoCargaPagina } from '@/components/uac-ui';
 
 type EstadoExpediente = 'EN_PROCESO' | 'FINALIZADO' | 'ANULADO';
 
@@ -69,8 +70,8 @@ const ETIQUETA_ESTADO: Record<
 > = {
   EN_PROCESO: {
     label: 'En Proceso',
-    bar: 'bg-[#1E73BE]',
-    badge: 'bg-blue-100 text-blue-800',
+    bar: 'bg-[#00BCE4]',
+    badge: 'bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]',
   },
   FINALIZADO: {
     label: 'Finalizados',
@@ -214,7 +215,7 @@ export default function ReportesEstadisticasPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#123C6A] tracking-tight">
               Reportes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
@@ -251,30 +252,31 @@ export default function ReportesEstadisticasPage() {
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E73BE] px-4 py-2 text-xs font-semibold text-white hover:bg-[#175B96] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#00A5C9] transition-colors"
           >
             Volver al Resumen General
           </Link>
         </div>
       ) : cargando && !resumen ? (
-        <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center text-xs text-gray-400 animate-pulse">
-          Calculando indicadores y estadísticas del sistema...
-        </div>
+        <EstadoCargaPagina
+          titulo="Calculando indicadores..."
+          subtitulo="Obteniendo estadísticas de expedientes, resoluciones y títulos."
+        />
       ) : (
         <>
-          {/* 1. Tarjetas KPI del Resumen General (Estilo tarjetas pastel de Inicio) */}
+          {/* 1. Tarjetas KPI del Resumen General */}
           {resumen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-              <div className="bg-blue-50/50 rounded-2xl border border-blue-100 p-5 hover:shadow-md hover:border-blue-200 transition-all">
+              <div className="bg-[#F0FBFF] rounded-2xl border border-[#BAE8FA] p-5 transition-all">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-gray-700">
                     Total Expedientes
                   </span>
                   <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
-                    <FolderKanban className="w-5 h-5 text-[#1E73BE]" />
+                    <FolderKanban className="w-5 h-5 text-[#123C6A]" />
                   </div>
                 </div>
-                <p className="text-3xl font-bold text-gray-900 tabular-nums">
+                <p className="text-3xl font-bold text-[#123C6A] tabular-nums">
                   {resumen.totalExpedientes}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
@@ -282,16 +284,16 @@ export default function ReportesEstadisticasPage() {
                 </p>
               </div>
 
-              <div className="bg-sky-50/50 rounded-2xl border border-sky-100 p-5 hover:shadow-md hover:border-sky-200 transition-all">
+              <div className="bg-sky-50/50 rounded-2xl border border-sky-100 p-5 transition-all">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-gray-700">
                     En Proceso
                   </span>
                   <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-sky-600" />
+                    <Clock className="w-5 h-5 text-[#00A5C9]" />
                   </div>
                 </div>
-                <p className="text-3xl font-bold text-[#1E73BE] tabular-nums">
+                <p className="text-3xl font-bold text-[#00A5C9] tabular-nums">
                   {resumen.expedientesEnProceso}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
@@ -357,11 +359,11 @@ export default function ReportesEstadisticasPage() {
             {/* Expedientes por Estado */}
             <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
-                  <BarChart3 className="w-5 h-5 text-[#1E73BE]" />
+                <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                  <BarChart3 className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900">
+                  <h2 className="text-base font-bold text-[#123C6A]">
                     Expedientes por Estado
                   </h2>
                   <p className="text-xs text-gray-500">
@@ -431,7 +433,7 @@ export default function ReportesEstadisticasPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-[#1E73BE] shrink-0">
+                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA] shrink-0">
                             {esc.siglasDocumento}
                           </span>
                           <span className="font-semibold text-gray-800 truncate">
@@ -447,7 +449,7 @@ export default function ReportesEstadisticasPage() {
                       </div>
                       <div className="h-2.5 w-full bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#1E73BE] rounded-full transition-all duration-500"
+                          className="h-full bg-[#123C6A] rounded-full transition-all duration-500"
                           style={{ width: `${ancho}%` }}
                         />
                       </div>
@@ -474,7 +476,7 @@ export default function ReportesEstadisticasPage() {
                   </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-blue-50 text-[#1E73BE] text-xs font-bold font-mono">
+              <span className="px-3 py-1 rounded-full bg-[#EBF9FF] border border-[#BAE8FA] text-[#123C6A] text-xs font-bold font-mono">
                 Total {anioReportes}: {totalResolucionesAnio} resoluciones
               </span>
             </div>
@@ -502,7 +504,7 @@ export default function ReportesEstadisticasPage() {
                       <div
                         className={`w-full rounded-lg transition-all duration-500 ${
                           m.totalResoluciones > 0
-                            ? 'bg-[#1E73BE]'
+                            ? 'bg-[#00BCE4]'
                             : 'bg-gray-200'
                         }`}
                         style={{ height: `${alturaPct}%` }}
@@ -540,9 +542,9 @@ export default function ReportesEstadisticasPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-[11px] font-bold uppercase text-gray-500">
+                  <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
                     <th className="py-3.5 px-5">Escuela Profesional</th>
                     <th className="py-3.5 px-5">Siglas</th>
                     <th className="py-3.5 px-5 w-1/3">Proporción</th>

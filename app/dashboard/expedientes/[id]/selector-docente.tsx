@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { formatearNombreDocenteVisual } from '@/lib/tema-uac';
 
 export interface DocenteSelectorOption {
   docenteId: string;
@@ -26,7 +27,7 @@ export function SelectorDocente({
   docentes,
   excluirIds = [],
   nombreEscuela,
-  className = 'w-full rounded-lg border border-gray-300 p-2.5 text-xs bg-white',
+  className = 'w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors',
 }: SelectorDocenteProps) {
   const [mostrarOtros, setMostrarOtros] = useState(false);
 
@@ -55,7 +56,7 @@ export function SelectorDocente({
         {!incluirOtros ? (
           deLaEscuela.map((d) => (
             <option key={d.docenteId} value={d.docenteId}>
-              {d.nombreParaResolucion}
+              {formatearNombreDocenteVisual(d.nombreParaResolucion)}
             </option>
           ))
         ) : (
@@ -64,7 +65,7 @@ export function SelectorDocente({
               <optgroup label={`Docentes de ${nombreCortoEscuela}`}>
                 {deLaEscuela.map((d) => (
                   <option key={d.docenteId} value={d.docenteId}>
-                    {d.nombreParaResolucion}
+                    {formatearNombreDocenteVisual(d.nombreParaResolucion)}
                   </option>
                 ))}
               </optgroup>
@@ -78,7 +79,7 @@ export function SelectorDocente({
                   );
                   return (
                     <option key={d.docenteId} value={d.docenteId}>
-                      {d.nombreParaResolucion} ({escuelaCorta})
+                      {formatearNombreDocenteVisual(d.nombreParaResolucion)} ({escuelaCorta})
                     </option>
                   );
                 })}
@@ -94,10 +95,10 @@ export function SelectorDocente({
             <button
               type="button"
               onClick={() => setMostrarOtros(true)}
-              className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-[#1E73BE] hover:bg-blue-50 hover:border-blue-200 transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-[#123C6A] hover:bg-[#EBF9FF] hover:border-[#BAE8FA] transition-colors"
             >
-              <ChevronDown className="w-3 h-3" />
-              <span>Otros ({otrosDocentes.length})</span>
+              <ChevronDown className="w-3.5 h-3.5" />
+              <span>Otros docentes ({otrosDocentes.length})</span>
             </button>
           ) : (
             <button
@@ -108,10 +109,10 @@ export function SelectorDocente({
                   onChange(deLaEscuela[0].docenteId);
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1E73BE] hover:bg-blue-100 transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#86E5FC] bg-[#F0FBFF] px-3 py-1.5 text-[13px] font-semibold text-[#123C6A] hover:bg-[#E0F7FF] transition-colors"
             >
-              <ChevronUp className="w-3 h-3" />
-              <span>Mostrar solo docentes de {nombreCortoEscuela}</span>
+              <ChevronUp className="w-3.5 h-3.5" />
+              <span>Solo docentes de {nombreCortoEscuela}</span>
             </button>
           )}
         </div>
