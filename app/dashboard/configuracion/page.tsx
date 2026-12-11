@@ -115,7 +115,7 @@ const AMBITOS_CAUSA: { value: AmbitoCausa; label: string; badge: string }[] = [
   {
     value: 'CAMBIO_ASESOR',
     label: 'Cambio de Asesor',
-    badge: 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]',
+    badge: 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]',
   },
   {
     value: 'CAMBIO_DICTAMINANTE',
@@ -563,7 +563,7 @@ export default function ConfiguracionYCausasPage() {
           onClick={() => setPestana('institucional')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
             pestana === 'institucional'
-              ? 'bg-[#123C6A] text-white shadow-xs'
+              ? 'bg-[#2880C5] text-white shadow-xs'
               : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >
@@ -576,7 +576,7 @@ export default function ConfiguracionYCausasPage() {
           onClick={() => setPestana('causas')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
             pestana === 'causas'
-              ? 'bg-[#123C6A] text-white shadow-xs'
+              ? 'bg-[#2880C5] text-white shadow-xs'
               : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >
@@ -598,7 +598,7 @@ export default function ConfiguracionYCausasPage() {
           onClick={() => setPestana('academicos')}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${
             pestana === 'academicos'
-              ? 'bg-[#123C6A] text-white shadow-xs'
+              ? 'bg-[#2880C5] text-white shadow-xs'
               : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
           }`}
         >
@@ -625,7 +625,7 @@ export default function ConfiguracionYCausasPage() {
           <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#EBF9FF] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF3FB] flex items-center justify-center">
                   <Settings className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -712,7 +712,7 @@ export default function ConfiguracionYCausasPage() {
                       value={reglamentoMarco}
                       onChange={(e) => setReglamentoMarco(e.target.value)}
                       placeholder="Ej. Resolución N.º 513-CU-2024-UAC"
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-600 focus:border-[#123C6A] focus:outline-none"
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm text-gray-900 disabled:bg-gray-50 disabled:text-gray-600 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                     />
                   </div>
 
@@ -721,7 +721,7 @@ export default function ConfiguracionYCausasPage() {
                       <button
                         type="submit"
                         disabled={guardandoReglamento}
-                        className="inline-flex items-center gap-2 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#00A5C9] shadow-sm transition-colors disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#2880C5] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E73BE] shadow-sm transition-colors disabled:opacity-50"
                       >
                         {guardandoReglamento ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -761,7 +761,7 @@ export default function ConfiguracionYCausasPage() {
             </div>
 
             {configuracion?.decanoFirmante ? (
-              <div className="bg-[#F0FBFF] rounded-xl border border-[#BAE8FA] p-4 space-y-2">
+              <div className="bg-[#F4F9FD] rounded-xl border border-[#C2DDF2] p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#123C6A]">
                     Autoridad activa
@@ -814,7 +814,7 @@ export default function ConfiguracionYCausasPage() {
                       value={nuevoDecanoId}
                       onChange={(e) => setNuevoDecanoId(e.target.value)}
                       disabled={guardandoDecano}
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs bg-white font-semibold focus:border-[#123C6A] focus:outline-none"
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs bg-white font-semibold focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                     >
                       <option value="">-- Seleccione un decano activo --</option>
                       {candidatosDecano.map((c) => (
@@ -841,7 +841,7 @@ export default function ConfiguracionYCausasPage() {
                       onChange={(e) => setNuevoDecanoId(e.target.value)}
                       disabled={guardandoDecano}
                       placeholder="550e8400-e29b-41d4-a716-446655440000"
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-mono focus:border-[#123C6A] focus:outline-none"
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-mono focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                     />
                     <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
                       <Info className="w-3.5 h-3.5 text-gray-400 shrink-0" />
@@ -856,7 +856,7 @@ export default function ConfiguracionYCausasPage() {
                   <button
                     type="submit"
                     disabled={guardandoDecano || !nuevoDecanoId.trim()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#00A5C9] shadow-sm transition-colors disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#2880C5] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E73BE] shadow-sm transition-colors disabled:opacity-50"
                   >
                     {guardandoDecano ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -887,7 +887,7 @@ export default function ConfiguracionYCausasPage() {
                   value={busquedaCausa}
                   onChange={(e) => setBusquedaCausa(e.target.value)}
                   placeholder="Buscar por descripción o ámbito..."
-                  className="w-full rounded-xl border border-gray-200 pl-10 pr-3 py-2 text-xs focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 pl-10 pr-3 py-2 text-xs focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
               </div>
 
@@ -896,7 +896,7 @@ export default function ConfiguracionYCausasPage() {
                 onChange={(e) =>
                   handleCambioFiltroAmbito(e.target.value as '' | AmbitoCausa)
                 }
-                className="rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white font-medium focus:border-[#123C6A] focus:outline-none"
+                className="rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white font-medium focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
               >
                 <option value="">Todos los ámbitos</option>
                 {AMBITOS_CAUSA.map((a) => (
@@ -921,7 +921,7 @@ export default function ConfiguracionYCausasPage() {
               <button
                 type="button"
                 onClick={abrirModalCrearCausa}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#00BCE4] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#2880C5] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Nueva causa</span>
@@ -1024,7 +1024,7 @@ export default function ConfiguracionYCausasPage() {
                                 <button
                                   type="button"
                                   onClick={() => abrirModalEditarCausa(causa)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>Editar</span>
@@ -1052,7 +1052,7 @@ export default function ConfiguracionYCausasPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#EBF9FF] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF3FB] flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -1065,7 +1065,7 @@ export default function ConfiguracionYCausasPage() {
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-[#EBF9FF] border border-[#BAE8FA] text-[#123C6A] text-xs font-bold">
+              <span className="px-2.5 py-1 rounded-full bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] text-xs font-bold">
                 {escuelas.length} escuelas
               </span>
             </div>
@@ -1107,7 +1107,7 @@ export default function ConfiguracionYCausasPage() {
                             {esc.nombre}
                           </td>
                           <td className="py-3.5 px-4">
-                            <span className="px-2 py-0.5 rounded-md bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA] font-mono font-bold text-xs">
+                            <span className="px-2 py-0.5 rounded-md bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2] font-mono font-bold text-xs">
                               {esc.siglasDocumento}
                             </span>
                           </td>
@@ -1230,7 +1230,7 @@ export default function ConfiguracionYCausasPage() {
                   onChange={(e) =>
                     setCausaAmbito(e.target.value as AmbitoCausa)
                   }
-                  className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs bg-white font-semibold focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs bg-white font-semibold focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 >
                   {AMBITOS_CAUSA.map((a) => (
                     <option key={a.value} value={a.value}>
@@ -1251,7 +1251,7 @@ export default function ConfiguracionYCausasPage() {
                   value={causaDescripcion}
                   onChange={(e) => setCausaDescripcion(e.target.value)}
                   placeholder="Ej. Renuncia voluntaria del asesor debidamente fundamentada"
-                  className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
                 <span className="block text-right text-[11px] text-gray-400 mt-0.5">
                   {causaDescripcion.length}/160
@@ -1293,7 +1293,7 @@ export default function ConfiguracionYCausasPage() {
                 <button
                   type="submit"
                   disabled={guardandoCausa}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-xs text-white font-semibold hover:bg-[#00A5C9] shadow-sm transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-xs text-white font-semibold hover:bg-[#1E73BE] shadow-sm transition-colors disabled:opacity-50"
                 >
                   {guardandoCausa ? (
                     <>

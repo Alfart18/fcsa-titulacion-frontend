@@ -1065,7 +1065,7 @@ export default function ExpedienteDetallePage() {
   const pasosCompletadosCount = etapas.filter((e) => e.completado).length;
   const porcentajeProgreso = Math.round((pasosCompletadosCount / etapas.length) * 100);
   const claseInput =
-    'w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors';
+    'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors';
 
   const abrirFormulario = (tipo: TipoResolucionBackend) => {
     setErrorEmision(null);
@@ -1406,7 +1406,7 @@ export default function ExpedienteDetallePage() {
                 <h1 className="text-2xl sm:text-3xl font-bold font-mono text-[#123C6A] tracking-tight">
                   {formatearMayusculasVisual(ficha.codigoExpediente)}
                 </h1>
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                   {ficha.escuelaProfesional.nombre.replace(
                     'Escuela Profesional de ',
                     '',
@@ -1450,7 +1450,7 @@ export default function ExpedienteDetallePage() {
                 aria-label="Estado del expediente"
                 className={`px-4 py-2 rounded-xl text-sm font-semibold border cursor-pointer focus:outline-none shadow-xs transition-colors ${
                   ficha.estado === 'EN_PROCESO'
-                    ? 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                    ? 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
                     : ficha.estado === 'FINALIZADO'
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -1464,7 +1464,7 @@ export default function ExpedienteDetallePage() {
               <span
                 className={`px-4 py-2 rounded-xl text-sm font-semibold border ${
                   ficha.estado === 'EN_PROCESO'
-                    ? 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                    ? 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
                     : ficha.estado === 'FINALIZADO'
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       : 'bg-rose-50 text-rose-700 border-rose-200'
@@ -1483,9 +1483,9 @@ export default function ExpedienteDetallePage() {
 
       {/* 2. Aviso limpio si existe resolución pendiente de firma (sin dorado/ámbar) */}
       {resolucionesPendientesFirma.length > 0 && (
-        <div className="bg-white border border-[#86E5FC] rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-white border border-[#2880C5] rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#EBF9FF] border border-[#BAE8FA] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#EAF3FB] border border-[#C2DDF2] flex items-center justify-center shrink-0">
               <FileSignature className="w-5 h-5 text-[#123C6A]" />
             </div>
             <div>
@@ -1505,7 +1505,7 @@ export default function ExpedienteDetallePage() {
 
           <Link
             href="/dashboard/firmas"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-5 h-10 text-sm font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] px-5 h-10 text-sm font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors shrink-0"
           >
             <FileSignature className="w-4 h-4" />
             <span>Ir a Firmas</span>
@@ -2258,7 +2258,7 @@ export default function ExpedienteDetallePage() {
                 <button
                   type="submit"
                   disabled={procesandoAccion}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] py-3 px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] py-3 px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-60 transition-colors"
                 >
                   {procesandoAccion ? (
                     <>
@@ -2319,7 +2319,7 @@ export default function ExpedienteDetallePage() {
                   type="button"
                   onClick={handleAbrirPreviewEnPestana}
                   disabled={!previewUrl}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123C6A] hover:bg-[#0D2D50] text-white text-xs font-semibold disabled:opacity-40 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2880C5] hover:bg-[#1E73BE] text-white text-xs font-semibold disabled:opacity-40 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Abrir PDF</span>
@@ -2344,7 +2344,7 @@ export default function ExpedienteDetallePage() {
                   <button
                     type="button"
                     onClick={handleActualizarPreview}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123C6A] hover:bg-[#0D2D50] text-white text-xs font-semibold shadow-xs transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2880C5] hover:bg-[#1E73BE] text-white text-xs font-semibold shadow-xs transition-colors"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Reintentar</span>
@@ -2517,7 +2517,7 @@ export default function ExpedienteDetallePage() {
                   {etapa.enEmitido ? (
                     <Link
                       href="/dashboard/firmas"
-                      className="inline-flex items-center justify-center gap-1.5 w-[156px] h-9 px-3.5 rounded-lg bg-[#00BCE4] hover:bg-[#00A5C9] text-white text-[13px] font-semibold transition-colors shrink-0"
+                      className="inline-flex items-center justify-center gap-1.5 w-[156px] h-9 px-3.5 rounded-lg bg-[#2880C5] hover:bg-[#1E73BE] text-white text-[13px] font-semibold transition-colors shrink-0"
                     >
                       <FileSignature className="w-3.5 h-3.5" />
                       <span>Ir a Firmas</span>
@@ -2527,7 +2527,7 @@ export default function ExpedienteDetallePage() {
                       <button
                         type="button"
                         onClick={() => abrirFormulario(etapa.tipo)}
-                        className="inline-flex items-center justify-center w-[156px] h-9 px-3.5 rounded-lg bg-[#00BCE4] hover:bg-[#00A5C9] text-white text-[13px] font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center justify-center w-[156px] h-9 px-3.5 rounded-lg bg-[#2880C5] hover:bg-[#1E73BE] text-white text-[13px] font-semibold transition-colors shrink-0"
                       >
                         Preparar Paso {etapa.numero}
                       </button>
@@ -2543,7 +2543,7 @@ export default function ExpedienteDetallePage() {
         <div className="xl:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-gray-100">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
+              <div className="w-10 h-10 bg-[#EAF3FB] rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
                 <FolderOpen className="w-5 h-5" />
               </div>
               <div>
@@ -2778,7 +2778,7 @@ export default function ExpedienteDetallePage() {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 py-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
+            <div className="w-10 h-10 bg-[#EAF3FB] rounded-xl flex items-center justify-center text-[#123C6A] shrink-0">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -2860,7 +2860,7 @@ export default function ExpedienteDetallePage() {
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                           res.estadoDocumental === 'FIRMADO'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]'
+                            : 'bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]'
                         }`}
                       >
                         {res.estadoDocumental === 'FIRMADO'
@@ -2891,7 +2891,7 @@ export default function ExpedienteDetallePage() {
                           res.situacionJuridica === 'VIGENTE' && (
                             <Link
                               href="/dashboard/firmas"
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00BCE4] text-white text-[13px] font-semibold shadow-xs hover:bg-[#00A5C9] transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2880C5] text-white text-[13px] font-semibold shadow-xs hover:bg-[#1E73BE] transition-colors"
                             >
                               <FileSignature className="w-4 h-4" />
                               <span>Ir a Firmas</span>

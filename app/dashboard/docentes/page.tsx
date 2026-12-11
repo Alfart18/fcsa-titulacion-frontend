@@ -488,7 +488,7 @@ export default function DocentesCatalogoPage() {
                 onClick={() => setModoVista('CATALOGO')}
                 className={`px-3 py-1.5 rounded-lg font-bold transition ${
                   modoVista === 'CATALOGO'
-                    ? 'bg-[#123C6A] text-white'
+                    ? 'bg-[#2880C5] text-white'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -499,7 +499,7 @@ export default function DocentesCatalogoPage() {
                 onClick={() => setModoVista('EMBUDO')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition ${
                   modoVista === 'EMBUDO'
-                    ? 'bg-[#123C6A] text-white'
+                    ? 'bg-[#2880C5] text-white'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -512,7 +512,7 @@ export default function DocentesCatalogoPage() {
               <button
                 type="button"
                 onClick={abrirModalCrear}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Registrar Docente</span>
@@ -607,7 +607,7 @@ export default function DocentesCatalogoPage() {
               </select>
               <button
                 type="submit"
-                className="p-2.5 rounded-xl bg-[#123C6A] text-white hover:bg-[#0D2D50] transition-colors"
+                className="p-2.5 rounded-xl bg-[#2880C5] text-white hover:bg-[#1E73BE] transition-colors"
                 title="Filtrar"
               >
                 <Filter className="w-4 h-4" />
@@ -652,7 +652,7 @@ export default function DocentesCatalogoPage() {
                         >
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded-md bg-[#EBF9FF] border border-[#BAE8FA] text-[#123C6A] font-mono font-bold text-xs">
+                              <span className="px-2 py-0.5 rounded-md bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] font-mono font-bold text-xs">
                                 {doc.gradoAcademico}
                               </span>
                               <span className="font-semibold text-gray-900">
@@ -705,7 +705,7 @@ export default function DocentesCatalogoPage() {
                               <button
                                 type="button"
                                 onClick={() => abrirModalEditar(persona)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                                 <span>Editar</span>
@@ -775,7 +775,7 @@ export default function DocentesCatalogoPage() {
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-100 pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-[#123C6A]">
-                <Sparkles className="w-4 h-4 text-[#00BCE4]" />
+                <Sparkles className="w-4 h-4 text-[#2880C5]" />
                 <h3 className="text-sm font-bold">
                   Docentes Activos por Escuela Profesional
                 </h3>
@@ -793,7 +793,7 @@ export default function DocentesCatalogoPage() {
                 <select
                   value={escuelaEmbudoId}
                   onChange={(e) => setEscuelaEmbudoId(Number(e.target.value))}
-                  className="rounded-xl border border-[#BAE8FA] px-3 py-2 font-semibold text-[#123C6A] bg-[#EBF9FF]"
+                  className="rounded-xl border border-[#C2DDF2] px-3 py-2 font-semibold text-[#123C6A] bg-[#EAF3FB]"
                 >
                   {escuelas.map((esc) => (
                     <option key={esc.id} value={esc.id}>
@@ -852,7 +852,7 @@ export default function DocentesCatalogoPage() {
                 <button
                   type="button"
                   onClick={() => setIncluirOtrosDeptos((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#BAE8FA] bg-[#EBF9FF] px-4 py-2 text-xs font-semibold text-[#123C6A] hover:bg-[#D8F3FE] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#C2DDF2] bg-[#EAF3FB] px-4 py-2 text-xs font-semibold text-[#123C6A] hover:bg-[#D9E9F7] transition-colors"
                 >
                   <span>
                     {incluirOtrosDeptos
@@ -862,12 +862,12 @@ export default function DocentesCatalogoPage() {
                 </button>
 
                 {incluirOtrosDeptos && (
-                  <div className="rounded-xl border border-[#BAE8FA] bg-[#F0FBFF] p-4 space-y-3">
+                  <div className="rounded-xl border border-[#C2DDF2] bg-[#F4F9FD] p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#123C6A]">
                         Otros docentes de la Facultad
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#BAE8FA] text-[#123C6A] font-mono text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#C2DDF2] text-[#123C6A] font-mono text-[11px] font-bold">
                         {nivelesEmbudo.nivel2.length + nivelesEmbudo.nivel3.length}
                       </span>
                     </div>
@@ -954,7 +954,7 @@ export default function DocentesCatalogoPage() {
                   <select
                     value={gradoForm}
                     onChange={(e) => setGradoForm(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm font-semibold text-[#123C6A] focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-semibold text-[#123C6A] focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   >
                     {opcionesGrado.map((g) => (
                       <option key={g} value={g}>
@@ -975,7 +975,7 @@ export default function DocentesCatalogoPage() {
                     value={nombresForm}
                     onChange={(e) => setNombresForm(e.target.value)}
                     placeholder="Ej. ÁNGELA LUZ"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm uppercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
               </div>
@@ -992,7 +992,7 @@ export default function DocentesCatalogoPage() {
                     value={apellidoPaternoForm}
                     onChange={(e) => setApellidoPaternoForm(e.target.value)}
                     placeholder="Ej. CABALLERO"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm uppercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
 
@@ -1007,7 +1007,7 @@ export default function DocentesCatalogoPage() {
                     value={apellidoMaternoForm}
                     onChange={(e) => setApellidoMaternoForm(e.target.value)}
                     placeholder="Ej. NÚÑEZ"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm uppercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm uppercase focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
               </div>
@@ -1024,7 +1024,7 @@ export default function DocentesCatalogoPage() {
                     value={correoForm}
                     onChange={(e) => setCorreoForm(e.target.value)}
                     placeholder="docente@uandina.edu.pe"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm font-mono lowercase focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-mono lowercase focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
 
@@ -1038,7 +1038,7 @@ export default function DocentesCatalogoPage() {
                     value={telefonoForm}
                     onChange={(e) => setTelefonoForm(e.target.value)}
                     placeholder="984123456"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
               </div>
@@ -1052,7 +1052,7 @@ export default function DocentesCatalogoPage() {
                   onChange={(e) =>
                     handleCambioEscuelaForm(Number(e.target.value))
                   }
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                 >
                   {escuelas.map((esc) => (
                     <option key={esc.id} value={esc.id}>
@@ -1069,7 +1069,7 @@ export default function DocentesCatalogoPage() {
                 <select
                   value={deptoFormId}
                   onChange={(e) => setDeptoFormId(Number(e.target.value))}
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                 >
                   {departamentos.map((dep) => (
                     <option key={dep.id} value={dep.id}>
@@ -1089,7 +1089,7 @@ export default function DocentesCatalogoPage() {
                     onChange={(e) =>
                       setEstadoForm(e.target.value as EstadoDocente)
                     }
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   >
                     <option value="ACTIVO">Activo (elegible para nuevas resoluciones)</option>
                     <option value="INACTIVO">Inactivo (conserva historial)</option>
@@ -1109,7 +1109,7 @@ export default function DocentesCatalogoPage() {
                 <button
                   type="submit"
                   disabled={guardando}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60 transition-colors"
                 >
                   {guardando ? (
                     <>

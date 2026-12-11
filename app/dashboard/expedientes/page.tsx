@@ -849,7 +849,7 @@ export default function ExpedientesListPage() {
             <button
               type="button"
               onClick={abrirModalNuevoExpediente}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
             >
               <Search className="w-4 h-4" />
               <span>Consultar expediente</span>
@@ -891,7 +891,7 @@ export default function ExpedientesListPage() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Ej. EXP-2026-0001, Cahuascanco, 019100..."
-              className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+              className="w-full h-10 rounded-xl border border-gray-300 bg-white pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
             />
           </div>
         </div>
@@ -906,7 +906,7 @@ export default function ExpedientesListPage() {
               setEscuelaFiltro(e.target.value);
               setPaginaActual(1);
             }}
-            className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-[13px] text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+            className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3 text-[13px] text-gray-900 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
           >
             <option value="">Todas las Escuelas ({escuelas.length})</option>
             {escuelas.map((esc) => (
@@ -927,7 +927,7 @@ export default function ExpedientesListPage() {
               setEstadoFiltro(e.target.value);
               setPaginaActual(1);
             }}
-            className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-[13px] text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+            className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3 text-[13px] text-gray-900 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
           >
             <option value="">Todos</option>
             <option value="EN_PROCESO">EN PROCESO</option>
@@ -939,7 +939,7 @@ export default function ExpedientesListPage() {
         <div className="md:col-span-2 flex items-center gap-2">
           <button
             type="submit"
-            className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#00BCE4] px-3.5 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#2880C5] px-3.5 text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
           >
             <Filter className="w-3.5 h-3.5" />
             <span>Filtrar</span>
@@ -1179,7 +1179,7 @@ export default function ExpedientesListPage() {
                         <span className="text-[13px] font-semibold text-gray-600">
                           Expediente en curso
                         </span>
-                        <span className="px-3 py-1 rounded-full bg-[#EBF9FF] border border-[#BAE8FA] text-[#123C6A] font-mono text-sm font-bold">
+                        <span className="px-3 py-1 rounded-full bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] font-mono text-sm font-bold">
                           {formatearMayusculasVisual(
                             expedienteDuplicado.expediente.codigoExpediente,
                           )}
@@ -1241,7 +1241,7 @@ export default function ExpedientesListPage() {
                           );
                           router.push(`/dashboard/expedientes/${targetId}`);
                         }}
-                        className="inline-flex items-center gap-2 rounded-xl bg-[#00BCE4] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#2880C5] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
                       >
                         <span>Continuar expediente</span>
                         <ArrowRight className="w-4 h-4" />
@@ -1264,7 +1264,7 @@ export default function ExpedientesListPage() {
                           value={codigoVerificar}
                           onChange={(e) => setCodigoVerificar(e.target.value.toUpperCase())}
                           placeholder="Ej. 019100452A"
-                          className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-2.5 text-base font-mono uppercase tracking-wider text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:outline-none transition-colors"
+                          className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-4 py-2.5 text-base font-mono uppercase tracking-wider text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                         />
                       </div>
                       <p className="text-xs text-gray-500">
@@ -1283,7 +1283,7 @@ export default function ExpedientesListPage() {
                       <button
                         type="submit"
                         disabled={verificandoCodigo}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-sm font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-sm font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60 transition-colors"
                       >
                         {verificandoCodigo ? (
                           <>
@@ -1325,7 +1325,7 @@ export default function ExpedientesListPage() {
                     setExpedienteDuplicado(null);
                     setFaseModal('VALIDAR_CODIGO');
                   }}
-                  className="text-sm font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
+                  className="text-sm font-semibold text-[#1E73BE] hover:text-[#123C6A] transition-colors"
                 >
                   Cambiar código
                 </button>
@@ -1341,7 +1341,7 @@ export default function ExpedientesListPage() {
                     <select
                       value={pasoInicial}
                       onChange={(e) => setPasoInicial(Number(e.target.value))}
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-900 bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-900 bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     >
                       {PASOS_EXPEDIENTE.map((p) => (
                         <option key={p.numero} value={p.numero}>
@@ -1360,7 +1360,7 @@ export default function ExpedientesListPage() {
                       onChange={(e) =>
                         setEscuelaSeleccionadaId(Number(e.target.value))
                       }
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-900 bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-900 bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     >
                       {escuelas.map((esc) => (
                         <option key={esc.id} value={esc.id}>
@@ -1407,7 +1407,7 @@ export default function ExpedientesListPage() {
                     }}
                     className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition-all ${
                       !esColectivo
-                        ? 'bg-[#EBF9FF] text-[#123C6A] border-[#00BCE4]'
+                        ? 'bg-[#EAF3FB] text-[#123C6A] border-[#2880C5]'
                         : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                     }`}
                   >
@@ -1419,7 +1419,7 @@ export default function ExpedientesListPage() {
                     onClick={() => setEsColectivo(true)}
                     className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition-all ${
                       esColectivo
-                        ? 'bg-[#EBF9FF] text-[#123C6A] border-[#00BCE4]'
+                        ? 'bg-[#EAF3FB] text-[#123C6A] border-[#2880C5]'
                         : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
                     }`}
                   >
@@ -1448,7 +1448,7 @@ export default function ExpedientesListPage() {
                         setT1((prev) => ({ ...prev, nombres: e.target.value }))
                       }
                       placeholder="Ej. LUZ PAOLA"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     />
                   </div>
                   <div>
@@ -1467,7 +1467,7 @@ export default function ExpedientesListPage() {
                         }))
                       }
                       placeholder="Ej. CAHUASCANCO"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     />
                   </div>
                   <div>
@@ -1486,7 +1486,7 @@ export default function ExpedientesListPage() {
                         }))
                       }
                       placeholder="Ej. ATAYUPANQUI"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     />
                   </div>
                 </div>
@@ -1517,7 +1517,7 @@ export default function ExpedientesListPage() {
                         setT1((prev) => ({ ...prev, telefono: e.target.value }))
                       }
                       placeholder="Ej. 984123456"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     />
                   </div>
                 </div>
@@ -1543,7 +1543,7 @@ export default function ExpedientesListPage() {
                           setT2((prev) => ({ ...prev, nombres: e.target.value }))
                         }
                         placeholder="Ej. NURIA"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
                     <div>
@@ -1562,7 +1562,7 @@ export default function ExpedientesListPage() {
                           }))
                         }
                         placeholder="Ej. FLORES"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
                     <div>
@@ -1581,7 +1581,7 @@ export default function ExpedientesListPage() {
                           }))
                         }
                         placeholder="Ej. CÉSPEDES"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
                   </div>
@@ -1590,7 +1590,7 @@ export default function ExpedientesListPage() {
                       <label className="block text-xs font-semibold text-gray-600 mb-1 flex items-center justify-between">
                         <span>Código Universitario *</span>
                         {verificandoT2 && (
-                          <span className="inline-flex items-center gap-1 text-[#00A5C9] text-xs">
+                          <span className="inline-flex items-center gap-1 text-[#1E73BE] text-xs">
                             <Loader2 className="w-3 h-3 animate-spin" />
                             Consultando...
                           </span>
@@ -1603,7 +1603,7 @@ export default function ExpedientesListPage() {
                         value={t2.codigoUniversitario}
                         onChange={(e) => void handleCambioCodigoT2(e.target.value)}
                         placeholder="Ej. 019100819K"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-mono uppercase bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-mono uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
                     <div>
@@ -1618,7 +1618,7 @@ export default function ExpedientesListPage() {
                           setT2((prev) => ({ ...prev, telefono: e.target.value }))
                         }
                         placeholder="Ej. 984654321"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white focus:border-[#123C6A] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
                   </div>
@@ -1647,7 +1647,7 @@ export default function ExpedientesListPage() {
                           );
                           router.push(`/dashboard/expedientes/${targetId}`);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#00A5C9] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#1E73BE] transition-colors"
                       >
                         <span>Continuar</span>
                         <ArrowRight className="w-4 h-4" />
@@ -1677,7 +1677,7 @@ export default function ExpedientesListPage() {
                         value={histAsesorNum}
                         onChange={(e) => setHistAsesorNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0123"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -1689,7 +1689,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histAsesorFecha}
                         onChange={(e) => setHistAsesorFecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                   </div>
@@ -1701,7 +1701,7 @@ export default function ExpedientesListPage() {
                       <select
                         value={histAsesorId}
                         onChange={(e) => setHistAsesorId(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1725,7 +1725,7 @@ export default function ExpedientesListPage() {
                           value={histAsesorNombre}
                           onChange={(e) => setHistAsesorNombre(e.target.value)}
                           placeholder="Ej. Dr. Juan Pérez Quispe"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       </div>
                     )}
@@ -1750,7 +1750,7 @@ export default function ExpedientesListPage() {
                         value={histDictNum}
                         onChange={(e) => setHistDictNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0245"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -1762,7 +1762,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histDictFecha}
                         onChange={(e) => setHistDictFecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                   </div>
@@ -1777,7 +1777,7 @@ export default function ExpedientesListPage() {
                       value={histTituloTesis}
                       onChange={(e) => setHistTituloTesis(e.target.value)}
                       placeholder="Título oficial aprobado en el Dictamen"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1788,7 +1788,7 @@ export default function ExpedientesListPage() {
                       <select
                         value={histDict1Id}
                         onChange={(e) => setHistDict1Id(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1807,7 +1807,7 @@ export default function ExpedientesListPage() {
                           value={histDict1Nombre}
                           onChange={(e) => setHistDict1Nombre(e.target.value)}
                           placeholder="Nombre completo Dictaminante 1 *"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white mt-2 focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white mt-2 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       )}
                     </div>
@@ -1818,7 +1818,7 @@ export default function ExpedientesListPage() {
                       <select
                         value={histDict2Id}
                         onChange={(e) => setHistDict2Id(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1837,7 +1837,7 @@ export default function ExpedientesListPage() {
                           value={histDict2Nombre}
                           onChange={(e) => setHistDict2Nombre(e.target.value)}
                           placeholder="Nombre completo Dictaminante 2 *"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white mt-2 focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white mt-2 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       )}
                     </div>
@@ -1862,7 +1862,7 @@ export default function ExpedientesListPage() {
                         value={histInscNum}
                         onChange={(e) => setHistInscNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0310"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -1874,7 +1874,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histInscFecha}
                         onChange={(e) => setHistInscFecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                   </div>
@@ -1898,7 +1898,7 @@ export default function ExpedientesListPage() {
                         value={histTercerDictNum}
                         onChange={(e) => setHistTercerDictNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0412"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -1910,7 +1910,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histTercerDictFecha}
                         onChange={(e) => setHistTercerDictFecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                   </div>
@@ -1922,7 +1922,7 @@ export default function ExpedientesListPage() {
                       <select
                         value={histDict3Id}
                         onChange={(e) => setHistDict3Id(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       >
                         <option value="">-- Ingresar nombre manualmente --</option>
                         {docentesActivos.map((doc) => (
@@ -1946,7 +1946,7 @@ export default function ExpedientesListPage() {
                           value={histDict3Nombre}
                           onChange={(e) => setHistDict3Nombre(e.target.value)}
                           placeholder="Ej. Dra. María López"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       </div>
                     )}
@@ -1971,7 +1971,7 @@ export default function ExpedientesListPage() {
                         value={histApto1Num}
                         onChange={(e) => setHistApto1Num(e.target.value)}
                         placeholder="Ej. RES-CF-2025-0088"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -1983,7 +1983,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histApto1Fecha}
                         onChange={(e) => setHistApto1Fecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                   </div>
@@ -1999,7 +1999,7 @@ export default function ExpedientesListPage() {
                           value={histApto2Num}
                           onChange={(e) => setHistApto2Num(e.target.value)}
                           placeholder="Ej. RES-CF-2025-0089"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       </div>
                       <div>
@@ -2011,7 +2011,7 @@ export default function ExpedientesListPage() {
                           required={Boolean(histApto2Num.trim())}
                           value={histApto2Fecha}
                           onChange={(e) => setHistApto2Fecha(e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       </div>
                     </div>
@@ -2036,7 +2036,7 @@ export default function ExpedientesListPage() {
                         value={histFechaHoraNum}
                         onChange={(e) => setHistFechaHoraNum(e.target.value)}
                         placeholder="Ej. RES-ORD-2025-0520"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-mono bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -2048,7 +2048,7 @@ export default function ExpedientesListPage() {
                         required
                         value={histFechaHoraFecha}
                         onChange={(e) => setHistFechaHoraFecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                   </div>
@@ -2061,7 +2061,7 @@ export default function ExpedientesListPage() {
                         type="date"
                         value={histSustFecha}
                         onChange={(e) => setHistSustFecha(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -2074,7 +2074,7 @@ export default function ExpedientesListPage() {
                         value={histSustHora}
                         onChange={(e) => setHistSustHora(e.target.value)}
                         placeholder="Ej. 10:00 a.m."
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       />
                     </div>
                     <div>
@@ -2088,7 +2088,7 @@ export default function ExpedientesListPage() {
                             e.target.value as 'PRESENCIAL' | 'VIRTUAL',
                           )
                         }
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#123C6A] focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                       >
                         <option value="PRESENCIAL">PRESENCIAL</option>
                         <option value="VIRTUAL">VIRTUAL</option>
@@ -2109,7 +2109,7 @@ export default function ExpedientesListPage() {
                 <button
                   type="submit"
                   disabled={guardandoExp}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-sm font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-sm font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60 transition-colors"
                 >
                   {guardandoExp ? (
                     <>

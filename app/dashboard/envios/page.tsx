@@ -91,6 +91,8 @@ interface RegistroEnvioResumen {
 interface ResolucionEnvioItem {
   id: string;
   numeroCompleto: string;
+  numeroCorrelativo?: number;
+  anioNumeracion?: number;
   serie: 'ORD' | 'CF';
   tipo: string;
   fechaEmision: string;
@@ -104,6 +106,7 @@ interface ResolucionEnvioItem {
     iniciales: string;
   } | null;
   tienePdfFirmado: boolean;
+  nombreArchivoOficial?: string;
   expediente: {
     id: string;
     codigoExpediente: string;
@@ -116,6 +119,8 @@ interface ResolucionEnvioItem {
       id: string;
       orden: number;
       estado: string;
+      apellidoPaterno?: string | null;
+      apellidoMaterno?: string | null;
       nombreCompleto: string;
       codigoUniversitario?: string | null;
       correo?: string | null;
@@ -169,43 +174,52 @@ function formatearTamanoArchivo(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function formatearNumeroResolucionOficial(res: ResolucionEnvioItem): string {
+  if (res.numeroCorrelativo && res.anioNumeracion) {
+    const cf = res.serie === 'CF' ? '-CF' : '';
+    return `N.º ${res.numeroCorrelativo}-${res.anioNumeracion}${cf}-FCSa-UAC`;
+  }
+  return res.numeroCompleto;
+}
+
 function construirAsuntoPorDefecto(res: ResolucionEnvioItem): string {
-  const tipoLegible = ETIQUETA_TIPO_RESOLUCION[res.tipo] ?? res.tipo;
-  const tesistasActivos =
+  const numOficial = formatearNumeroResolucionOficial(res);
+  const tipoMayus = formatearMayusculasVisual(
+    ETIQUETA_TIPO_RESOLUCION[res.tipo] ?? res.tipo,
+  );
+  const apellidosActivos =
     res.expediente?.tesistas
       .filter((t) => t.estado !== 'DESISTIDO')
-      .map((t) => formatearMayusculasVisual(t.nombreCompleto)) ?? [];
-  const sufijoTesista =
-    tesistasActivos.length > 0 ? ` - ${tesistasActivos.join(' / ')}` : '';
-  return `Notificación ${res.numeroCompleto} (${tipoLegible})${sufijoTesista}`;
+      .map((t) => {
+        const ap = `${t.apellidoPaterno || ''} ${t.apellidoMaterno || ''}`.trim();
+        if (ap) return formatearMayusculasVisual(ap);
+        const partes = t.nombreCompleto.trim().split(/\s+/);
+        return formatearMayusculasVisual(partes.slice(-2).join(' '));
+      })
+      .filter(Boolean) ?? [];
+
+  const sufijoApellidos =
+    apellidosActivos.length > 0 ? ` - ${apellidosActivos.join(' y ')}` : '';
+
+  return `REMITE RESOLUCIÓN ${numOficial} - ${tipoMayus}${sufijoApellidos}`;
 }
 
 function construirMensajePorDefecto(res: ResolucionEnvioItem): string {
+  const numOficial = formatearNumeroResolucionOficial(res);
   const tipoLegible = ETIQUETA_TIPO_RESOLUCION[res.tipo] ?? res.tipo;
-  const escuela =
-    res.expediente?.escuelaProfesional?.nombre ||
-    'Facultad de Ciencias de la Salud';
-  const tesistasActivos =
-    res.expediente?.tesistas
-      .filter((t) => t.estado !== 'DESISTIDO')
-      .map((t) => formatearMayusculasVisual(t.nombreCompleto)) ?? [];
+  const codigoExp = res.expediente?.codigoExpediente
+    ? formatearMayusculasVisual(res.expediente.codigoExpediente)
+    : '';
+
+  const mencionExpediente = codigoExp
+    ? `, correspondiente a su expediente ${codigoExp}`
+    : '';
 
   const lineas: string[] = [
-    'Estimado(a):',
+    'De mi mayor consideración:',
     '',
-    `Por medio del presente se remite la Resolución ${res.numeroCompleto} correspondiente al trámite de ${tipoLegible}, debidamente firmada digitalmente por el Decanato de la Facultad de Ciencias de la Salud.`,
+    `Previo un cordial saludo, por encargo del Sr. Decano de la Facultad de Ciencias de la Salud, remito adjunta la Resolución ${numOficial} (${tipoLegible}), debidamente firmada digitalmente${mencionExpediente}, para su conocimiento y fines pertinentes.`,
   ];
-
-  if (res.expediente) {
-    lineas.push('');
-    lineas.push(`Escuela Profesional: ${escuela}`);
-    if (tesistasActivos.length > 0) {
-      lineas.push(`Tesista(s): ${tesistasActivos.join(' y ')}`);
-    }
-    if (res.expediente.tituloActual) {
-      lineas.push(`Título: ${res.expediente.tituloActual}`);
-    }
-  }
 
   if (res.tipo === 'DICTAMEN') {
     lineas.push('');
@@ -216,8 +230,6 @@ function construirMensajePorDefecto(res: ResolucionEnvioItem): string {
 
   lineas.push('');
   lineas.push('Atentamente,');
-  lineas.push('Oficina de Resoluciones — Facultad de Ciencias de la Salud');
-  lineas.push('Universidad Andina del Cusco');
 
   return lineas.join('\n');
 }
@@ -662,9 +674,9 @@ export default function EnviosResolucionesPage() {
             {remitenteConfigurado.correo && (
               <div
                 title={`Cuenta remitente activa: ${remitenteConfigurado.nombre}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#BAE8FA] bg-[#EBF9FF] px-3.5 h-10 text-xs font-semibold text-[#123C6A]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#C2DDF2] bg-[#EAF3FB] px-3.5 h-10 text-xs font-semibold text-[#123C6A]"
               >
-                <Mail className="w-3.5 h-3.5 text-[#00A5C9] shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-[#1E73BE] shrink-0" />
                 <span className="truncate max-w-[230px]">
                   {remitenteConfigurado.correo}
                 </span>
@@ -678,9 +690,9 @@ export default function EnviosResolucionesPage() {
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 h-10 text-[13px] font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50 transition-colors"
             >
               {verificandoSmtp ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00BCE4]" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2880C5]" />
               ) : (
-                <Wifi className="w-3.5 h-3.5 text-[#00A5C9]" />
+                <Wifi className="w-3.5 h-3.5 text-[#1E73BE]" />
               )}
               <span>Probar SMTP</span>
             </button>
@@ -688,7 +700,7 @@ export default function EnviosResolucionesPage() {
             <button
               type="button"
               onClick={cargarResoluciones}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2880C5] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`}
@@ -718,12 +730,12 @@ export default function EnviosResolucionesPage() {
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                <Clock className="w-3.5 h-3.5 text-[#00A5C9]" />
+                <Clock className="w-3.5 h-3.5 text-[#1E73BE]" />
                 <span>Por enviar</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
                     tabEstado === 'POR_ENVIAR'
-                      ? 'bg-[#EBF9FF] text-[#123C6A]'
+                      ? 'bg-[#EAF3FB] text-[#123C6A]'
                       : 'bg-gray-200 text-gray-600'
                   }`}
                 >
@@ -768,7 +780,7 @@ export default function EnviosResolucionesPage() {
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
                   soloMias
-                    ? 'bg-[#00BCE4] text-white shadow-xs'
+                    ? 'bg-[#2880C5] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -782,7 +794,7 @@ export default function EnviosResolucionesPage() {
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
                   !soloMias
-                    ? 'bg-[#00BCE4] text-white shadow-xs'
+                    ? 'bg-[#2880C5] text-white shadow-xs'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -803,7 +815,7 @@ export default function EnviosResolucionesPage() {
                   setPaginaActual(1);
                 }}
                 placeholder="Buscar resolución, tesista, escuela, tipo o personal..."
-                className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                className="w-full h-10 rounded-xl border border-gray-300 bg-white pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
               />
             </div>
 
@@ -816,7 +828,7 @@ export default function EnviosResolucionesPage() {
                     setPaginaActual(1);
                   }}
                   aria-label="Filtrar por personal"
-                  className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs font-medium text-gray-800 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                  className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3 text-xs font-medium text-gray-800 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                 >
                   <option value="">Todo el personal</option>
                   {operadoresDisponibles.map((op) => (
@@ -845,7 +857,7 @@ export default function EnviosResolucionesPage() {
                   }}
                   className={`px-3 h-10 rounded-xl text-xs font-semibold transition-colors ${
                     serieFiltro === s
-                      ? 'bg-[#EBF9FF] text-[#123C6A] border border-[#00BCE4]'
+                      ? 'bg-[#EAF3FB] text-[#123C6A] border border-[#2880C5]'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-transparent'
                   }`}
                 >
@@ -917,7 +929,7 @@ export default function EnviosResolucionesPage() {
                               )
                             }
                             title={`Ir al expediente ${formatearMayusculasVisual(res.expediente.codigoExpediente)}`}
-                            className="inline-flex items-center gap-1.5 font-mono text-[13px] font-bold text-[#123C6A] hover:text-[#00A5C9] transition-colors"
+                            className="inline-flex items-center gap-1.5 font-mono text-[13px] font-bold text-[#123C6A] hover:text-[#1E73BE] transition-colors"
                           >
                             <span>
                               {formatearMayusculasVisual(res.numeroCompleto)}
@@ -948,7 +960,7 @@ export default function EnviosResolucionesPage() {
                             className={`text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                               res.serie === 'CF'
                                 ? 'bg-violet-50 text-violet-700 border-violet-200'
-                                : 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                                : 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
                             }`}
                           >
                             {res.serie}
@@ -979,7 +991,7 @@ export default function EnviosResolucionesPage() {
                             </span>
                           )}
                           {esMia && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                               Tú
                             </span>
                           )}
@@ -1008,8 +1020,8 @@ export default function EnviosResolucionesPage() {
                           </div>
                         ) : (
                           <div>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
-                              <Clock className="w-3.5 h-3.5 text-[#00A5C9]" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
+                              <Clock className="w-3.5 h-3.5 text-[#1E73BE]" />
                               <span>Lista para enviar</span>
                             </span>
                             <span className="block text-[11px] text-gray-500 mt-1">
@@ -1029,7 +1041,7 @@ export default function EnviosResolucionesPage() {
                             onClick={() => handleAbrirPdfFirmado(res.id)}
                             disabled={!res.tienePdfFirmado}
                             title="Ver PDF firmado"
-                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] disabled:opacity-40 transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] disabled:opacity-40 transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Ver PDF</span>
@@ -1039,7 +1051,7 @@ export default function EnviosResolucionesPage() {
                             type="button"
                             onClick={() => abrirModalEnvio(res)}
                             disabled={!res.tienePdfFirmado}
-                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#00BCE4] text-white text-xs font-semibold hover:bg-[#00A5C9] disabled:opacity-40 transition-colors"
+                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#2880C5] text-white text-xs font-semibold hover:bg-[#1E73BE] disabled:opacity-40 transition-colors"
                           >
                             <Send className="w-3.5 h-3.5" />
                             <span>
@@ -1127,7 +1139,7 @@ export default function EnviosResolucionesPage() {
                   >
                     Preparar envío de correo
                   </h2>
-                  <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                  <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                     {formatearMayusculasVisual(resolucionActiva.numeroCompleto)}
                   </span>
                 </div>
@@ -1160,9 +1172,9 @@ export default function EnviosResolucionesPage() {
             {/* Cuerpo scrollable */}
             <div className="px-6 py-5 space-y-5 overflow-y-auto flex-1">
               {/* Remitente */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F0FBFF] border border-[#BAE8FA] text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F4F9FD] border border-[#C2DDF2] text-xs">
                 <div className="flex items-center gap-2 text-[#123C6A]">
-                  <Mail className="w-4 h-4 text-[#00A5C9] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#1E73BE] shrink-0" />
                   <span>
                     <strong className="font-semibold">De:</strong>{' '}
                     {remitenteConfigurado.nombre}{' '}
@@ -1176,9 +1188,9 @@ export default function EnviosResolucionesPage() {
                   <button
                     type="button"
                     onClick={usarSoloCorreoPrueba}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#00BCE4] text-[#123C6A] font-semibold hover:bg-[#EBF9FF] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#2880C5] text-[#123C6A] font-semibold hover:bg-[#EAF3FB] transition-colors"
                   >
-                    <FlaskConical className="w-3.5 h-3.5 text-[#00A5C9]" />
+                    <FlaskConical className="w-3.5 h-3.5 text-[#1E73BE]" />
                     <span>Solo mi correo de prueba</span>
                   </button>
                 )}
@@ -1194,7 +1206,7 @@ export default function EnviosResolucionesPage() {
                     <button
                       type="button"
                       onClick={restaurarDestinatariosSugeridos}
-                      className="text-xs font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
+                      className="text-xs font-semibold text-[#1E73BE] hover:text-[#123C6A] transition-colors"
                     >
                       Restaurar sugeridos
                     </button>
@@ -1218,18 +1230,18 @@ export default function EnviosResolucionesPage() {
                           onClick={() => toggleDestinatarioCorreo(dest.correo)}
                           className={`text-left px-3 py-2 rounded-xl border transition-colors ${
                             activo
-                              ? 'bg-[#EBF9FF] border-[#00BCE4] text-[#123C6A]'
+                              ? 'bg-[#EAF3FB] border-[#2880C5] text-[#123C6A]'
                               : 'bg-gray-50/70 border-gray-200 text-gray-600 hover:bg-gray-100'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase tracking-wide text-[#00A5C9]">
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-[#1E73BE]">
                               {dest.rol}
                             </span>
                             <span
                               className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
                                 activo
-                                  ? 'bg-[#00BCE4] text-white'
+                                  ? 'bg-[#2880C5] text-white'
                                   : 'bg-gray-200 text-gray-500'
                               }`}
                             >
@@ -1283,12 +1295,12 @@ export default function EnviosResolucionesPage() {
                       }
                     }}
                     placeholder="Agregar otro correo destinatario (ej. docente@uandina.edu.pe)..."
-                    className="flex-1 h-9 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none"
+                    className="flex-1 h-9 rounded-xl border border-gray-300 bg-white px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                   <button
                     type="button"
                     onClick={agregarCorreoManual}
-                    className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                    className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Agregar</span>
@@ -1309,7 +1321,7 @@ export default function EnviosResolucionesPage() {
                   value={ccTexto}
                   onChange={(e) => setCcTexto(e.target.value)}
                   placeholder="ejemplo1@uandina.edu.pe, ejemplo2@uandina.edu.pe"
-                  className="w-full h-9 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none"
+                  className="w-full h-9 rounded-xl border border-gray-300 bg-white px-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
               </div>
 
@@ -1323,7 +1335,7 @@ export default function EnviosResolucionesPage() {
                     type="text"
                     value={asunto}
                     onChange={(e) => setAsunto(e.target.value)}
-                    className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 text-[13px] font-medium text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none"
+                    className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3.5 text-[13px] font-medium text-gray-900 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
 
@@ -1335,7 +1347,7 @@ export default function EnviosResolucionesPage() {
                     rows={5}
                     value={mensaje}
                     onChange={(e) => setMensaje(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-[13px] text-gray-900 leading-relaxed focus:border-[#123C6A] focus:bg-white focus:outline-none resize-y"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-[13px] text-gray-900 leading-relaxed focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 resize-y"
                   />
                 </div>
               </div>
@@ -1344,7 +1356,7 @@ export default function EnviosResolucionesPage() {
               <div className="space-y-3 pt-1 border-t border-gray-100">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-[#123C6A] uppercase tracking-wide inline-flex items-center gap-1.5">
-                    <Paperclip className="w-3.5 h-3.5 text-[#00A5C9]" />
+                    <Paperclip className="w-3.5 h-3.5 text-[#1E73BE]" />
                     <span>Documentos adjuntos</span>
                   </span>
                   <span
@@ -1363,10 +1375,8 @@ export default function EnviosResolucionesPage() {
                     <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-emerald-900 truncate font-mono">
-                        {formatearMayusculasVisual(
-                          resolucionActiva.numeroCompleto,
-                        )}
-                        _FIRMADA.pdf
+                        {resolucionActiva.nombreArchivoOficial ||
+                          `${formatearMayusculasVisual(resolucionActiva.numeroCompleto)}.pdf`}
                       </div>
                       <div className="text-[11px] text-emerald-700">
                         Resolución principal firmada (incluida automáticamente)
@@ -1400,7 +1410,7 @@ export default function EnviosResolucionesPage() {
                               key={prev.id}
                               className={`flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl border cursor-pointer transition-colors ${
                                 marcada
-                                  ? 'bg-[#EBF9FF] border-[#00BCE4]'
+                                  ? 'bg-[#EAF3FB] border-[#2880C5]'
                                   : 'bg-gray-50/70 border-gray-200 hover:bg-gray-100'
                               }`}
                             >
@@ -1411,7 +1421,7 @@ export default function EnviosResolucionesPage() {
                                   onChange={() =>
                                     toggleResolucionPrevia(prev.id)
                                   }
-                                  className="w-4 h-4 rounded accent-[#00BCE4]"
+                                  className="w-4 h-4 rounded accent-[#2880C5]"
                                 />
                                 <div className="min-w-0">
                                   <span className="font-mono text-xs font-bold text-[#123C6A] block truncate">
@@ -1456,8 +1466,8 @@ export default function EnviosResolucionesPage() {
                     onClick={() => extraInputRef.current?.click()}
                     className={`rounded-xl border-2 border-dashed px-4 py-4 text-center cursor-pointer transition-colors ${
                       arrastrandoExtra
-                        ? 'border-[#00BCE4] bg-[#EBF9FF]'
-                        : 'border-gray-300 bg-gray-50/50 hover:border-[#00BCE4] hover:bg-[#F0FBFF]'
+                        ? 'border-[#2880C5] bg-[#EAF3FB]'
+                        : 'border-gray-300 bg-gray-50/50 hover:border-[#2880C5] hover:bg-[#F4F9FD]'
                     }`}
                   >
                     <input
@@ -1467,7 +1477,7 @@ export default function EnviosResolucionesPage() {
                       onChange={handleExtraInputChange}
                       className="hidden"
                     />
-                    <UploadCloud className="w-6 h-6 text-[#00A5C9] mx-auto mb-1.5" />
+                    <UploadCloud className="w-6 h-6 text-[#1E73BE] mx-auto mb-1.5" />
                     <p className="text-xs font-semibold text-[#123C6A]">
                       Adjuntar archivos adicionales (ej. Proyecto de Tesis,
                       anexos)
@@ -1478,7 +1488,7 @@ export default function EnviosResolucionesPage() {
                   </div>
 
                   <div className="flex items-start gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
-                    <Info className="w-3.5 h-3.5 text-[#00A5C9] shrink-0 mt-0.5" />
+                    <Info className="w-3.5 h-3.5 text-[#1E73BE] shrink-0 mt-0.5" />
                     <span>
                       Los archivos adicionales se adjuntan directamente al
                       correo y <strong>no se guardan en la aplicación</strong>;
@@ -1494,7 +1504,7 @@ export default function EnviosResolucionesPage() {
                           className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-gray-200 text-xs"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <Paperclip className="w-3.5 h-3.5 text-[#00A5C9] shrink-0" />
+                            <Paperclip className="w-3.5 h-3.5 text-[#1E73BE] shrink-0" />
                             <span className="font-medium text-gray-800 truncate">
                               {file.name}
                             </span>
@@ -1575,7 +1585,7 @@ export default function EnviosResolucionesPage() {
                   excedeTamanoExtra ||
                   (destinatarios.length === 0 && !nuevoCorreo.trim())
                 }
-                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[#00BCE4] text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl bg-[#2880C5] text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
               >
                 {enviandoCorreo ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

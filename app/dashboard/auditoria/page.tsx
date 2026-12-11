@@ -272,7 +272,7 @@ export default function AuditoriaGlobalPage() {
     ) {
       return 'bg-amber-50 text-amber-800 border-amber-200';
     }
-    return 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]';
+    return 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]';
   };
 
   return (
@@ -314,7 +314,7 @@ export default function AuditoriaGlobalPage() {
                   onClick={() => cambiarOrigen('identidad')}
                   className={`px-3.5 py-1.5 rounded-xl font-semibold transition-colors ${
                     origen === 'identidad'
-                      ? 'bg-[#123C6A] text-white shadow-xs'
+                      ? 'bg-[#2880C5] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
@@ -325,7 +325,7 @@ export default function AuditoriaGlobalPage() {
                   onClick={() => cambiarOrigen('titulacion')}
                   className={`px-3.5 py-1.5 rounded-xl font-semibold transition-colors ${
                     origen === 'titulacion'
-                      ? 'bg-[#123C6A] text-white shadow-xs'
+                      ? 'bg-[#2880C5] text-white shadow-xs'
                       : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
@@ -351,7 +351,7 @@ export default function AuditoriaGlobalPage() {
 
       {/* 2. Resumen compacto (Estilo tarjetas pastel de Inicio) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#F0FBFF] border border-[#BAE8FA] rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-[#F4F9FD] border border-[#C2DDF2] rounded-2xl p-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-gray-600">
               {metaPaginacion ? 'Total registros' : 'Registros cargados'}
@@ -400,7 +400,7 @@ export default function AuditoriaGlobalPage() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar por entidad, acción, detalle u operador..."
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3 py-2.5 text-sm focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
             />
           </div>
 
@@ -408,7 +408,7 @@ export default function AuditoriaGlobalPage() {
             <select
               value={accionFiltro}
               onChange={(e) => setAccionFiltro(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
             >
               <option value="">Todas las acciones ({accionesUnicas.length})</option>
               {accionesUnicas.map((acc) => (
@@ -423,7 +423,7 @@ export default function AuditoriaGlobalPage() {
             <select
               value={operadorFiltro}
               onChange={(e) => setOperadorFiltro(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-xs font-mono focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-xs font-mono focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
             >
               <option value="">Operador: Todos</option>
               {operadoresUnicos.map((op) => (
@@ -449,7 +449,7 @@ export default function AuditoriaGlobalPage() {
               onChange={(e) => setEntidadServidor(e.target.value)}
               placeholder="Ej. resoluciones, libros"
               maxLength={60}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
             />
           </div>
 
@@ -463,7 +463,7 @@ export default function AuditoriaGlobalPage() {
               onChange={(e) => setAccionServidor(e.target.value)}
               placeholder="Ej. EMITIR_RESOLUCION"
               maxLength={50}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
             />
           </div>
 
@@ -475,7 +475,7 @@ export default function AuditoriaGlobalPage() {
               type="date"
               value={fechaDesde}
               onChange={(e) => setFechaDesde(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
             />
           </div>
 
@@ -487,7 +487,7 @@ export default function AuditoriaGlobalPage() {
               type="date"
               value={fechaHasta}
               onChange={(e) => setFechaHasta(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#123C6A] focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
             />
           </div>
 
@@ -495,7 +495,7 @@ export default function AuditoriaGlobalPage() {
             <button
               type="submit"
               disabled={cargando}
-              className="w-full rounded-xl bg-[#00BCE4] text-white px-3 py-2.5 text-xs font-semibold hover:bg-[#00A5C9] shadow-sm transition-colors disabled:opacity-60"
+              className="w-full rounded-xl bg-[#2880C5] text-white px-3 py-2.5 text-xs font-semibold hover:bg-[#1E73BE] shadow-sm transition-colors disabled:opacity-60"
             >
               Consultar
             </button>
@@ -540,7 +540,7 @@ export default function AuditoriaGlobalPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex flex-col gap-0.5">
-                        <span className="inline-block w-fit px-2 py-0.5 rounded-md bg-[#EBF9FF] border border-[#BAE8FA] font-mono text-xs font-semibold text-[#123C6A]">
+                        <span className="inline-block w-fit px-2 py-0.5 rounded-md bg-[#EAF3FB] border border-[#C2DDF2] font-mono text-xs font-semibold text-[#123C6A]">
                           /{ev.inicialesUsuario}
                         </span>
                         {ev.usuario?.nombresCompletos && (
@@ -569,7 +569,7 @@ export default function AuditoriaGlobalPage() {
                       <button
                         type="button"
                         onClick={() => setEventoSeleccionado(ev)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Detalle</span>
@@ -620,7 +620,7 @@ export default function AuditoriaGlobalPage() {
             <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#EBF9FF] flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#EAF3FB] flex items-center justify-center">
                   <FileCode2 className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -689,7 +689,7 @@ export default function AuditoriaGlobalPage() {
                 <button
                   type="button"
                   onClick={() => setEventoSeleccionado(null)}
-                  className="px-4 py-2.5 rounded-xl bg-[#123C6A] text-white font-semibold hover:bg-[#0D2D50] transition-colors"
+                  className="px-4 py-2.5 rounded-xl bg-[#2880C5] text-white font-semibold hover:bg-[#1E73BE] transition-colors"
                 >
                   Cerrar
                 </button>

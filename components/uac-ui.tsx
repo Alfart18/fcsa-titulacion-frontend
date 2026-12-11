@@ -70,8 +70,8 @@ export function EstadoCargaPagina({
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm max-w-sm w-full overflow-hidden">
         <FranjaTahuantinsuyo />
         <div className="p-8 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#EBF9FF] border border-[#BAE8FA] flex items-center justify-center mx-auto">
-            <Loader2 className="w-6 h-6 text-[#00BCE4] animate-spin" />
+          <div className="w-12 h-12 rounded-2xl bg-[#EAF3FB] border border-[#C2DDF2] flex items-center justify-center mx-auto">
+            <Loader2 className="w-6 h-6 text-[#2880C5] animate-spin" />
           </div>
           <p className="text-sm font-bold text-[#123C6A]">{titulo}</p>
           <p className="text-xs text-gray-500">{subtitulo}</p>
@@ -118,8 +118,8 @@ export function OverlayEsperaGlobal() {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-xl max-w-sm w-full overflow-hidden">
         <FranjaTahuantinsuyo />
         <div className="p-7 text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#EBF9FF] border border-[#BAE8FA] flex items-center justify-center mx-auto">
-            <Loader2 className="w-6 h-6 text-[#00BCE4] animate-spin" />
+          <div className="w-12 h-12 rounded-2xl bg-[#EAF3FB] border border-[#C2DDF2] flex items-center justify-center mx-auto">
+            <Loader2 className="w-6 h-6 text-[#2880C5] animate-spin" />
           </div>
           <p className="text-sm font-bold text-[#123C6A]">
             {estado.titulo || 'Procesando...'}

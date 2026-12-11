@@ -12,6 +12,7 @@ const ETIQUETAS_ROL: Record<RolUsuario, string> = {
   ADMIN: 'Administrador',
   DECANO: 'Decano',
   SECRETARIA_ACADEMICA: 'Secretaría Académica',
+  SECRETARIA_ADMINISTRATIVA: 'Secretaría Administrativa',
   ADMINISTRATIVO: 'Administrativo',
 };
 

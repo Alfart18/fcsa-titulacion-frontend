@@ -156,6 +156,7 @@ export default function FirmasLotesPage() {
         setSoloMias(true);
       }
     }, 0);
+
     return () => clearTimeout(timer);
   }, []);
 
@@ -277,7 +278,7 @@ export default function FirmasLotesPage() {
     }
   };
 
-  // 2. Descargar paquete ZIP masivo (seleccionadas, del personal filtrado o todas)
+  // 2. Descargar paquete ZIP masivo (seleccionadas, del personal filtrado o todas — sin límite de cantidad)
   const handleDescargarZipMasivo = async () => {
     setDescargandoZip(true);
     try {
@@ -310,10 +311,11 @@ export default function FirmasLotesPage() {
     }
   };
 
-  // 3. Gestión de archivos en la Bandeja Drag-and-Drop (PDFs hasta 5 MB o paquetes .ZIP hasta 25 MB, máx. 25 archivos)
+  // 3. Gestión de archivos en la Bandeja Drag-and-Drop (PDFs hasta 10 MB o paquetes .ZIP hasta 150 MB, sin límite restrictivo de 25)
   const agregarArchivosABandeja = (nuevos: File[]) => {
-    const MAX_PDF_BYTES = 5 * 1024 * 1024;
-    const MAX_ZIP_BYTES = 25 * 1024 * 1024;
+    const MAX_PDF_BYTES = 10 * 1024 * 1024;
+    const MAX_ZIP_BYTES = 150 * 1024 * 1024;
+    const MAX_ARCHIVOS_LOTE = 500;
     const validos: File[] = [];
     for (const f of nuevos) {
       const esZip =
@@ -328,11 +330,11 @@ export default function FirmasLotesPage() {
         continue;
       }
       if (esZip && f.size > MAX_ZIP_BYTES) {
-        toast.warning(`El paquete "${f.name}" supera el límite de 25 MB y fue omitido.`);
+        toast.warning(`El paquete "${f.name}" supera el límite de 150 MB y fue omitido.`);
         continue;
       }
       if (!esZip && f.size > MAX_PDF_BYTES) {
-        toast.warning(`"${f.name}" supera el límite de 5 MB por PDF y fue omitido.`);
+        toast.warning(`"${f.name}" supera el límite de 10 MB por PDF y fue omitido.`);
         continue;
       }
       validos.push(f);
@@ -342,10 +344,10 @@ export default function FirmasLotesPage() {
       for (const f of prev) mapa.set(`${f.name}-${f.size}`, f);
       for (const f of validos) mapa.set(`${f.name}-${f.size}`, f);
       const lista = Array.from(mapa.values());
-      if (lista.length > 25) {
-        toast.warning('El límite máximo por envío es de 25 archivos.');
+      if (lista.length > MAX_ARCHIVOS_LOTE) {
+        toast.warning(`El límite máximo por envío es de ${MAX_ARCHIVOS_LOTE} archivos.`);
       }
-      return lista.slice(0, 25);
+      return lista.slice(0, MAX_ARCHIVOS_LOTE);
     });
   };
 
@@ -488,7 +490,7 @@ export default function FirmasLotesPage() {
               type="button"
               onClick={handleDescargarZipMasivo}
               disabled={pendientesFiltrados.length === 0 || descargandoZip}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] px-4 h-10 text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
             >
               {descargandoZip ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -518,7 +520,7 @@ export default function FirmasLotesPage() {
             <div className="p-5 border-b border-gray-100 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 bg-[#EAF3FB] rounded-xl flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4 text-[#123C6A]" />
                   </div>
                   <div>
@@ -531,37 +533,39 @@ export default function FirmasLotesPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSoloMias(true);
-                      setEmisorFiltro('');
-                      setPaginaActual(1);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                      soloMias
-                        ? 'bg-[#00BCE4] text-white shadow-xs'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                  >
-                    Mis resoluciones ({cantidadMias})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSoloMias(false);
-                      setPaginaActual(1);
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                      !soloMias
-                        ? 'bg-[#00BCE4] text-white shadow-xs'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                  >
-                    Todas ({pendientes.length})
-                  </button>
-                </div>
+                {usuarioSesion?.rol !== 'SECRETARIA_ADMINISTRATIVA' && (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSoloMias(true);
+                        setEmisorFiltro('');
+                        setPaginaActual(1);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        soloMias
+                          ? 'bg-[#2880C5] text-white shadow-xs'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      Mis resoluciones ({cantidadMias})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSoloMias(false);
+                        setPaginaActual(1);
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                        !soloMias
+                          ? 'bg-[#2880C5] text-white shadow-xs'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                    >
+                      Todas ({pendientes.length})
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
@@ -575,7 +579,7 @@ export default function FirmasLotesPage() {
                       setPaginaActual(1);
                     }}
                     placeholder="Buscar resolución, escuela, tipo o personal..."
-                    className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full h-10 rounded-xl border border-gray-300 bg-white pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
 
@@ -588,7 +592,7 @@ export default function FirmasLotesPage() {
                         setPaginaActual(1);
                       }}
                       aria-label="Filtrar por personal"
-                      className="w-full h-10 rounded-xl border border-gray-200 bg-gray-50/50 px-3 text-xs font-medium text-gray-800 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3 text-xs font-medium text-gray-800 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     >
                       <option value="">Todo el personal</option>
                       {operadoresDisponibles.map((op) => (
@@ -615,7 +619,7 @@ export default function FirmasLotesPage() {
                       }}
                       className={`px-2.5 h-10 rounded-xl text-xs font-semibold transition-colors ${
                         serieFiltro === s
-                          ? 'bg-[#EBF9FF] text-[#123C6A] border border-[#00BCE4]'
+                          ? 'bg-[#EAF3FB] text-[#123C6A] border border-[#2880C5]'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-transparent'
                       }`}
                     >
@@ -626,14 +630,14 @@ export default function FirmasLotesPage() {
               </div>
 
               {seleccionadosVigentes.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#EBF9FF] border border-[#BAE8FA] text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#EAF3FB] border border-[#C2DDF2] text-xs">
                   <span className="font-semibold text-[#123C6A]">
                     {seleccionadosVigentes.length} resolución(es) marcada(s) para descarga en ZIP
                   </span>
                   <button
                     type="button"
                     onClick={() => setSeleccionadosIds([])}
-                    className="font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
+                    className="font-semibold text-[#1E73BE] hover:text-[#123C6A] transition-colors"
                   >
                     Limpiar selección
                   </button>
@@ -653,7 +657,7 @@ export default function FirmasLotesPage() {
                         onChange={toggleSeleccionTodosFiltrados}
                         disabled={pendientesFiltrados.length === 0}
                         aria-label="Seleccionar todas las resoluciones visibles"
-                        className="w-4 h-4 rounded border-gray-300 accent-[#00BCE4] cursor-pointer"
+                        className="w-4 h-4 rounded border-gray-300 accent-[#2880C5] cursor-pointer"
                       />
                     </th>
                     <th className="py-3 px-3">Resolución</th>
@@ -691,7 +695,7 @@ export default function FirmasLotesPage() {
                       <tr
                         key={res.id}
                         className={`transition-colors ${
-                          seleccionada ? 'bg-[#F0FBFF]' : 'hover:bg-gray-50/80'
+                          seleccionada ? 'bg-[#F4F9FD]' : 'hover:bg-gray-50/80'
                         }`}
                       >
                         <td className="py-3 pl-4 pr-2 align-middle">
@@ -700,11 +704,12 @@ export default function FirmasLotesPage() {
                             checked={seleccionada}
                             onChange={() => toggleSeleccionFila(res.id)}
                             aria-label={`Seleccionar ${res.numeroCompleto}`}
-                            className="w-4 h-4 rounded border-gray-300 accent-[#00BCE4] cursor-pointer"
+                            className="w-4 h-4 rounded border-gray-300 accent-[#2880C5] cursor-pointer"
                           />
                         </td>
                         <td className="py-3 px-3 align-middle">
-                          {res.expediente ? (
+                          {res.expediente &&
+                          usuarioSesion?.rol !== 'SECRETARIA_ADMINISTRATIVA' ? (
                             <Link
                               href={`/dashboard/expedientes/${res.expediente.id}`}
                               onClick={() =>
@@ -714,7 +719,7 @@ export default function FirmasLotesPage() {
                                 )
                               }
                               title={`Ir al expediente ${formatearMayusculasVisual(res.expediente.codigoExpediente)}`}
-                              className="inline-flex items-center gap-1.5 font-mono text-[13px] font-bold text-[#123C6A] hover:text-[#00A5C9] transition-colors"
+                              className="inline-flex items-center gap-1.5 font-mono text-[13px] font-bold text-[#123C6A] hover:text-[#1E73BE] transition-colors"
                             >
                               <span>{formatearMayusculasVisual(res.numeroCompleto)}</span>
                               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -742,7 +747,7 @@ export default function FirmasLotesPage() {
                             className={`inline-block mt-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                               res.serie === 'CF'
                                 ? 'bg-violet-50 text-violet-700 border-violet-200'
-                                : 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                                : 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
                             }`}
                           >
                             Serie {res.serie}
@@ -760,7 +765,7 @@ export default function FirmasLotesPage() {
                               </span>
                             )}
                             {esMia && (
-                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                                 Tú
                               </span>
                             )}
@@ -779,7 +784,7 @@ export default function FirmasLotesPage() {
                                 )
                               }
                               title="Visualizar PDF emitido sin firma"
-                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                             >
                               <Eye className="w-3.5 h-3.5" />
                               <span>Ver</span>
@@ -796,7 +801,7 @@ export default function FirmasLotesPage() {
                                 )
                               }
                               title="Descargar PDF emitido para firmar en Tocapu"
-                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-[#00BCE4] text-white text-xs font-semibold hover:bg-[#00A5C9] transition-colors"
+                              className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-[#2880C5] text-white text-xs font-semibold hover:bg-[#1E73BE] transition-colors"
                             >
                               <Download className="w-3.5 h-3.5" />
                               <span>Descargar</span>
@@ -849,7 +854,7 @@ export default function FirmasLotesPage() {
                       onClick={() => setPaginaActual(num)}
                       className={`w-7 h-7 rounded-lg text-xs font-semibold transition-colors ${
                         num === paginaSegura
-                          ? 'bg-[#00BCE4] text-white shadow-xs'
+                          ? 'bg-[#2880C5] text-white shadow-xs'
                           : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                       }`}
                     >
@@ -901,8 +906,8 @@ export default function FirmasLotesPage() {
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
                 arrastrandoSobreZona
-                  ? 'border-[#00BCE4] bg-[#EBF9FF]'
-                  : 'border-[#BAE8FA] hover:border-[#00BCE4] bg-[#F0FBFF]/60'
+                  ? 'border-[#2880C5] bg-[#EAF3FB]'
+                  : 'border-[#C2DDF2] hover:border-[#2880C5] bg-[#F4F9FD]/60'
               }`}
             >
               <input
@@ -913,8 +918,8 @@ export default function FirmasLotesPage() {
                 onChange={handleFileInputChange}
                 className="hidden"
               />
-              <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm mx-auto mb-2.5 border border-[#BAE8FA]">
-                <UploadCloud className="w-5 h-5 text-[#00BCE4]" />
+              <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center shadow-sm mx-auto mb-2.5 border border-[#C2DDF2]">
+                <UploadCloud className="w-5 h-5 text-[#2880C5]" />
               </div>
               <p className="text-sm font-bold text-gray-900">
                 Suelta aquí los PDFs firmados o el .ZIP
@@ -996,7 +1001,7 @@ export default function FirmasLotesPage() {
             type="button"
             disabled={archivosEnBandeja.length === 0 || validandoLote}
             onClick={handleValidarLote}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] h-10 px-4 text-[13px] font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] h-10 px-4 text-[13px] font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
           >
             {validandoLote ? (
               <>
@@ -1051,12 +1056,17 @@ export default function FirmasLotesPage() {
           {/* 1. Lista de Archivos Exitosos */}
           {resultadoLote.procesados.length > 0 && (
             <div className="space-y-3">
-              <h4 className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>
-                  Resoluciones validadas y firmadas ({resultadoLote.procesados.length})
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>
+                    Resoluciones validadas y firmadas ({resultadoLote.procesados.length})
+                  </span>
+                </h4>
+                <span className="text-xs font-medium text-[#123C6A] bg-[#EAF3FB] border border-[#C2DDF2] px-3 py-1 rounded-full">
+                  Disponibles automáticamente en Envíos para cada administrativo
                 </span>
-              </h4>
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {resultadoLote.procesados.map((item, idx) => (
@@ -1103,7 +1113,7 @@ export default function FirmasLotesPage() {
                               false,
                             )
                           }
-                          className="text-[13px] font-semibold text-[#00A5C9] hover:text-[#123C6A] transition-colors"
+                          className="text-[13px] font-semibold text-[#1E73BE] hover:text-[#123C6A] transition-colors"
                         >
                           Ver PDF firmado →
                         </button>

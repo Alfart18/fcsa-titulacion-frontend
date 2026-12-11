@@ -4,6 +4,7 @@ export type RolUsuario =
   | 'ADMIN'
   | 'DECANO'
   | 'SECRETARIA_ACADEMICA'
+  | 'SECRETARIA_ADMINISTRATIVA'
   | 'ADMINISTRATIVO';
 
 export interface UsuarioSesion {
@@ -268,9 +269,12 @@ export async function abrirPdfAutenticado(
     const blobUrl = URL.createObjectURL(blob);
 
     if (descargar) {
+      const disposition = response.headers.get('Content-Disposition') || '';
+      const matchNombre = disposition.match(/filename="?([^"]+)"?/i);
+      const nombreFinal = matchNombre?.[1]?.trim() || nombreArchivoDescarga;
       const a = document.createElement('a');
       a.href = blobUrl;
-      a.download = nombreArchivoDescarga;
+      a.download = nombreFinal;
       document.body.appendChild(a);
       a.click();
       a.remove();

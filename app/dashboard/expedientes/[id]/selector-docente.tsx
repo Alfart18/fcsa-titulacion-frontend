@@ -27,7 +27,7 @@ export function SelectorDocente({
   docentes,
   excluirIds = [],
   nombreEscuela,
-  className = 'w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2.5 text-sm text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors',
+  className = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors',
 }: SelectorDocenteProps) {
   const [mostrarOtros, setMostrarOtros] = useState(false);
 
@@ -95,7 +95,7 @@ export function SelectorDocente({
             <button
               type="button"
               onClick={() => setMostrarOtros(true)}
-              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-[#123C6A] hover:bg-[#EBF9FF] hover:border-[#BAE8FA] transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-[#123C6A] hover:bg-[#EAF3FB] hover:border-[#C2DDF2] transition-colors"
             >
               <ChevronDown className="w-3.5 h-3.5" />
               <span>Otros docentes ({otrosDocentes.length})</span>
@@ -109,7 +109,7 @@ export function SelectorDocente({
                   onChange(deLaEscuela[0].docenteId);
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#86E5FC] bg-[#F0FBFF] px-3 py-1.5 text-[13px] font-semibold text-[#123C6A] hover:bg-[#E0F7FF] transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#2880C5] bg-[#F4F9FD] px-3 py-1.5 text-[13px] font-semibold text-[#123C6A] hover:bg-[#E0F7FF] transition-colors"
             >
               <ChevronUp className="w-3.5 h-3.5" />
               <span>Solo docentes de {nombreCortoEscuela}</span>

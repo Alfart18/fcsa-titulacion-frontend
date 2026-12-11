@@ -70,8 +70,8 @@ const ETIQUETA_ESTADO: Record<
 > = {
   EN_PROCESO: {
     label: 'En Proceso',
-    bar: 'bg-[#00BCE4]',
-    badge: 'bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]',
+    bar: 'bg-[#2880C5]',
+    badge: 'bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]',
   },
   FINALIZADO: {
     label: 'Finalizados',
@@ -252,7 +252,7 @@ export default function ReportesEstadisticasPage() {
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#00A5C9] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E73BE] transition-colors"
           >
             Volver al Resumen General
           </Link>
@@ -267,7 +267,7 @@ export default function ReportesEstadisticasPage() {
           {/* 1. Tarjetas KPI del Resumen General */}
           {resumen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-              <div className="bg-[#F0FBFF] rounded-2xl border border-[#BAE8FA] p-5 transition-all">
+              <div className="bg-[#F4F9FD] rounded-2xl border border-[#C2DDF2] p-5 transition-all">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-gray-700">
                     Total Expedientes
@@ -290,10 +290,10 @@ export default function ReportesEstadisticasPage() {
                     En Proceso
                   </span>
                   <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
-                    <Clock className="w-5 h-5 text-[#00A5C9]" />
+                    <Clock className="w-5 h-5 text-[#1E73BE]" />
                   </div>
                 </div>
-                <p className="text-3xl font-bold text-[#00A5C9] tabular-nums">
+                <p className="text-3xl font-bold text-[#1E73BE] tabular-nums">
                   {resumen.expedientesEnProceso}
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
@@ -359,7 +359,7 @@ export default function ReportesEstadisticasPage() {
             {/* Expedientes por Estado */}
             <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-[#EAF3FB] rounded-xl flex items-center justify-center">
                   <BarChart3 className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -433,7 +433,7 @@ export default function ReportesEstadisticasPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA] shrink-0">
+                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2] shrink-0">
                             {esc.siglasDocumento}
                           </span>
                           <span className="font-semibold text-gray-800 truncate">
@@ -476,7 +476,7 @@ export default function ReportesEstadisticasPage() {
                   </p>
                 </div>
               </div>
-              <span className="px-3 py-1 rounded-full bg-[#EBF9FF] border border-[#BAE8FA] text-[#123C6A] text-xs font-bold font-mono">
+              <span className="px-3 py-1 rounded-full bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] text-xs font-bold font-mono">
                 Total {anioReportes}: {totalResolucionesAnio} resoluciones
               </span>
             </div>
@@ -504,7 +504,7 @@ export default function ReportesEstadisticasPage() {
                       <div
                         className={`w-full rounded-lg transition-all duration-500 ${
                           m.totalResoluciones > 0
-                            ? 'bg-[#00BCE4]'
+                            ? 'bg-[#2880C5]'
                             : 'bg-gray-200'
                         }`}
                         style={{ height: `${alturaPct}%` }}

@@ -182,16 +182,16 @@ export function formatearNombreDocenteVisual(
   return limpio.toLocaleUpperCase('es-PE');
 }
 
-// Clases reutilizables del sistema UAC (colores sólidos, sin degradados)
+// Clases reutilizables del sistema UAC (estilo unificado con el Login institucional)
 export const UI_CLASES = {
-  tituloPagina: 'text-2xl sm:text-3xl font-bold text-[#123C6A] tracking-tight',
+  tituloPagina: 'text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight',
   subtituloPagina: 'text-sm sm:text-base text-gray-500 mt-1 max-w-3xl',
   botonPrimario:
-    'inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors',
+    'inline-flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors',
   botonNavy:
-    'inline-flex items-center justify-center gap-2 rounded-xl bg-[#123C6A] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D2D50] disabled:opacity-50 transition-colors',
+    'inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B2B5A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#082043] disabled:opacity-50 transition-colors',
   botonSecundario:
-    'inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50 transition-colors',
+    'inline-flex items-center justify-center gap-1.5 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-xs hover:bg-gray-50 disabled:opacity-50 transition-colors',
   input:
-    'w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors',
+    'w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors',
 } as const;

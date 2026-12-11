@@ -760,7 +760,7 @@ export default function DashboardPage() {
                         onChange={(e) => setCodigoInput(e.target.value.toUpperCase())}
                         placeholder="Ej. 019200997J"
                         maxLength={10}
-                        className="w-full rounded-xl border border-gray-200 bg-white pl-10 pr-4 py-2.5 text-sm font-mono uppercase tracking-wider text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:outline-none transition-colors"
+                        className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-4 py-2.5 text-sm font-mono uppercase tracking-wider text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
                     <p className="text-[11px] text-gray-500">
@@ -788,7 +788,7 @@ export default function DashboardPage() {
                       <button
                         type="submit"
                         disabled={validandoCodigo}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] disabled:opacity-60 transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60 transition-colors whitespace-nowrap"
                       >
                         {validandoCodigo ? (
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -808,7 +808,7 @@ export default function DashboardPage() {
                       <span className="text-xs font-semibold text-gray-500">
                         Expediente en curso
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#86E5FC]/40 text-[#123C6A] font-mono text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3FB] border border-[#C2DDF2] text-[#0B2B5A] font-mono text-xs font-bold">
                         {resultadoValidacion.expediente.codigoExpediente}
                       </span>
                     </div>
@@ -858,7 +858,7 @@ export default function DashboardPage() {
                           router.push(`/dashboard/expedientes/${expId}`);
                         }
                       }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] transition-colors"
                     >
                       <span>Continuar expediente</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -918,7 +918,7 @@ export default function DashboardPage() {
                             `/dashboard/expedientes?crearCodigo=${encodeURIComponent(cod)}`,
                           );
                         }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-white text-xs font-semibold shadow-sm hover:bg-[#00A5C9] transition-colors"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Crear expediente</span>

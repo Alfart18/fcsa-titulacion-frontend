@@ -544,7 +544,7 @@ export default function PlantillasResolucionPage() {
               type="button"
               disabled={!detalle || previsualizando}
               onClick={() => void handlePrevisualizar()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
             >
               {previsualizando ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -577,7 +577,7 @@ export default function PlantillasResolucionPage() {
           <div className="p-5 border-b border-gray-100 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 bg-[#EAF3FB] rounded-xl flex items-center justify-center shrink-0">
                   <FileCode2 className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -598,7 +598,7 @@ export default function PlantillasResolucionPage() {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar tipo o nombre..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/60 pl-9 pr-3 py-2 text-xs text-gray-900 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50/60 pl-9 pr-3 py-2 text-xs text-gray-900 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
               />
             </div>
           </div>
@@ -622,7 +622,7 @@ export default function PlantillasResolucionPage() {
                     onClick={() => void handleSeleccionarTipo(item.tipo)}
                     className={`w-full text-left p-4 transition-colors flex flex-col gap-1.5 ${
                       seleccionada
-                        ? 'bg-[#EBF9FF]/80 border-l-4 border-l-[#00BCE4]'
+                        ? 'bg-[#EAF3FB]/80 border-l-4 border-l-[#2880C5]'
                         : 'hover:bg-gray-50 border-l-4 border-l-transparent'
                     }`}
                   >
@@ -639,7 +639,7 @@ export default function PlantillasResolucionPage() {
                           className={`text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border ${
                             item.seriePorDefecto === 'CF'
                               ? 'bg-violet-50 text-violet-700 border-violet-200'
-                              : 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]'
+                              : 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
                           }`}
                         >
                           {item.seriePorDefecto}
@@ -679,7 +679,7 @@ export default function PlantillasResolucionPage() {
             <div className="p-16 text-center text-sm text-gray-400 flex flex-col items-center gap-3">
               {cargandoDetalle ? (
                 <>
-                  <Loader2 className="w-6 h-6 animate-spin text-[#00BCE4]" />
+                  <Loader2 className="w-6 h-6 animate-spin text-[#2880C5]" />
                   <span>Cargando detalle y versiones de la plantilla...</span>
                 </>
               ) : (
@@ -693,7 +693,7 @@ export default function PlantillasResolucionPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                      <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                         {detalle.tipo}
                       </span>
                       <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-gray-100 text-gray-700">
@@ -724,7 +724,7 @@ export default function PlantillasResolucionPage() {
                       onClick={() => setTabDerecha('EDITOR')}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                         tabDerecha === 'EDITOR'
-                          ? 'bg-[#123C6A] text-white shadow-xs'
+                          ? 'bg-[#2880C5] text-white shadow-xs'
                           : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
@@ -740,7 +740,7 @@ export default function PlantillasResolucionPage() {
                       }}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                         tabDerecha === 'PREVIEW'
-                          ? 'bg-[#123C6A] text-white shadow-xs'
+                          ? 'bg-[#2880C5] text-white shadow-xs'
                           : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
@@ -753,7 +753,7 @@ export default function PlantillasResolucionPage() {
                       onClick={() => setTabDerecha('HISTORIAL')}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                         tabDerecha === 'HISTORIAL'
-                          ? 'bg-[#123C6A] text-white shadow-xs'
+                          ? 'bg-[#2880C5] text-white shadow-xs'
                           : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
@@ -783,7 +783,7 @@ export default function PlantillasResolucionPage() {
                         disabled={!puedeEditar}
                         value={formNombre}
                         onChange={(e) => setFormNombre(e.target.value)}
-                        className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 focus:border-[#123C6A] focus:outline-none disabled:bg-gray-50 disabled:text-gray-500"
+                        className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 disabled:bg-gray-50 disabled:text-gray-500"
                       />
                     </div>
 
@@ -797,7 +797,7 @@ export default function PlantillasResolucionPage() {
                         onChange={(e) =>
                           setFormSerie(e.target.value as SerieNumeracion)
                         }
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs text-gray-900 focus:border-[#123C6A] focus:outline-none disabled:bg-gray-50 disabled:text-gray-500"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 disabled:bg-gray-50 disabled:text-gray-500"
                       >
                         <option value="ORD">ORD (Ordinaria)</option>
                         <option value="CF">CF (Consejo de Facultad)</option>
@@ -829,7 +829,7 @@ export default function PlantillasResolucionPage() {
                       disabled={!puedeEditar}
                       value={formAsunto}
                       onChange={(e) => setFormAsunto(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 font-mono focus:border-[#123C6A] focus:outline-none disabled:bg-gray-50 disabled:text-gray-500"
+                      className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 font-mono focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 disabled:bg-gray-50 disabled:text-gray-500"
                     />
                   </div>
 
@@ -838,7 +838,7 @@ export default function PlantillasResolucionPage() {
                     <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-[#123C6A] inline-flex items-center gap-1.5">
-                          <Tag className="w-3.5 h-3.5 text-[#00BCE4]" />
+                          <Tag className="w-3.5 h-3.5 text-[#2880C5]" />
                           Variables disponibles ({variablesEsquemaActual.length})
                         </span>
                         <span className="text-[11px] text-gray-500">
@@ -853,7 +853,7 @@ export default function PlantillasResolucionPage() {
                             key={v}
                             type="button"
                             onClick={() => insertarVariableEnCursor(v)}
-                            className="px-2 py-1 rounded-lg bg-white border border-[#BAE8FA] text-[#123C6A] hover:bg-[#EBF9FF] font-mono text-[11px] font-medium transition-colors"
+                            className="px-2 py-1 rounded-lg bg-white border border-[#C2DDF2] text-[#123C6A] hover:bg-[#EAF3FB] font-mono text-[11px] font-medium transition-colors"
                           >
                             {`{{${v}}}`}
                           </button>
@@ -873,7 +873,7 @@ export default function PlantillasResolucionPage() {
                       disabled={!puedeEditar}
                       value={formCuerpoHtml}
                       onChange={(e) => setFormCuerpoHtml(e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 p-3.5 text-xs font-mono text-gray-900 leading-relaxed focus:border-[#123C6A] focus:outline-none disabled:bg-gray-50 disabled:text-gray-600"
+                      className="w-full rounded-xl border border-gray-200 p-3.5 text-xs font-mono text-gray-900 leading-relaxed focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 disabled:bg-gray-50 disabled:text-gray-600"
                     />
                   </div>
 
@@ -889,14 +889,14 @@ export default function PlantillasResolucionPage() {
                           value={formMotivoCambio}
                           onChange={(e) => setFormMotivoCambio(e.target.value)}
                           placeholder="Ej. Actualización de base legal conforme al Reglamento 2026..."
-                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         />
                       </div>
 
                       <button
                         type="submit"
                         disabled={guardando}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors shrink-0"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors shrink-0"
                       >
                         {guardando ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -928,7 +928,7 @@ export default function PlantillasResolucionPage() {
                           onChange={(e) =>
                             setPreviewExpedienteId(e.target.value)
                           }
-                          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                         >
                           <option value="">
                             -- Usar datos de ejemplo institucionales --
@@ -949,7 +949,7 @@ export default function PlantillasResolucionPage() {
                           type="button"
                           disabled={previsualizando}
                           onClick={() => void handlePrevisualizar()}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#00BCE4] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#2880C5] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
                         >
                           {previsualizando ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -983,7 +983,7 @@ export default function PlantillasResolucionPage() {
                                   }))
                                 }
                                 placeholder={`Valor personalizado para {{${varName}}}`}
-                                className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                                className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                               />
                             </div>
                           ))}
@@ -995,12 +995,12 @@ export default function PlantillasResolucionPage() {
                   {/* Resultado renderizado */}
                   {previsualizando ? (
                     <div className="py-12 text-center text-xs text-gray-500 flex flex-col items-center gap-2">
-                      <Loader2 className="w-6 h-6 animate-spin text-[#00BCE4]" />
+                      <Loader2 className="w-6 h-6 animate-spin text-[#2880C5]" />
                       <span>Generando vista previa en el servidor...</span>
                     </div>
                   ) : previewData ? (
                     <div className="space-y-4">
-                      <div className="p-3.5 rounded-xl bg-[#EBF9FF] border border-[#BAE8FA] flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="p-3.5 rounded-xl bg-[#EAF3FB] border border-[#C2DDF2] flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div>
                           <span className="font-semibold text-gray-600">
                             Asunto renderizado:{' '}
@@ -1103,7 +1103,7 @@ export default function PlantillasResolucionPage() {
                                 <button
                                   type="button"
                                   onClick={() => setVersionARestaurar(ver)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
                                   <span>Restaurar v{ver.version}</span>
@@ -1148,7 +1148,7 @@ export default function PlantillasResolucionPage() {
             <div className="p-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 bg-[#EAF3FB] rounded-xl flex items-center justify-center shrink-0">
                     <RotateCcw className="w-5 h-5 text-[#123C6A]" />
                   </div>
                   <div>
@@ -1189,7 +1189,7 @@ export default function PlantillasResolucionPage() {
                   type="button"
                   disabled={restaurando}
                   onClick={() => void handleConfirmarRestauracion()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#00BCE4] text-xs font-semibold text-white hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#2880C5] text-xs font-semibold text-white hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
                 >
                   {restaurando ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

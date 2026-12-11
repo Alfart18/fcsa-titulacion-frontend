@@ -310,7 +310,7 @@ export default function EstudiantesPage() {
   const badgeEstadoTesista = (estado: TesistaParticipacion['estado']) => {
     if (estado === 'TITULADO')
       return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-    if (estado === 'APTO') return 'bg-[#EBF9FF] text-[#123C6A] border-[#BAE8FA]';
+    if (estado === 'APTO') return 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]';
     if (estado === 'DESISTIDO')
       return 'bg-rose-50 text-rose-700 border-rose-200';
     return 'bg-emerald-50 text-emerald-700 border-emerald-200';
@@ -371,7 +371,7 @@ export default function EstudiantesPage() {
                   limpiarFormularioCrear();
                   setModalCrearAbierto(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#00BCE4] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00A5C9] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Nuevo estudiante</span>
@@ -385,7 +385,7 @@ export default function EstudiantesPage() {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="p-6 border-b border-gray-100 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[#EBF9FF] rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 bg-[#EAF3FB] rounded-xl flex items-center justify-center shrink-0">
               <Users className="w-5 h-5 text-[#123C6A]" />
             </div>
             <div>
@@ -409,12 +409,12 @@ export default function EstudiantesPage() {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar por nombre, código (019200997j) o correo..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50/50 pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#123C6A] focus:bg-white focus:outline-none transition-colors"
+                className="w-full rounded-xl border border-gray-300 bg-white pl-10 pr-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-[#123C6A] text-white text-xs font-semibold hover:bg-[#0D2D50] transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold hover:bg-[#1E73BE] transition-colors"
             >
               Buscar
             </button>
@@ -467,7 +467,7 @@ export default function EstudiantesPage() {
                     className="hover:bg-gray-50/80 transition-colors"
                   >
                     <td className="py-3.5 px-5">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#123C6A] bg-[#EBF9FF] border border-[#BAE8FA] px-2.5 py-1 rounded-lg">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#123C6A] bg-[#EAF3FB] border border-[#C2DDF2] px-2.5 py-1 rounded-lg">
                         <Hash className="w-3 h-3" />
                         {est.codigoUniversitario || 'Sin código'}
                       </span>
@@ -503,7 +503,7 @@ export default function EstudiantesPage() {
                           Estudiante
                         </span>
                         {est.esDocente && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EBF9FF] text-[#123C6A] border border-[#BAE8FA]">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                             Docente
                           </span>
                         )}
@@ -527,7 +527,7 @@ export default function EstudiantesPage() {
                             type="button"
                             onClick={() => abrirModalEditar(est)}
                             title="Editar datos del estudiante"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#BAE8FA] bg-[#EBF9FF] text-[#123C6A] text-xs font-semibold hover:bg-[#D8F3FE] transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>Editar</span>
@@ -578,7 +578,7 @@ export default function EstudiantesPage() {
             <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                <div className="w-9 h-9 bg-[#EAF3FB] rounded-xl flex items-center justify-center">
                   <UserPlus className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -614,7 +614,7 @@ export default function EstudiantesPage() {
                   value={nuevoNombres}
                   onChange={(e) => setNuevoNombres(e.target.value)}
                   placeholder="Ej. María Fernanda"
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
               </div>
 
@@ -630,7 +630,7 @@ export default function EstudiantesPage() {
                     value={nuevoApPat}
                     onChange={(e) => setNuevoApPat(e.target.value)}
                     placeholder="Ej. Quispe"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -644,7 +644,7 @@ export default function EstudiantesPage() {
                     value={nuevoApMat}
                     onChange={(e) => setNuevoApMat(e.target.value)}
                     placeholder="Ej. Huamán"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
               </div>
@@ -663,7 +663,7 @@ export default function EstudiantesPage() {
                     value={nuevoCodigo}
                     onChange={(e) => setNuevoCodigo(e.target.value)}
                     placeholder="019200997j"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 font-mono text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 font-mono text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                   <p className="text-[11px] text-gray-400">
                     Formato: 9 dígitos + 1 letra
@@ -680,7 +680,7 @@ export default function EstudiantesPage() {
                     value={nuevoTelefono}
                     onChange={(e) => setNuevoTelefono(e.target.value)}
                     placeholder="+51 984 000 000"
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
               </div>
@@ -695,7 +695,7 @@ export default function EstudiantesPage() {
                   value={nuevoCorreo}
                   onChange={(e) => setNuevoCorreo(e.target.value)}
                   placeholder="Si se deja vacío: {codigo}@uandina.edu.pe"
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
               </div>
 
@@ -711,7 +711,7 @@ export default function EstudiantesPage() {
                 <button
                   type="submit"
                   disabled={creando}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-xs font-semibold text-white hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-xs font-semibold text-white hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
                 >
                   {creando ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -733,7 +733,7 @@ export default function EstudiantesPage() {
             <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                <div className="w-9 h-9 bg-[#EAF3FB] rounded-xl flex items-center justify-center">
                   <Pencil className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -768,7 +768,7 @@ export default function EstudiantesPage() {
                   maxLength={120}
                   value={editNombres}
                   onChange={(e) => setEditNombres(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
               </div>
 
@@ -783,7 +783,7 @@ export default function EstudiantesPage() {
                     maxLength={100}
                     value={editApPat}
                     onChange={(e) => setEditApPat(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -796,7 +796,7 @@ export default function EstudiantesPage() {
                     maxLength={100}
                     value={editApMat}
                     onChange={(e) => setEditApMat(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
               </div>
@@ -813,7 +813,7 @@ export default function EstudiantesPage() {
                     title="Debe tener exactamente 9 dígitos seguidos de 1 letra (ej. 019200997j)"
                     value={editCodigo}
                     onChange={(e) => setEditCodigo(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 font-mono text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 font-mono text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
 
@@ -826,7 +826,7 @@ export default function EstudiantesPage() {
                     maxLength={30}
                     value={editTelefono}
                     onChange={(e) => setEditTelefono(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                    className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
               </div>
@@ -840,7 +840,7 @@ export default function EstudiantesPage() {
                   maxLength={150}
                   value={editCorreo}
                   onChange={(e) => setEditCorreo(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#123C6A] focus:outline-none"
+                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                 />
               </div>
 
@@ -856,7 +856,7 @@ export default function EstudiantesPage() {
                 <button
                   type="submit"
                   disabled={guardandoEdicion}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00BCE4] text-xs font-semibold text-white hover:bg-[#00A5C9] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-xs font-semibold text-white hover:bg-[#1E73BE] disabled:opacity-50 transition-colors"
                 >
                   {guardandoEdicion && (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -876,7 +876,7 @@ export default function EstudiantesPage() {
             <FranjaTahuantinsuyo />
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-[#EBF9FF] rounded-xl flex items-center justify-center">
+                <div className="w-9 h-9 bg-[#EAF3FB] rounded-xl flex items-center justify-center">
                   <FolderKanban className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -923,7 +923,7 @@ export default function EstudiantesPage() {
                 </h4>
                 {cargandoDetalle ? (
                   <div className="py-6 text-center text-gray-500 flex items-center justify-center gap-2 text-xs">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#00BCE4]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#2880C5]" />
                     <span>Cargando participaciones...</span>
                   </div>
                 ) : !detallePersona.tesista ||
@@ -947,7 +947,7 @@ export default function EstudiantesPage() {
                                 'Cargando ficha y resoluciones del expediente.',
                               )
                             }
-                            className="font-mono font-bold text-[#123C6A] hover:text-[#00A5C9] inline-flex items-center gap-1"
+                            className="font-mono font-bold text-[#123C6A] hover:text-[#1E73BE] inline-flex items-center gap-1"
                           >
                             <span>{t.codigoExpediente}</span>
                             <ExternalLink className="w-3.5 h-3.5" />

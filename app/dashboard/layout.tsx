@@ -48,10 +48,18 @@ const TODOS_LOS_ROLES: RolUsuario[] = [
   'ADMINISTRATIVO',
 ];
 
+const ROLES_FIRMAS_Y_INICIO: RolUsuario[] = [
+  'ADMIN',
+  'DECANO',
+  'SECRETARIA_ACADEMICA',
+  'SECRETARIA_ADMINISTRATIVA',
+  'ADMINISTRATIVO',
+];
+
 const MENU_ITEMS: ItemNavegacion[] = [
-  { nombre: 'Inicio', href: '/dashboard', icono: LayoutDashboard, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
+  { nombre: 'Inicio', href: '/dashboard', icono: LayoutDashboard, rolesPermitidos: ROLES_FIRMAS_Y_INICIO, seccion: 'OPERATIVO' },
   { nombre: 'Expedientes', href: '/dashboard/expedientes', icono: FolderKanban, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
-  { nombre: 'Firmas', href: '/dashboard/firmas', icono: FileSignature, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
+  { nombre: 'Firmas', href: '/dashboard/firmas', icono: FileSignature, rolesPermitidos: ROLES_FIRMAS_Y_INICIO, seccion: 'OPERATIVO' },
   { nombre: 'Envíos', href: '/dashboard/envios', icono: Send, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Libros Oficiales', href: '/dashboard/libros', icono: BookOpen, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Docentes', href: '/dashboard/docentes', icono: GraduationCap, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
@@ -137,6 +145,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     if (rol === 'ADMIN') return 'Administrador';
     if (rol === 'DECANO') return 'Decano';
     if (rol === 'SECRETARIA_ACADEMICA') return 'Secretaría Académica';
+    if (rol === 'SECRETARIA_ADMINISTRATIVA') return 'Secretaría Administrativa';
     return 'Administrativo';
   };
 
@@ -213,13 +222,13 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                     onClick={() => setMenuMovilAbierto(false)}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-colors ${
                       activo
-                        ? 'bg-[#86E5FC]/25 text-[#123C6A] font-semibold'
-                        : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-[#123C6A]'
+                        ? 'bg-[#EAF3FB] text-[#0B2B5A] font-semibold'
+                        : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-[#0B2B5A]'
                     }`}
                   >
                     <Icono
                       className={`w-4 h-4 shrink-0 ${
-                        activo ? 'text-[#123C6A]' : 'text-gray-400'
+                        activo ? 'text-[#2880C5]' : 'text-gray-400'
                       }`}
                     />
                     <span>{item.nombre}</span>
@@ -242,13 +251,13 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
                         onClick={() => setMenuMovilAbierto(false)}
                         className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] transition-colors ${
                           activo
-                            ? 'bg-[#86E5FC]/25 text-[#123C6A] font-semibold'
-                            : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-[#123C6A]'
+                            ? 'bg-[#EAF3FB] text-[#0B2B5A] font-semibold'
+                            : 'text-gray-600 font-medium hover:bg-gray-100/80 hover:text-[#0B2B5A]'
                         }`}
                       >
                         <Icono
                           className={`w-4 h-4 shrink-0 ${
-                            activo ? 'text-[#123C6A]' : 'text-gray-400'
+                            activo ? 'text-[#2880C5]' : 'text-gray-400'
                           }`}
                         />
                         <span>{item.nombre}</span>
