@@ -509,12 +509,12 @@ export default function AuditoriaGlobalPage() {
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
-                <th className="py-3 px-4">Fecha</th>
-                <th className="py-3 px-4">Usuario</th>
-                <th className="py-3 px-4">Acción</th>
-                <th className="py-3 px-4">Módulo</th>
-                <th className="py-3 px-4">Detalle</th>
-                <th className="py-3 px-4 text-right">Ver</th>
+                <th className="py-3 px-3">Fecha</th>
+                <th className="py-3 px-3">Usuario</th>
+                <th className="py-3 px-3">Acción</th>
+                <th className="py-3 px-3">Módulo</th>
+                <th className="py-3 px-3">Detalle</th>
+                <th className="py-3 px-3 text-right">Ver</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -535,22 +535,22 @@ export default function AuditoriaGlobalPage() {
                     key={ev.id}
                     className="hover:bg-gray-50/80 transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-gray-600 whitespace-nowrap">
+                    <td className="py-3 px-3 font-mono text-[11px] text-gray-600 whitespace-nowrap">
                       {new Date(ev.fechaHora).toLocaleString('es-PE')}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-3">
                       <div className="flex flex-col gap-0.5">
                         <span className="inline-block w-fit px-2 py-0.5 rounded-md bg-[#EAF3FB] border border-[#C2DDF2] font-mono text-xs font-semibold text-[#123C6A]">
                           /{ev.inicialesUsuario}
                         </span>
                         {ev.usuario?.nombresCompletos && (
-                          <span className="text-[11px] text-gray-500 truncate max-w-[180px]">
+                          <span className="text-[11px] text-gray-500 truncate max-w-[140px]">
                             {ev.usuario.nombresCompletos}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-3">
                       <span
                         className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold font-mono ${badgeColorPorAccion(
                           ev.accion,
@@ -559,17 +559,17 @@ export default function AuditoriaGlobalPage() {
                         {ev.accion}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-gray-600">
+                    <td className="py-3 px-3 font-mono text-[11px] text-gray-600">
                       {ev.entidad}
                     </td>
-                    <td className="py-3.5 px-4 max-w-md truncate font-mono text-[11px] text-gray-600">
+                    <td className="py-3 px-2.5 max-w-[130px] xl:max-w-xs truncate font-mono text-[11px] text-gray-600">
                       {JSON.stringify(ev.detalle ?? {})}
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3 px-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setEventoSeleccionado(ev)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
+                        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Detalle</span>

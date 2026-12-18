@@ -560,12 +560,12 @@ export default function DocentesCatalogoPage() {
 
             <div className="md:col-span-3">
               <label className="block text-[11px] font-bold uppercase text-gray-600 mb-1">
-                Departamento Académico ({departamentos.length})
+                Departamento Académico{departamentos.length > 0 ? ` (${departamentos.length})` : ''}
               </label>
               <select
                 value={deptoFiltro}
                 onChange={(e) => setDeptoFiltro(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs bg-white"
+                className="w-full rounded-lg border border-gray-300 px-2.5 py-2 text-xs bg-white"
               >
                 <option value="">Todos los Departamentos</option>
                 {departamentos.map((d) => (
@@ -578,12 +578,12 @@ export default function DocentesCatalogoPage() {
 
             <div className="md:col-span-3">
               <label className="block text-[11px] font-bold uppercase text-gray-600 mb-1">
-                Escuela Profesional Principal ({escuelas.length})
+                Escuela Profesional{escuelas.length > 0 ? ` (${escuelas.length})` : ''}
               </label>
               <select
                 value={escuelaFiltro}
                 onChange={(e) => setEscuelaFiltro(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs bg-white"
+                className="w-full rounded-lg border border-gray-300 px-2.5 py-2 text-xs bg-white"
               >
                 <option value="">Todas las Escuelas</option>
                 {escuelas.map((e) => (
@@ -594,24 +594,29 @@ export default function DocentesCatalogoPage() {
               </select>
             </div>
 
-            <div className="md:col-span-2 flex gap-2">
-              <select
-                value={estadoFiltro}
-                onChange={(e) => setEstadoFiltro(e.target.value)}
-                className="flex-1 rounded-lg border border-gray-300 px-2.5 py-2 text-xs bg-white"
-              >
-                <option value="">Estado: Todos</option>
-                <option value="ACTIVO">ACTIVO</option>
-                <option value="INACTIVO">INACTIVO</option>
-                <option value="CESANTE">CESANTE</option>
-              </select>
-              <button
-                type="submit"
-                className="p-2.5 rounded-xl bg-[#2880C5] text-white hover:bg-[#1E73BE] transition-colors"
-                title="Filtrar"
-              >
-                <Filter className="w-4 h-4" />
-              </button>
+            <div className="md:col-span-2 min-w-0">
+              <label className="block text-[11px] font-bold uppercase text-gray-600 mb-1">
+                Estado
+              </label>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <select
+                  value={estadoFiltro}
+                  onChange={(e) => setEstadoFiltro(e.target.value)}
+                  className="flex-1 min-w-0 rounded-lg border border-gray-300 px-2 py-2 text-xs bg-white"
+                >
+                  <option value="">Todos</option>
+                  <option value="ACTIVO">ACTIVO</option>
+                  <option value="INACTIVO">INACTIVO</option>
+                  <option value="CESANTE">CESANTE</option>
+                </select>
+                <button
+                  type="submit"
+                  className="p-2 rounded-xl bg-[#2880C5] text-white hover:bg-[#1E73BE] transition-colors shrink-0"
+                  title="Filtrar"
+                >
+                  <Filter className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </form>
 
@@ -620,13 +625,13 @@ export default function DocentesCatalogoPage() {
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
-                    <th className="py-3.5 px-4">Nombre Oficial para Resolución</th>
-                    <th className="py-3.5 px-4">Correo / Teléfono</th>
-                    <th className="py-3.5 px-4">Departamento Académico</th>
-                    <th className="py-3.5 px-4">Escuela Principal</th>
-                    <th className="py-3.5 px-4">Estado</th>
+                    <th className="py-3 px-3">Nombre Oficial</th>
+                    <th className="py-3 px-3">Correo / Teléfono</th>
+                    <th className="py-3 px-3">Departamento</th>
+                    <th className="py-3 px-3">Escuela</th>
+                    <th className="py-3 px-3">Estado</th>
                     {puedeCrearEditar && (
-                      <th className="py-3.5 px-4 text-right">Acciones</th>
+                      <th className="py-3 px-3 text-right">Acciones</th>
                     )}
                   </tr>
                 </thead>
@@ -650,18 +655,18 @@ export default function DocentesCatalogoPage() {
                           key={persona.id}
                           className="hover:bg-gray-50/80 transition"
                         >
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-3">
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded-md bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] font-mono font-bold text-xs">
+                              <span className="px-2 py-0.5 rounded-md bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] font-mono font-bold text-xs shrink-0">
                                 {doc.gradoAcademico}
                               </span>
-                              <span className="font-semibold text-gray-900">
+                              <span className="font-semibold text-gray-900 text-xs xl:text-sm">
                                 {persona.nombreCompleto}
                               </span>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 text-xs">
-                            <span className="font-mono text-gray-600 block">
+                          <td className="py-3 px-3 text-xs">
+                            <span className="font-mono text-gray-600 block truncate max-w-[190px]" title={persona.correo || ''}>
                               {persona.correo || '—'}
                             </span>
                             {persona.telefono && (
@@ -670,21 +675,21 @@ export default function DocentesCatalogoPage() {
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-gray-700 text-xs">
+                          <td className="py-3 px-3 text-gray-700 text-xs">
                             {doc.departamentoAcademico.nombre.replace(
                               'Departamento Académico de ',
                               '',
                             )}
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-[#123C6A] text-xs">
+                          <td className="py-3 px-3 font-semibold text-[#123C6A] text-xs">
                             {doc.escuelaProfesional.nombre.replace(
                               'Escuela Profesional de ',
                               '',
                             )}
                           </td>
-                          <td className="py-3.5 px-4">
+                          <td className="py-3 px-3 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                                 doc.estado === 'ACTIVO'
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : doc.estado === 'CESANTE'
@@ -701,11 +706,11 @@ export default function DocentesCatalogoPage() {
                             </span>
                           </td>
                           {puedeCrearEditar && (
-                            <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right space-x-1 whitespace-nowrap">
                               <button
                                 type="button"
                                 onClick={() => abrirModalEditar(persona)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
+                                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                                 <span>Editar</span>
@@ -717,7 +722,7 @@ export default function DocentesCatalogoPage() {
                                   onClick={() =>
                                     handleDesactivarDocente(persona)
                                   }
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 disabled:opacity-50 transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 disabled:opacity-50 transition-colors"
                                 >
                                   <UserX className="w-3.5 h-3.5" />
                                   <span>Desactivar</span>

@@ -66,6 +66,7 @@ interface ResolucionPendienteItem {
   usuarioEmisor?: {
     id: string;
     nombresCompletos: string;
+    correo?: string;
     iniciales: string;
   } | null;
   idTramiteControl: string;
@@ -183,18 +184,36 @@ export default function FirmasLotesPage() {
     ).values(),
   ).sort((a, b) => a.nombre.localeCompare(b.nombre));
 
+  const esResolucionDelUsuario = (
+    item: ResolucionPendienteItem,
+    sesion: UsuarioSesion | null,
+  ): boolean => {
+    if (!sesion) return false;
+    const emisorId = item.usuarioEmisor?.id || item.usuarioEmisorId;
+    if (emisorId && emisorId === sesion.id) return true;
+    const correoEmisor = item.usuarioEmisor?.correo?.trim().toLowerCase();
+    const correoSesion = sesion.correo?.trim().toLowerCase();
+    if (correoEmisor && correoSesion && correoEmisor === correoSesion) return true;
+    const iniEmisor = (
+      item.usuarioEmisor?.iniciales ||
+      item.inicialesOperador ||
+      ''
+    )
+      .trim()
+      .toUpperCase();
+    const iniSesion = (sesion.iniciales || '').trim().toUpperCase();
+    return Boolean(iniEmisor && iniSesion && iniEmisor === iniSesion);
+  };
+
   const cantidadMias = usuarioSesion
-    ? pendientes.filter(
-        (p) =>
-          (p.usuarioEmisor?.id || p.usuarioEmisorId) === usuarioSesion.id,
-      ).length
+    ? pendientes.filter((p) => esResolucionDelUsuario(p, usuarioSesion)).length
     : 0;
 
   const pendientesFiltrados = [...pendientes]
     .filter((item) => {
       const emisorIdItem = item.usuarioEmisor?.id || item.usuarioEmisorId || '';
       if (soloMias && usuarioSesion) {
-        if (emisorIdItem !== usuarioSesion.id) return false;
+        if (!esResolucionDelUsuario(item, usuarioSesion)) return false;
       } else if (emisorFiltro) {
         if (emisorIdItem !== emisorFiltro) return false;
       }
@@ -512,9 +531,9 @@ export default function FirmasLotesPage() {
       {/* =================================================================== */}
       {/* 2. GRILLA DE 2 COLUMNAS: PENDIENTES DE FIRMA | DRAG & DROP          */}
       {/* =================================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* COLUMNA IZQUIERDA (7 Columnas): Resoluciones en estado EMITIDO */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between overflow-hidden">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {/* COLUMNA IZQUIERDA (8 Columnas en xl): Resoluciones en estado EMITIDO */}
+        <div className="xl:col-span-8 bg-white rounded-2xl border border-gray-200 shadow-sm flex flex-col justify-between overflow-hidden">
           <div>
             {/* Cabecera de tarjeta y filtros */}
             <div className="p-5 border-b border-gray-100 space-y-3.5">
@@ -568,8 +587,8 @@ export default function FirmasLotesPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                <div className="relative sm:col-span-6">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative flex-1 min-w-[200px]">
                   <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -584,7 +603,7 @@ export default function FirmasLotesPage() {
                 </div>
 
                 {!soloMias && (
-                  <div className="sm:col-span-3">
+                  <div className="w-full sm:w-48 shrink-0">
                     <select
                       value={emisorFiltro}
                       onChange={(e) => {
@@ -604,11 +623,7 @@ export default function FirmasLotesPage() {
                   </div>
                 )}
 
-                <div
-                  className={`flex items-center gap-1 ${
-                    soloMias ? 'sm:col-span-6 sm:justify-end' : 'sm:col-span-3 sm:justify-end'
-                  }`}
-                >
+                <div className="flex items-center gap-1 shrink-0">
                   {(['', 'ORD', 'CF'] as const).map((s) => (
                     <button
                       key={s || 'TODAS'}
@@ -617,7 +632,7 @@ export default function FirmasLotesPage() {
                         setSerieFiltro(s);
                         setPaginaActual(1);
                       }}
-                      className={`px-2.5 h-10 rounded-xl text-xs font-semibold transition-colors ${
+                      className={`px-3 h-10 rounded-xl text-xs font-semibold transition-colors ${
                         serieFiltro === s
                           ? 'bg-[#EAF3FB] text-[#123C6A] border border-[#2880C5]'
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-transparent'
@@ -683,8 +698,7 @@ export default function FirmasLotesPage() {
                   ) : (
                     pendientesPagina.map((res) => {
                       const seleccionada = seleccionadosVigentes.includes(res.id);
-                      const emisorId = res.usuarioEmisor?.id || res.usuarioEmisorId;
-                      const esMia = Boolean(usuarioSesion && emisorId === usuarioSesion.id);
+                      const esMia = esResolucionDelUsuario(res, usuarioSesion);
                       const nombreEmisor =
                         res.usuarioEmisor?.nombresCompletos ||
                         res.inicialesOperador ||
@@ -881,8 +895,8 @@ export default function FirmasLotesPage() {
           </div>
         </div>
 
-        {/* COLUMNA DERECHA (5 Columnas): Zona Drag-and-Drop de Subida en Lote */}
-        <div className="lg:col-span-5 lg:sticky lg:top-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
+        {/* COLUMNA DERECHA (4 Columnas en xl): Zona Drag-and-Drop de Subida en Lote */}
+        <div className="xl:col-span-4 xl:sticky xl:top-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">

@@ -546,7 +546,7 @@ export default function UsuariosDecanoPage() {
 
       {/* 2. Resumen compacto + Decano Firmante */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-6 grid grid-cols-3 gap-4">
+        <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <div className="bg-[#F4F9FD] border border-[#C2DDF2] rounded-2xl p-5 flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-gray-600">Total</p>
@@ -571,8 +571,8 @@ export default function UsuariosDecanoPage() {
             </div>
           </div>
 
-          <div className="bg-rose-50/50 border border-rose-100 rounded-2xl p-5 flex items-center justify-between gap-3">
-            <div>
+          <div className="bg-rose-50/50 border border-rose-100 rounded-2xl p-5 flex items-center justify-between gap-3 overflow-hidden">
+            <div className="min-w-0">
               <p className="text-xs font-medium text-gray-600">Inactivos</p>
               <p className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">
                 {totalDesactivados}
@@ -711,7 +711,7 @@ export default function UsuariosDecanoPage() {
                       </td>
                       <td className="py-3.5 px-4">
                         <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[10px] font-bold ${
                             CLASE_BADGE_ROL[u.rol] ??
                             'bg-gray-100 text-gray-700 border border-gray-200'
                           }`}

@@ -103,6 +103,7 @@ interface ResolucionEnvioItem {
   usuarioEmisor?: {
     id: string;
     nombresCompletos: string;
+    correo?: string;
     iniciales: string;
   } | null;
   tienePdfFirmado: boolean;
@@ -357,11 +358,32 @@ export default function EnviosResolucionesPage() {
     ).values(),
   ).sort((a, b) => a.nombre.localeCompare(b.nombre));
 
+  const esResolucionDelUsuario = (
+    item: ResolucionEnvioItem,
+    sesion: UsuarioSesion | null,
+  ): boolean => {
+    if (!sesion) return false;
+    const emisorId = item.usuarioEmisor?.id || item.usuarioEmisorId;
+    if (emisorId && emisorId === sesion.id) return true;
+    const correoEmisor = item.usuarioEmisor?.correo?.trim().toLowerCase();
+    const correoSesion = sesion.correo?.trim().toLowerCase();
+    if (correoEmisor && correoSesion && correoEmisor === correoSesion) return true;
+    const iniEmisor = (
+      item.usuarioEmisor?.iniciales ||
+      item.inicialesOperador ||
+      ''
+    )
+      .trim()
+      .toUpperCase();
+    const iniSesion = (sesion.iniciales || '').trim().toUpperCase();
+    return Boolean(iniEmisor && iniSesion && iniEmisor === iniSesion);
+  };
+
   // Base filtrada por personal (para conteos coherentes entre pestañas)
   const resolucionesPorPersonal = resoluciones.filter((item) => {
     const emisorIdItem = item.usuarioEmisor?.id || item.usuarioEmisorId || '';
     if (soloMias && usuarioSesion) {
-      return emisorIdItem === usuarioSesion.id;
+      return esResolucionDelUsuario(item, usuarioSesion);
     }
     if (emisorFiltro) {
       return emisorIdItem === emisorFiltro;
@@ -370,10 +392,7 @@ export default function EnviosResolucionesPage() {
   });
 
   const cantidadMias = usuarioSesion
-    ? resoluciones.filter(
-        (r) =>
-          (r.usuarioEmisor?.id || r.usuarioEmisorId) === usuarioSesion.id,
-      ).length
+    ? resoluciones.filter((r) => esResolucionDelUsuario(r, usuarioSesion)).length
     : 0;
 
   const cantidadPorEnviar = resolucionesPorPersonal.filter(
@@ -898,10 +917,7 @@ export default function EnviosResolucionesPage() {
                 </tr>
               ) : (
                 resolucionesPagina.map((res) => {
-                  const emisorId = res.usuarioEmisor?.id || res.usuarioEmisorId;
-                  const esMia = Boolean(
-                    usuarioSesion && emisorId === usuarioSesion.id,
-                  );
+                  const esMia = esResolucionDelUsuario(res, usuarioSesion);
                   const nombreEmisor =
                     res.usuarioEmisor?.nombresCompletos ||
                     res.inicialesOperador ||
@@ -1040,8 +1056,12 @@ export default function EnviosResolucionesPage() {
                             type="button"
                             onClick={() => handleAbrirPdfFirmado(res.id)}
                             disabled={!res.tienePdfFirmado}
-                            title="Ver PDF firmado"
-                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] disabled:opacity-40 transition-colors"
+                            title={
+                              res.tienePdfFirmado
+                                ? 'Ver PDF firmado'
+                                : 'Resolución histórica sin archivo PDF firmado adjunto'
+                            }
+                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Ver PDF</span>
@@ -1051,7 +1071,14 @@ export default function EnviosResolucionesPage() {
                             type="button"
                             onClick={() => abrirModalEnvio(res)}
                             disabled={!res.tienePdfFirmado}
-                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#2880C5] text-white text-xs font-semibold hover:bg-[#1E73BE] disabled:opacity-40 transition-colors"
+                            title={
+                              res.tienePdfFirmado
+                                ? res.enviada
+                                  ? 'Reenviar notificación por correo'
+                                  : 'Preparar envío por correo'
+                                : 'No se puede enviar porque no cuenta con PDF firmado adjunto'
+                            }
+                            className="inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#2880C5] text-white text-xs font-semibold hover:bg-[#1E73BE] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                           >
                             <Send className="w-3.5 h-3.5" />
                             <span>

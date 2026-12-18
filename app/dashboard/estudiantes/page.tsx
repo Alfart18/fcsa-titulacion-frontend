@@ -439,12 +439,12 @@ export default function EstudiantesPage() {
           <table className="w-full text-left border-collapse text-sm">
             <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500">
               <tr>
-                <th className="py-3.5 px-5">Código Universitario</th>
-                <th className="py-3.5 px-5">Nombre Completo</th>
-                <th className="py-3.5 px-5">Correo Institucional</th>
-                <th className="py-3.5 px-5">Teléfono</th>
-                <th className="py-3.5 px-5">Condición</th>
-                <th className="py-3.5 px-5 text-right">Acciones</th>
+                <th className="py-3 px-3.5">Código</th>
+                <th className="py-3 px-3.5">Nombre Completo</th>
+                <th className="py-3 px-3.5">Correo Institucional</th>
+                <th className="py-3 px-3.5">Teléfono</th>
+                <th className="py-3 px-3.5">Condición</th>
+                <th className="py-3 px-3.5 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -466,15 +466,15 @@ export default function EstudiantesPage() {
                     key={est.id}
                     className="hover:bg-gray-50/80 transition-colors"
                   >
-                    <td className="py-3.5 px-5">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#123C6A] bg-[#EAF3FB] border border-[#C2DDF2] px-2.5 py-1 rounded-lg">
+                    <td className="py-3 px-3.5 whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-[#123C6A] bg-[#EAF3FB] border border-[#C2DDF2] px-2 py-1 rounded-lg">
                         <Hash className="w-3 h-3" />
                         {est.codigoUniversitario || 'Sin código'}
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-5">
-                      <span className="font-semibold text-gray-900 block">
+                    <td className="py-3 px-3.5">
+                      <span className="font-semibold text-gray-900 block text-xs xl:text-sm">
                         {est.nombreCompleto}
                       </span>
                       <span className="text-xs text-gray-400">
@@ -483,40 +483,40 @@ export default function EstudiantesPage() {
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-5 text-gray-600 text-xs">
-                      <span className="inline-flex items-center gap-1.5">
+                    <td className="py-3 px-3.5 text-gray-600 text-xs">
+                      <span className="inline-flex items-center gap-1.5 max-w-[190px]">
                         <Mail className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                        <span>{est.correo || '—'}</span>
+                        <span className="truncate" title={est.correo || ''}>{est.correo || '—'}</span>
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-5 text-gray-600 text-xs">
+                    <td className="py-3 px-3.5 text-gray-600 text-xs whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5">
                         <Phone className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                         <span>{est.telefono || '—'}</span>
                       </span>
                     </td>
 
-                    <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <td className="py-3 px-3.5 whitespace-nowrap">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           Estudiante
                         </span>
                         {est.esDocente && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
                             Docente
                           </span>
                         )}
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-5 text-right">
+                    <td className="py-3 px-3.5 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={() => void abrirDetalleEstudiante(est)}
                           title="Ver expedientes asociados"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-100 transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-100 transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>Detalle</span>
@@ -527,7 +527,7 @@ export default function EstudiantesPage() {
                             type="button"
                             onClick={() => abrirModalEditar(est)}
                             title="Editar datos del estudiante"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
+                            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>Editar</span>

@@ -908,7 +908,11 @@ export default function ExpedientesListPage() {
             }}
             className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3 text-[13px] text-gray-900 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
           >
-            <option value="">Todas las Escuelas ({escuelas.length})</option>
+            <option value="">
+              {escuelas.length > 0
+                ? `Todas las Escuelas (${escuelas.length})`
+                : 'Todas las Escuelas'}
+            </option>
             {escuelas.map((esc) => (
               <option key={esc.id} value={esc.id}>
                 {esc.nombre.replace('Escuela Profesional de ', '')}

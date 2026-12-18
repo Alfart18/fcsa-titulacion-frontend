@@ -238,6 +238,7 @@ export default function ExpedienteDetallePage() {
   const [cargando, setCargando] = useState(true);
   const [procesandoAccion, setProcesandoAccion] = useState(false);
   const [cambiandoEstado, setCambiandoEstado] = useState(false);
+  const [abriendoPdfId, setAbriendoPdfId] = useState<string | null>(null);
   const [errorEmision, setErrorEmision] = useState<string | null>(null);
 
   // Acción seleccionada actualmente en el espacio de emisión
@@ -1331,6 +1332,8 @@ export default function ExpedienteDetallePage() {
   };
 
   const handleVerPdf = async (res: ResolucionDetalle) => {
+    if (abriendoPdfId === res.id) return;
+    setAbriendoPdfId(res.id);
     try {
       if (res.estadoDocumental === 'FIRMADO' && res.pdfFirmadoPath) {
         await abrirPdfAutenticado(`/firmas/${res.id}/pdf-firmado`, 'firmas');
@@ -1339,6 +1342,9 @@ export default function ExpedienteDetallePage() {
       }
     } catch (err) {
       if (err instanceof ApiError) toast.error(err.message);
+      else toast.error('No se pudo abrir el documento PDF.');
+    } finally {
+      setAbriendoPdfId(null);
     }
   };
 
@@ -1414,11 +1420,11 @@ export default function ExpedienteDetallePage() {
                 </span>
                 <span
                   className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                    PASOS_EXPEDIENTE_TEMA[ficha.pasoActual]?.claseBadge ??
+                    PASOS_EXPEDIENTE_TEMA[Math.min(Math.max(ficha.pasoActual, 1), 7)]?.claseBadge ??
                     'bg-gray-100 text-gray-700'
                   }`}
                 >
-                  <span>Paso {ficha.pasoActual} de 7</span>
+                  <span>Paso {Math.min(Math.max(ficha.pasoActual, 1), 7)} de 7</span>
                 </span>
               </div>
               <p className="text-sm text-gray-500 mt-1">
@@ -2804,12 +2810,12 @@ export default function ExpedienteDetallePage() {
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
-                <th className="py-3.5 px-5">Número</th>
-                <th className="py-3.5 px-5">Resolución</th>
-                <th className="py-3.5 px-5">Situación</th>
-                <th className="py-3.5 px-5">Firma</th>
-                <th className="py-3.5 px-5">Control</th>
-                <th className="py-3.5 px-5 text-right">Documento</th>
+                <th className="py-3 px-3.5">Número</th>
+                <th className="py-3 px-3.5">Resolución</th>
+                <th className="py-3 px-3.5">Situación</th>
+                <th className="py-3 px-3.5">Firma</th>
+                <th className="py-3 px-3.5">Control</th>
+                <th className="py-3 px-3.5 text-right">Documento</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -2825,20 +2831,20 @@ export default function ExpedienteDetallePage() {
               ) : (
                 [...resoluciones].reverse().map((res) => (
                   <tr key={res.id} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="py-3.5 px-5 font-mono text-sm font-bold text-[#123C6A] whitespace-nowrap">
+                    <td className="py-3 px-3.5 font-mono text-xs xl:text-sm font-bold text-[#123C6A] whitespace-nowrap">
                       {formatearMayusculasVisual(res.numeroCompleto)}
                     </td>
-                    <td className="py-3.5 px-5">
-                      <span className="text-sm font-medium text-gray-900">
+                    <td className="py-3 px-3.5">
+                      <span className="text-xs xl:text-sm font-medium text-gray-900">
                         {ETIQUETA_TIPO_RESOLUCION[res.tipo] ?? res.tipo}
                       </span>
                       {res.serie === 'CF' && (
-                        <span className="ml-2 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-100">
+                        <span className="ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-100">
                           CF
                         </span>
                       )}
                     </td>
-                    <td className="py-4 px-5">
+                    <td className="py-3 px-3.5 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                           res.situacionJuridica === 'VIGENTE'
@@ -2855,7 +2861,7 @@ export default function ExpedienteDetallePage() {
                             : 'Sin efecto'}
                       </span>
                     </td>
-                    <td className="py-4 px-5">
+                    <td className="py-3 px-3.5 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                           res.estadoDocumental === 'FIRMADO'
@@ -2868,22 +2874,29 @@ export default function ExpedienteDetallePage() {
                           : 'Pendiente'}
                       </span>
                     </td>
-                    <td className="py-4 px-5 font-mono text-[13px] text-gray-600 whitespace-nowrap">
+                    <td className="py-3 px-3.5 font-mono text-xs text-gray-600 whitespace-nowrap">
                       {formatearMayusculasVisual(res.idTramiteControl)} · v{res.versionPdf}
                     </td>
-                    <td className="py-4 px-5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="py-3 px-3.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
+                          disabled={abriendoPdfId === res.id}
                           onClick={() => void handleVerPdf(res)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-[#123C6A] text-[13px] font-semibold hover:bg-gray-50 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white text-[#123C6A] text-xs font-semibold hover:bg-gray-50 disabled:opacity-60 disabled:cursor-wait transition-colors"
                         >
-                          <FileText className="w-4 h-4" />
+                          {abriendoPdfId === res.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <FileText className="w-3.5 h-3.5" />
+                          )}
                           <span>
-                            {res.estadoDocumental === 'FIRMADO' &&
-                            res.pdfFirmadoPath
-                              ? 'PDF firmado'
-                              : 'Ver PDF'}
+                            {abriendoPdfId === res.id
+                              ? 'Abriendo...'
+                              : res.estadoDocumental === 'FIRMADO' &&
+                                  res.pdfFirmadoPath
+                                ? 'PDF firmado'
+                                : 'Ver PDF'}
                           </span>
                         </button>
 
@@ -2891,9 +2904,9 @@ export default function ExpedienteDetallePage() {
                           res.situacionJuridica === 'VIGENTE' && (
                             <Link
                               href="/dashboard/firmas"
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2880C5] text-white text-[13px] font-semibold shadow-xs hover:bg-[#1E73BE] transition-colors"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-xs hover:bg-[#1E73BE] transition-colors"
                             >
-                              <FileSignature className="w-4 h-4" />
+                              <FileSignature className="w-3.5 h-3.5" />
                               <span>Ir a Firmas</span>
                             </Link>
                           )}

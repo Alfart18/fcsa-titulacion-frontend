@@ -168,6 +168,15 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         <OverlayEsperaGlobal />
 
         <div className="flex-1 flex min-h-0 overflow-hidden relative">
+          {/* Backdrop móvil para cerrar menú lateral */}
+          {menuMovilAbierto && (
+            <div
+              onClick={() => setMenuMovilAbierto(false)}
+              className="fixed inset-0 top-1 z-30 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
+              aria-hidden="true"
+            />
+          )}
+
           {/* BARRA LATERAL */}
           <aside
             className={`fixed top-1 bottom-0 left-0 z-40 bg-white border-r border-gray-200 flex flex-col justify-between transition-all duration-300 ease-in-out
@@ -299,15 +308,27 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
         {/* CONTENEDOR PRINCIPAL */}
         <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative bg-[#F8FAFC]">
-          <button
-            type="button"
-            onClick={() => setMenuMovilAbierto(true)}
-            className="lg:hidden absolute top-5 left-5 z-50 p-2 bg-white border border-gray-200 rounded-lg shadow-xs text-gray-600"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+          {/* Barra superior móvil/tablet (evita solapar el breadcrumb "Inicio") */}
+          <div className="lg:hidden flex items-center gap-3 px-4 py-2.5 bg-white border-b border-gray-200 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMenuMovilAbierto(true)}
+              aria-label="Abrir menú de navegación"
+              className="p-2 bg-white border border-gray-200 rounded-lg shadow-xs text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#123C6A] truncate">
+                Sistema de Titulación FCSa
+              </p>
+              <p className="text-[11px] text-gray-500 truncate">
+                Universidad Andina del Cusco
+              </p>
+            </div>
+          </div>
 
-          <main className="flex-1 overflow-y-auto p-6 sm:p-8 w-full">
+          <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 w-full">
             <div className="w-full">{children}</div>
           </main>
         </div>
