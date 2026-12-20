@@ -26,12 +26,14 @@ import {
   FlaskConical,
   History,
   Info,
+  Download,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   abrirPdfAutenticado,
   apiFetch,
   ApiError,
+  descargarZipFirmadasErpApi,
   enviarResolucionPorCorreoApi,
   obtenerUsuarioSesion,
   UsuarioSesion,
@@ -257,6 +259,11 @@ export default function EnviosResolucionesPage() {
   const [soloMias, setSoloMias] = useState(false);
   const [emisorFiltro, setEmisorFiltro] = useState('');
   const [serieFiltro, setSerieFiltro] = useState<'' | 'ORD' | 'CF'>('');
+  const [filtroTipoErp, setFiltroTipoErp] = useState<
+    'TODOS' | 'APTO_TITULO' | 'APTO' | 'TITULO'
+  >('TODOS');
+  const [seleccionadosErpIds, setSeleccionadosErpIds] = useState<string[]>([]);
+  const [descargandoZipErp, setDescargandoZipErp] = useState(false);
   const [busqueda, setBusqueda] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
 
@@ -305,8 +312,10 @@ export default function EnviosResolucionesPage() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    cargarResoluciones();
+    const timer = setTimeout(() => {
+      void cargarResoluciones();
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serieFiltro]);
 
@@ -405,6 +414,10 @@ export default function EnviosResolucionesPage() {
   const resolucionesFiltradas = resolucionesPorPersonal.filter((item) => {
     if (tabEstado === 'POR_ENVIAR' && item.enviada) return false;
     if (tabEstado === 'ENVIADAS' && !item.enviada) return false;
+    if (filtroTipoErp === 'APTO_TITULO' && !['APTO', 'TITULO'].includes(item.tipo))
+      return false;
+    if (filtroTipoErp === 'APTO' && item.tipo !== 'APTO') return false;
+    if (filtroTipoErp === 'TITULO' && item.tipo !== 'TITULO') return false;
 
     if (!busqueda.trim()) return true;
     const q = busqueda.toLowerCase();
@@ -442,6 +455,77 @@ export default function EnviosResolucionesPage() {
     inicioIndice,
     inicioIndice + POR_PAGINA,
   );
+
+  const idsElegiblesErp = resolucionesFiltradas
+    .filter((r) => r.tienePdfFirmado)
+    .map((r) => r.id);
+
+  const idsParaZipErp =
+    seleccionadosErpIds.length > 0
+      ? seleccionadosErpIds.filter((id) => idsElegiblesErp.includes(id))
+      : filtroTipoErp === 'TODOS'
+        ? resolucionesFiltradas
+            .filter((r) => r.tienePdfFirmado && ['APTO', 'TITULO'].includes(r.tipo))
+            .map((r) => r.id)
+        : idsElegiblesErp;
+
+  const todosPaginaSeleccionados =
+    resolucionesPagina.some((r) => r.tienePdfFirmado) &&
+    resolucionesPagina
+      .filter((r) => r.tienePdfFirmado)
+      .every((r) => seleccionadosErpIds.includes(r.id));
+
+  const toggleSeleccionErp = (id: string) => {
+    setSeleccionadosErpIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const toggleSeleccionarTodosFiltrados = () => {
+    if (idsElegiblesErp.length === 0) return;
+    const todosMarcados = idsElegiblesErp.every((id) =>
+      seleccionadosErpIds.includes(id),
+    );
+    setSeleccionadosErpIds(todosMarcados ? [] : idsElegiblesErp);
+  };
+
+  const handleDescargarZipErp = async () => {
+    if (descargandoZipErp) return;
+    if (idsParaZipErp.length === 0) {
+      toast.info(
+        'No hay resoluciones APTO o TITULO firmadas con PDF disponible para empaquetar. Puedes seleccionar manualmente las filas que desees.',
+      );
+      return;
+    }
+
+    setDescargandoZipErp(true);
+    try {
+      const tiposParam =
+        seleccionadosErpIds.length === 0
+          ? filtroTipoErp === 'APTO'
+            ? ['APTO']
+            : filtroTipoErp === 'TITULO'
+              ? ['TITULO']
+              : ['APTO', 'TITULO']
+          : undefined;
+
+      await descargarZipFirmadasErpApi({
+        serie: serieFiltro || undefined,
+        soloMias,
+        usuarioEmisorId: !soloMias && emisorFiltro ? emisorFiltro : undefined,
+        tipos: tiposParam,
+        ids: idsParaZipErp,
+      });
+      toast.success(
+        `Paquete ZIP listo para ERP (${idsParaZipErp.length} resolución(es)).`,
+      );
+    } catch (err) {
+      if (err instanceof ApiError) toast.error(err.message);
+      else toast.error('No se pudo descargar el paquete ZIP para ERP.');
+    } finally {
+      setDescargandoZipErp(false);
+    }
+  };
 
   // Abrir modal de preparación de correo
   const abrirModalEnvio = (res: ResolucionEnvioItem) => {
@@ -885,6 +969,70 @@ export default function EnviosResolucionesPage() {
               ))}
             </div>
           </div>
+
+          {/* Barra ERP: filtro rápido APTO / TITULO y descarga en lote ZIP */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-gray-100">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[11px] font-semibold text-gray-500 mr-1">
+                Tipo / ERP:
+              </span>
+              {(
+                [
+                  ['TODOS', 'Todos'],
+                  ['APTO_TITULO', 'APTO y TITULO'],
+                  ['APTO', 'Solo APTO'],
+                  ['TITULO', 'Solo TITULO'],
+                ] as const
+              ).map(([clave, label]) => (
+                <button
+                  key={clave}
+                  type="button"
+                  onClick={() => {
+                    setFiltroTipoErp(clave);
+                    setSeleccionadosErpIds([]);
+                    setPaginaActual(1);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    filtroTipoErp === clave
+                      ? 'bg-[#123C6A] text-white shadow-xs'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {seleccionadosErpIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSeleccionadosErpIds([])}
+                  className="text-xs font-semibold text-gray-500 hover:text-gray-800 px-2 py-1"
+                >
+                  Limpiar selección ({seleccionadosErpIds.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void handleDescargarZipErp()}
+                disabled={descargandoZipErp || idsParaZipErp.length === 0}
+                title="Descargar en ZIP las resoluciones firmadas (por defecto APTO y TITULO o las seleccionadas) con nombres claros para subir al ERP"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2880C5] bg-[#EAF3FB] px-3.5 h-9 text-xs font-semibold text-[#123C6A] hover:bg-[#D9E9F7] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+              >
+                {descargandoZipErp ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {seleccionadosErpIds.length > 0
+                    ? `Descargar ZIP ERP (${idsParaZipErp.length} sel.)`
+                    : `Descargar ZIP ERP (${idsParaZipErp.length})`}
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Tabla paginada (sin scroll interno) */}
@@ -892,7 +1040,17 @@ export default function EnviosResolucionesPage() {
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-500">
               <tr>
-                <th className="py-3 pl-5 pr-3">Resolución</th>
+                <th className="py-3 pl-5 pr-2 w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Seleccionar todas las resoluciones filtradas con PDF firmado"
+                    checked={todosPaginaSeleccionados}
+                    onChange={toggleSeleccionarTodosFiltrados}
+                    disabled={idsElegiblesErp.length === 0}
+                    className="h-4 w-4 rounded border-gray-300 text-[#2880C5] focus:ring-[#2880C5] disabled:opacity-40 cursor-pointer"
+                  />
+                </th>
+                <th className="py-3 px-3">Resolución</th>
                 <th className="py-3 px-3">Tipo y tesista(s)</th>
                 <th className="py-3 px-3">Elaborado por</th>
                 <th className="py-3 px-3">Estado</th>
@@ -903,7 +1061,7 @@ export default function EnviosResolucionesPage() {
               {resolucionesPagina.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="py-14 text-center text-sm text-gray-500"
                   >
                     {cargando
@@ -934,7 +1092,17 @@ export default function EnviosResolucionesPage() {
                       key={res.id}
                       className="hover:bg-gray-50/80 transition-colors"
                     >
-                      <td className="py-3.5 pl-5 pr-3 align-middle">
+                      <td className="py-3.5 pl-5 pr-2 align-middle">
+                        <input
+                          type="checkbox"
+                          aria-label={`Seleccionar ${res.numeroCompleto} para descarga ZIP ERP`}
+                          checked={seleccionadosErpIds.includes(res.id)}
+                          disabled={!res.tienePdfFirmado}
+                          onChange={() => toggleSeleccionErp(res.id)}
+                          className="h-4 w-4 rounded border-gray-300 text-[#2880C5] focus:ring-[#2880C5] disabled:opacity-30 cursor-pointer"
+                        />
+                      </td>
+                      <td className="py-3.5 px-3 align-middle">
                         {res.expediente ? (
                           <Link
                             href={`/dashboard/expedientes/${res.expediente.id}`}

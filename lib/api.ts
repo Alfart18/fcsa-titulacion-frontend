@@ -408,6 +408,76 @@ export interface RespuestaEnvioCorreoApi {
   messageId: string;
 }
 
+export async function descargarZipFirmadasErpApi(filtros?: {
+  serie?: 'ORD' | 'CF';
+  usuarioEmisorId?: string;
+  soloMias?: boolean;
+  tipos?: string[];
+  ids?: string[];
+}): Promise<void> {
+  notificarEsperaPdf(
+    true,
+    'Preparando paquete ZIP para ERP...',
+    'Empaquetando resoluciones firmadas con nombres estandarizados para subida al ERP.',
+  );
+
+  try {
+    const baseUrl = obtenerBaseUrlServicio('firmas');
+    const params = new URLSearchParams();
+    if (filtros?.serie) params.set('serie', filtros.serie);
+    if (filtros?.soloMias) {
+      params.set('soloMias', 'true');
+    } else if (filtros?.usuarioEmisorId) {
+      params.set('usuarioEmisorId', filtros.usuarioEmisorId);
+    }
+    if (filtros?.tipos && filtros.tipos.length > 0) {
+      params.set('tipos', filtros.tipos.join(','));
+    }
+    if (filtros?.ids && filtros.ids.length > 0) {
+      params.set('ids', filtros.ids.join(','));
+    }
+
+    const query = params.toString() ? `?${params.toString()}` : '';
+    const token = obtenerToken();
+
+    const response = await fetch(
+      `${baseUrl}/firmas/envios/firmadas/zip${query}`,
+      {
+        method: 'GET',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      },
+    );
+
+    if (!response.ok) {
+      const mensaje = await extraerMensajeError(
+        response,
+        'No se pudo generar el archivo ZIP para carga al ERP.',
+      );
+      manejarExpiracionSesion(response.status, true);
+      throw new ApiError(response.status, mensaje);
+    }
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const fechaStr = new Date().toISOString().slice(0, 10);
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const matchNombre = disposition.match(/filename="?([^"]+)"?/i);
+    const nombreDescarga =
+      matchNombre?.[1] || `LOTE_ERP_FIRMADAS_${fechaStr}.zip`;
+
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = nombreDescarga;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+  } finally {
+    notificarEsperaPdf(false);
+  }
+}
+
 export async function enviarResolucionPorCorreoApi(
   formData: FormData,
 ): Promise<RespuestaEnvioCorreoApi> {

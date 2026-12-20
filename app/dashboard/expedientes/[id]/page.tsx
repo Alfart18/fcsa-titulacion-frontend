@@ -1228,8 +1228,8 @@ export default function ExpedienteDetallePage() {
         toast.error('Seleccione el tesista.');
         return;
       }
-      if (notaSust < 14 || notaSust > 20) {
-        toast.error('La nota entera debe estar entre 14 y 20.');
+      if (!Number.isInteger(notaSust) || notaSust < 14 || notaSust > 20) {
+        toast.error('La nota de sustentación es obligatoria y debe ser un número entero entre 14 y 20.');
         return;
       }
     } else if (accionActiva === 'CAMBIO_ASESOR') {
@@ -1896,7 +1896,7 @@ export default function ExpedienteDetallePage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                        Nota (14 a 20) *
+                        Nota de sustentación (14 a 20) <span className="text-rose-600">*</span>
                       </label>
                       <input
                         type="number"
@@ -1904,8 +1904,13 @@ export default function ExpedienteDetallePage() {
                         max={20}
                         step={1}
                         required
-                        value={notaSust}
-                        onChange={(e) => setNotaSust(Number(e.target.value))}
+                        aria-required="true"
+                        placeholder="Ej. 17"
+                        value={Number.isNaN(notaSust) ? '' : notaSust}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          setNotaSust(raw === '' ? NaN : Number(raw));
+                        }}
                         className={`${claseInput} font-bold`}
                       />
                     </div>
