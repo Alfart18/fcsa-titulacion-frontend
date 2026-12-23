@@ -308,7 +308,9 @@ export default function ConfiguracionYCausasPage() {
     sesion?.rol === 'ADMIN' || sesion?.rol === 'DECANO';
   const puedeCambiarDecano = false; // esDecanoFirmante retirado: se toma automáticamente al Decano ACTIVO
   const puedeGestionarCausas =
-    sesion?.rol === 'ADMIN' || sesion?.rol === 'SECRETARIA_ACADEMICA';
+    sesion?.rol === 'ADMIN' ||
+    sesion?.rol === 'SECRETARIA_ACADEMICA' ||
+    sesion?.rol === 'ADMINISTRATIVO';
 
   const handleGuardarReglamento = async (e: FormEvent) => {
     e.preventDefault();
