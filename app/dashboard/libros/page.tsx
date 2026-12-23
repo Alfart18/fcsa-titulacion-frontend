@@ -6,7 +6,7 @@ import Link from 'next/link';
 import {
   BookOpen,
   Hash,
-  Award,
+  GraduationCap,
   BarChart3,
   Search,
   Filter,
@@ -257,9 +257,83 @@ export default function LibrosOficialesPage() {
   const [cargandoTitulos, setCargandoTitulos] = useState(false);
 
   const puedeReservarExterna =
+    usuario?.rol === 'SECRETARIA_ACADEMICA' ||
+    usuario?.rol === 'SECRETARIA_ADMINISTRATIVA' ||
+    usuario?.rol === 'ADMINISTRATIVO';
+  const puedeConfigurarContadores =
     usuario?.rol === 'ADMIN' ||
+    usuario?.rol === 'DECANO' ||
     usuario?.rol === 'SECRETARIA_ACADEMICA' ||
     usuario?.rol === 'ADMINISTRATIVO';
+  const esSoloNumeracion = usuario?.rol === 'SECRETARIA_ADMINISTRATIVA';
+
+  // Modal Configurar Contadores Iniciales (PATCH /libros/contadores)
+  const [modalContadoresAbierto, setModalContadoresAbierto] = useState(false);
+  const [cfgExpediente, setCfgExpediente] = useState<number>(0);
+  const [cfgOrd, setCfgOrd] = useState<number>(0);
+  const [cfgCf, setCfgCf] = useState<number>(0);
+  const [cfgEscuelas, setCfgEscuelas] = useState<
+    Array<{
+      escuelaProfesionalId: number;
+      escuela: string;
+      siglas: string;
+      ultimoAsientoInscripcion: number;
+      ultimoRegistroTitulo: number;
+    }>
+  >([]);
+  const [guardandoContadores, setGuardandoContadores] = useState(false);
+
+  const abrirModalContadores = () => {
+    if (!contadores) return;
+    setCfgExpediente(contadores.expedientes.ultimoNumero);
+    setCfgOrd(contadores.seriesResolucion.ORD);
+    setCfgCf(contadores.seriesResolucion.CF);
+    setCfgEscuelas(
+      contadores.librosPorEscuela.map((e) => ({
+        escuelaProfesionalId: e.escuelaProfesionalId,
+        escuela: e.escuela,
+        siglas: e.siglas,
+        ultimoAsientoInscripcion: e.ultimoAsientoInscripcion,
+        ultimoRegistroTitulo: e.ultimoRegistroTitulo,
+      })),
+    );
+    setModalContadoresAbierto(true);
+  };
+
+  const handleGuardarContadores = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGuardandoContadores(true);
+    try {
+      const actualizado = await apiFetch<ResumenContadoresResponse>(
+        '/libros/contadores',
+        {
+          servicio: 'titulacion',
+          method: 'PATCH',
+          body: JSON.stringify({
+            anio: anioContadores,
+            ultimoExpediente: Number(cfgExpediente),
+            ultimoOrd: Number(cfgOrd),
+            ultimoCf: Number(cfgCf),
+            librosPorEscuela: cfgEscuelas.map((esc) => ({
+              escuelaProfesionalId: esc.escuelaProfesionalId,
+              ultimoAsientoInscripcion: Number(esc.ultimoAsientoInscripcion),
+              ultimoRegistroTitulo: Number(esc.ultimoRegistroTitulo),
+            })),
+          }),
+        },
+      );
+      setContadores(actualizado);
+      setModalContadoresAbierto(false);
+      toast.success(
+        `Contadores del año ${anioContadores} actualizados correctamente.`,
+      );
+    } catch (err) {
+      if (err instanceof ApiError) toast.error(err.message);
+      else toast.error('No se pudieron actualizar los contadores.');
+    } finally {
+      setGuardandoContadores(false);
+    }
+  };
 
   const cargarCatalogosBase = async () => {
     try {
@@ -464,24 +538,15 @@ export default function LibrosOficialesPage() {
 
   const handleReservarExterna = async (e: FormEvent) => {
     e.preventDefault();
-    if (!extDescripcion.trim()) {
-      toast.error('La descripción o sumilla del documento es obligatoria.');
-      return;
-    }
-    if (
-      causaExternaSeleccionada?.requiereDetalleManual &&
-      !extTipoDoc.trim()
-    ) {
-      toast.error(
-        `La causa "${causaExternaSeleccionada.descripcion}" requiere especificar el detalle del tipo de documento.`,
-      );
+    if (!extTipoDoc.trim()) {
+      toast.error('El tipo de resolución es obligatorio.');
       return;
     }
 
     const payload: Record<string, unknown> = {
       serie: extSerie,
       anio: Number(extAnio),
-      descripcion: extDescripcion.trim(),
+      descripcion: extDescripcion.trim() || extTipoDoc.trim(),
       ...(extCausaId ? { causaCatalogoId: Number(extCausaId) } : {}),
       ...(extTipoDoc.trim()
         ? { tipoDocumentoExterno: extTipoDoc.trim().slice(0, 80) }
@@ -580,24 +645,30 @@ export default function LibrosOficialesPage() {
               id: 'CONTADORES',
               label: 'Contadores Anuales',
               icon: BarChart3,
+              soloAcademico: false,
             },
             {
               id: 'NUMERACION',
               label: 'Libro de Numeración',
               icon: Hash,
+              soloAcademico: false,
             },
             {
               id: 'INSCRIPCION',
               label: 'Libro de Inscripción',
               icon: BookOpen,
+              soloAcademico: true,
             },
             {
               id: 'TITULOS',
-              label: 'Libro de Títulos',
-              icon: Award,
+              label: 'Informes de Título',
+              icon: GraduationCap,
+              soloAcademico: true,
             },
           ] as const
-        ).map((tab) => {
+        )
+          .filter((tab) => !esSoloNumeracion || !tab.soloAcademico)
+          .map((tab) => {
           const Icono = tab.icon;
           const activa = tabActiva === tab.id;
           return (
@@ -638,6 +709,16 @@ export default function LibrosOficialesPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {puedeConfigurarContadores && contadores && (
+                <button
+                  type="button"
+                  onClick={abrirModalContadores}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#1E73BE] transition-colors"
+                >
+                  <Hash className="w-3.5 h-3.5" />
+                  <span>Configurar numeración</span>
+                </button>
+              )}
               <select
                 value={anioContadores}
                 onChange={(e) => setAnioContadores(Number(e.target.value))}
@@ -719,7 +800,7 @@ export default function LibrosOficialesPage() {
                         Consejo de Facultad (CF)
                       </span>
                       <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center">
-                        <Award className="w-5 h-5 text-emerald-600" />
+                        <GraduationCap className="w-5 h-5 text-emerald-600" />
                       </div>
                     </div>
                     <p className="text-3xl font-bold text-gray-900 font-mono">
@@ -1439,8 +1520,8 @@ export default function LibrosOficialesPage() {
                         className="py-10 text-center text-gray-400 italic"
                       >
                         {cargandoTitulos
-                          ? 'Cargando Libro de Títulos...'
-                          : 'No se encontraron registros en el Libro de Títulos.'}
+                          ? 'Cargando Informes de Título...'
+                          : 'No se encontraron registros en Informes de Título.'}
                       </td>
                     </tr>
                   ) : (
@@ -1647,17 +1728,12 @@ export default function LibrosOficialesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Tipo de documento{' '}
-                  {causaExternaSeleccionada?.requiereDetalleManual
-                    ? '*'
-                    : '(opcional)'}
+                  Tipo de resolución *
                 </label>
                 <input
                   type="text"
                   maxLength={80}
-                  required={Boolean(
-                    causaExternaSeleccionada?.requiereDetalleManual,
-                  )}
+                  required
                   value={extTipoDoc}
                   onChange={(e) => setExtTipoDoc(e.target.value)}
                   placeholder="Ej. Designación de Comisión, Licencia, Reconocimiento..."
@@ -1667,14 +1743,13 @@ export default function LibrosOficialesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Descripción / Sumilla *
+                  Descripción / Sumilla (opcional)
                 </label>
                 <textarea
                   rows={3}
-                  required
                   value={extDescripcion}
                   onChange={(e) => setExtDescripcion(e.target.value)}
-                  placeholder="Detalle el asunto de la resolución administrativa..."
+                  placeholder="Detalle adicional de la resolución administrativa (opcional)..."
                   className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                 />
               </div>
@@ -1711,6 +1786,177 @@ export default function LibrosOficialesPage() {
                     </>
                   ) : (
                     <span>Reservar número</span>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Configurar Contadores Iniciales */}
+      {modalContadoresAbierto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-[#F8FAFC]">
+              <div>
+                <h3 className="text-base font-bold text-[#123C6A]">
+                  Configurar numeración inicial ({anioContadores})
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Indique el último número ya utilizado. El sistema continuará desde el siguiente (+1).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalContadoresAbierto(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleGuardarContadores}
+              className="p-6 space-y-5 overflow-y-auto"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    Último Expediente
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={cfgExpediente}
+                    onChange={(e) => setCfgExpediente(Number(e.target.value))}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-900 focus:border-[#2880C5] focus:outline-none"
+                    required
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">
+                    Siguiente: EXP-{anioContadores}-{String(cfgExpediente + 1).padStart(4, '0')}
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    Última Res. Ordinaria (ORD)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={cfgOrd}
+                    onChange={(e) => setCfgOrd(Number(e.target.value))}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-900 focus:border-[#2880C5] focus:outline-none"
+                    required
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">
+                    Siguiente: RES-ORD-{anioContadores}-{String(cfgOrd + 1).padStart(4, '0')}
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    Última Res. Consejo (CF)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={cfgCf}
+                    onChange={(e) => setCfgCf(Number(e.target.value))}
+                    className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-900 focus:border-[#2880C5] focus:outline-none"
+                    required
+                  />
+                  <p className="text-[11px] text-gray-400 mt-1">
+                    Siguiente: RES-CF-{anioContadores}-{String(cfgCf + 1).padStart(4, '0')}
+                  </p>
+                </div>
+              </div>
+
+              {cfgEscuelas.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold text-[#123C6A] uppercase tracking-wider mb-2">
+                    Libros por Escuela Profesional
+                  </h4>
+                  <div className="border border-gray-200 rounded-xl overflow-hidden">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-gray-50 text-gray-600 font-semibold">
+                        <tr>
+                          <th className="px-3 py-2">Escuela</th>
+                          <th className="px-3 py-2 w-36">Últ. Inscripción</th>
+                          <th className="px-3 py-2 w-36">Últ. Título</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {cfgEscuelas.map((esc, idx) => (
+                          <tr key={esc.escuelaProfesionalId}>
+                            <td className="px-3 py-2 font-medium text-gray-800">
+                              {esc.escuela}
+                            </td>
+                            <td className="px-3 py-2">
+                              <input
+                                type="number"
+                                min={0}
+                                value={esc.ultimoAsientoInscripcion}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  setCfgEscuelas((prev) =>
+                                    prev.map((item, i) =>
+                                      i === idx
+                                        ? { ...item, ultimoAsientoInscripcion: val }
+                                        : item,
+                                    ),
+                                  );
+                                }}
+                                className="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-900 focus:border-[#2880C5] focus:outline-none"
+                              />
+                            </td>
+                            <td className="px-3 py-2">
+                              <input
+                                type="number"
+                                min={0}
+                                value={esc.ultimoRegistroTitulo}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  setCfgEscuelas((prev) =>
+                                    prev.map((item, i) =>
+                                      i === idx
+                                        ? { ...item, ultimoRegistroTitulo: val }
+                                        : item,
+                                    ),
+                                  );
+                                }}
+                                className="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-900 focus:border-[#2880C5] focus:outline-none"
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setModalContadoresAbierto(false)}
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardandoContadores}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60 transition-colors"
+                >
+                  {guardandoContadores ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Guardando...</span>
+                    </>
+                  ) : (
+                    <span>Guardar contadores</span>
                   )}
                 </button>
               </div>

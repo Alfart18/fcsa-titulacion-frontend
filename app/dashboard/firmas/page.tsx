@@ -405,6 +405,11 @@ export default function FirmasLotesPage() {
     setArchivosEnBandeja((prev) => prev.filter((_, idx) => idx !== index));
   };
 
+  const puedeSubirFirmados =
+    usuarioSesion?.rol === 'DECANO' ||
+    usuarioSesion?.rol === 'SECRETARIA_ACADEMICA' ||
+    usuarioSesion?.rol === 'SECRETARIA_ADMINISTRATIVA';
+
   // 4. Enviar lote de PDFs al validador criptográfico (POST /api/firmas/validar-lote)
   const handleValidarLote = async () => {
     if (archivosEnBandeja.length === 0) {
@@ -897,6 +902,20 @@ export default function FirmasLotesPage() {
 
         {/* COLUMNA DERECHA (4 Columnas en xl): Zona Drag-and-Drop de Subida en Lote */}
         <div className="xl:col-span-4 xl:sticky xl:top-6 bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col justify-between space-y-4">
+          {!puedeSubirFirmados ? (
+            <div className="space-y-3 py-6 text-center">
+              <div className="w-11 h-11 bg-[#EAF3FB] rounded-xl flex items-center justify-center mx-auto">
+                <ShieldCheck className="w-5 h-5 text-[#123C6A]" />
+              </div>
+              <h2 className="text-base font-bold text-[#123C6A]">
+                Subida de firmados restringida
+              </h2>
+              <p className="text-xs text-gray-500 leading-relaxed">
+                Puedes consultar y descargar tus resoluciones pendientes. La carga y validación de los PDFs firmados corresponde al <b>Decanato</b> o a <b>Secretaría Administrativa</b>.
+              </p>
+            </div>
+          ) : (
+            <>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
@@ -1031,6 +1050,8 @@ export default function FirmasLotesPage() {
               </>
             )}
           </button>
+            </>
+          )}
         </div>
       </div>
 

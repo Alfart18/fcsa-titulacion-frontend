@@ -282,6 +282,10 @@ export default function EnviosResolucionesPage() {
   const [arrastrandoExtra, setArrastrandoExtra] = useState(false);
   const [enviandoCorreo, setEnviandoCorreo] = useState(false);
 
+  const puedeOperarEnvios =
+    usuarioSesion?.rol === 'SECRETARIA_ACADEMICA' ||
+    usuarioSesion?.rol === 'ADMINISTRATIVO';
+
   const cargarResoluciones = async () => {
     setCargando(true);
     try {
@@ -1003,6 +1007,7 @@ export default function EnviosResolucionesPage() {
               ))}
             </div>
 
+            {puedeOperarEnvios && (
             <div className="flex items-center gap-2 flex-wrap">
               {seleccionadosErpIds.length > 0 && (
                 <button
@@ -1032,6 +1037,7 @@ export default function EnviosResolucionesPage() {
                 </span>
               </button>
             </div>
+            )}
           </div>
         </div>
 
@@ -1235,6 +1241,7 @@ export default function EnviosResolucionesPage() {
                             <span>Ver PDF</span>
                           </button>
 
+                          {puedeOperarEnvios && (
                           <button
                             type="button"
                             onClick={() => abrirModalEnvio(res)}
@@ -1253,6 +1260,7 @@ export default function EnviosResolucionesPage() {
                               {res.enviada ? 'Reenviar' : 'Preparar envío'}
                             </span>
                           </button>
+                          )}
                         </div>
                       </td>
                     </tr>

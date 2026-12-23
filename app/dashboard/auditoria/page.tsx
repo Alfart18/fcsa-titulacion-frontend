@@ -152,11 +152,16 @@ export default function AuditoriaGlobalPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUsuarioSesion(sesion);
     if (sesion && ROLES_AUDITORIA_GLOBAL.includes(sesion.rol)) {
-      cargarAuditoriaIdentidad();
+      if (sesion.rol === 'SECRETARIA_ACADEMICA') {
+        setOrigen('titulacion');
+        cargarAuditoriaTitulacion(1);
+      } else {
+        cargarAuditoriaIdentidad();
+      }
     } else {
       setCargando(false);
     }
-  }, [cargarAuditoriaIdentidad]);
+  }, [cargarAuditoriaIdentidad, cargarAuditoriaTitulacion]);
 
   const cambiarOrigen = (nuevoOrigen: OrigenAuditoria) => {
     if (nuevoOrigen === origen) return;
@@ -227,7 +232,8 @@ export default function AuditoriaGlobalPage() {
     );
   }
 
-  const esAdmin = usuarioSesion?.rol === 'ADMIN';
+  const puedeVerAuditoriaCompleta =
+    usuarioSesion?.rol === 'ADMIN' || usuarioSesion?.rol === 'DECANO';
 
   const accionesUnicas = Array.from(new Set(eventos.map((e) => e.accion)));
   const operadoresUnicos = Array.from(
@@ -307,7 +313,7 @@ export default function AuditoriaGlobalPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {esAdmin && (
+            {puedeVerAuditoriaCompleta && (
               <div className="inline-flex rounded-2xl border border-gray-200 bg-white p-1.5 text-xs shadow-sm">
                 <button
                   type="button"

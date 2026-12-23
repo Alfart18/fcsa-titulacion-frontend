@@ -156,12 +156,12 @@ export default function DocentesCatalogoPage() {
   const [guardando, setGuardando] = useState(false);
 
   const puedeCrearEditar =
-    usuario?.rol === 'ADMIN' ||
     usuario?.rol === 'SECRETARIA_ACADEMICA' ||
     usuario?.rol === 'ADMINISTRATIVO';
 
   const puedeDesactivar =
-    usuario?.rol === 'ADMIN' || usuario?.rol === 'SECRETARIA_ACADEMICA';
+    usuario?.rol === 'SECRETARIA_ACADEMICA' ||
+    usuario?.rol === 'ADMINISTRATIVO';
 
   const cargarCatalogos = async () => {
     try {
@@ -439,6 +439,32 @@ export default function DocentesCatalogoPage() {
     } catch (err) {
       if (err instanceof ApiError) toast.error(err.message);
       else toast.error('No se pudo desactivar al docente.');
+    } finally {
+      setDesactivandoId(null);
+    }
+  };
+
+  const handleReactivarDocente = async (persona: PersonaDocenteItem) => {
+    if (!persona.docente) return;
+    setDesactivandoId(persona.docente.id);
+    try {
+      await apiFetch<PersonaDocenteItem>(
+        `/personas/docentes/${persona.docente.id}/reactivar`,
+        {
+          servicio: 'titulacion',
+          method: 'PATCH',
+        },
+      );
+      toast.success(
+        `Docente ${persona.docente.gradoAcademico} ${persona.nombreCompleto} reactivado (ACTIVO).`,
+      );
+      await cargarDocentes();
+      if (modoVista === 'EMBUDO') {
+        await cargarDocentesActivosEmbudo();
+      }
+    } catch (err) {
+      if (err instanceof ApiError) toast.error(err.message);
+      else toast.error('No se pudo reactivar al docente.');
     } finally {
       setDesactivandoId(null);
     }
@@ -726,6 +752,19 @@ export default function DocentesCatalogoPage() {
                                 >
                                   <UserX className="w-3.5 h-3.5" />
                                   <span>Desactivar</span>
+                                </button>
+                              )}
+                              {puedeDesactivar && doc.estado !== 'ACTIVO' && (
+                                <button
+                                  type="button"
+                                  disabled={desactivandoId === doc.id}
+                                  onClick={() =>
+                                    handleReactivarDocente(persona)
+                                  }
+                                  className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 disabled:opacity-50 transition-colors"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>Reactivar</span>
                                 </button>
                               )}
                             </td>

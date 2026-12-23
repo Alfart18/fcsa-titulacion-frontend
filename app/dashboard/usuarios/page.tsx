@@ -256,7 +256,7 @@ export default function UsuariosDecanoPage() {
 
   const esAdmin = sesion?.rol === 'ADMIN';
   const decanoFirmanteActual = usuarios.find(
-    (u) => u.esDecanoFirmante && u.estado === 'ACTIVO',
+    (u) => u.rol === 'DECANO' && u.estado === 'ACTIVO',
   );
   const totalActivos = usuarios.filter((u) => u.estado === 'ACTIVO').length;
   const totalDesactivados = usuarios.length - totalActivos;
@@ -449,38 +449,6 @@ export default function UsuariosDecanoPage() {
     }
   };
 
-  const handleDesignarDecanoFirmanteDirecto = async (
-    u: UsuarioInstitucional,
-  ) => {
-    setProcesandoId(u.id);
-    try {
-      await apiFetch(`/admin/usuarios/${u.id}`, {
-        servicio: 'identidad',
-        method: 'PATCH',
-        body: JSON.stringify({
-          esDecanoFirmante: true,
-          estado: 'ACTIVO',
-        }),
-      });
-      toast.success(
-        `${u.gradoTitulo} ${u.nombresCompletos} es ahora el Decano Firmante Vigente.`,
-        {
-          description:
-            'Las nuevas resoluciones tomarán su nombre en el snapshot sin modificar las resoluciones históricas.',
-        },
-      );
-      await cargarUsuarios();
-    } catch (err) {
-      if (err instanceof ApiError) {
-        toast.error(err.message);
-      } else {
-        toast.error('No se pudo designar al Decano Firmante.');
-      }
-    } finally {
-      setProcesandoId(null);
-    }
-  };
-
   const puedeEditarObjetivo = (u: UsuarioInstitucional) => {
     if (esAdmin) return true;
     return u.rol !== 'ADMIN';
@@ -588,7 +556,7 @@ export default function UsuariosDecanoPage() {
           <div className="lg:col-span-6 bg-amber-50/50 border border-amber-100 rounded-2xl p-5 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs font-semibold text-amber-700">
-                Decano firmante actual
+                Decano activo
               </p>
               <p className="text-sm font-bold text-gray-900 truncate mt-0.5">
                 {decanoFirmanteActual.gradoTitulo}{' '}
@@ -694,11 +662,6 @@ export default function UsuariosDecanoPage() {
                               Tú
                             </span>
                           )}
-                          {u.esDecanoFirmante && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                              ★ FIRMANTE VIGENTE
-                            </span>
-                          )}
                         </div>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs text-gray-600">
@@ -737,22 +700,6 @@ export default function UsuariosDecanoPage() {
                       </td>
                       <td className="py-3.5 px-4 text-right">
                         <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
-                          {u.rol === 'DECANO' &&
-                            !u.esDecanoFirmante &&
-                            u.estado === 'ACTIVO' && (
-                              <button
-                                type="button"
-                                disabled={ocupado}
-                                onClick={() =>
-                                  handleDesignarDecanoFirmanteDirecto(u)
-                                }
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-[11px] font-semibold hover:bg-amber-600 transition-colors disabled:opacity-50"
-                              >
-                                <Award className="w-3.5 h-3.5" />
-                                <span>Firmante</span>
-                              </button>
-                            )}
-
                           {editable && (
                             <button
                               type="button"
@@ -1125,30 +1072,6 @@ export default function UsuariosDecanoPage() {
                           La contraseña debe tener al menos 8 caracteres,
                           incluyendo una mayúscula, una minúscula y un número.
                         </p>
-                      )}
-
-                      {rol === 'DECANO' && (
-                        <label
-                          className={`flex items-center gap-2.5 p-3.5 rounded-xl border font-semibold ${
-                            estado === 'ACTIVO'
-                              ? 'bg-amber-50 border-amber-200 text-amber-900 cursor-pointer'
-                              : 'bg-gray-50 border-gray-200 text-gray-400 cursor-not-allowed'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            disabled={estado !== 'ACTIVO'}
-                            checked={esDecanoFirmante}
-                            onChange={(e) =>
-                              setEsDecanoFirmante(e.target.checked)
-                            }
-                            className="rounded border-amber-300"
-                          />
-                          <span>
-                            Establecer como Decano Firmante Vigente
-                            (esDecanoFirmante)
-                          </span>
-                        </label>
                       )}
                     </>
                   )}

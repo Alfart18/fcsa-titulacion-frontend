@@ -237,7 +237,6 @@ export default function ExpedienteDetallePage() {
   const [causas, setCausas] = useState<CausaCatalogo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [procesandoAccion, setProcesandoAccion] = useState(false);
-  const [cambiandoEstado, setCambiandoEstado] = useState(false);
   const [abriendoPdfId, setAbriendoPdfId] = useState<string | null>(null);
   const [errorEmision, setErrorEmision] = useState<string | null>(null);
 
@@ -292,12 +291,8 @@ export default function ExpedienteDetallePage() {
   const workspaceEmisionRef = useRef<HTMLDivElement | null>(null);
 
   const puedeEmitir =
-    usuario?.rol === 'ADMIN' ||
     usuario?.rol === 'SECRETARIA_ACADEMICA' ||
     usuario?.rol === 'ADMINISTRATIVO';
-
-  const puedeCambiarEstado =
-    usuario?.rol === 'ADMIN' || usuario?.rol === 'SECRETARIA_ACADEMICA';
 
   const cargarTodo = async () => {
     setCargando(true);
@@ -1307,30 +1302,6 @@ export default function ExpedienteDetallePage() {
     }
   };
 
-  const handleCambiarEstadoExpediente = async (nuevoEstado: EstadoExpediente) => {
-    if (nuevoEstado === ficha.estado) return;
-    setCambiandoEstado(true);
-    try {
-      await apiFetch<ExpedienteDetalleResponse>(
-        `/expedientes/${ficha.id}/estado`,
-        {
-          servicio: 'titulacion',
-          method: 'PATCH',
-          body: JSON.stringify({ estado: nuevoEstado }),
-        },
-      );
-      toast.success(
-        `Estado del expediente actualizado a ${nuevoEstado.replace('_', ' ')}.`,
-      );
-      await cargarTodo();
-    } catch (err) {
-      if (err instanceof ApiError) toast.error(err.message);
-      else toast.error('No se pudo actualizar el estado del expediente.');
-    } finally {
-      setCambiandoEstado(false);
-    }
-  };
-
   const handleVerPdf = async (res: ResolucionDetalle) => {
     if (abriendoPdfId === res.id) return;
     setAbriendoPdfId(res.id);
@@ -1444,45 +1415,21 @@ export default function ExpedienteDetallePage() {
               </span>
             )}
 
-            {puedeCambiarEstado ? (
-              <select
-                value={ficha.estado}
-                disabled={cambiandoEstado}
-                onChange={(e) =>
-                  void handleCambiarEstadoExpediente(
-                    e.target.value as EstadoExpediente,
-                  )
-                }
-                aria-label="Estado del expediente"
-                className={`px-4 py-2 rounded-xl text-sm font-semibold border cursor-pointer focus:outline-none shadow-xs transition-colors ${
-                  ficha.estado === 'EN_PROCESO'
-                    ? 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
-                    : ficha.estado === 'FINALIZADO'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}
-              >
-                <option value="EN_PROCESO">En proceso</option>
-                <option value="FINALIZADO">Finalizado</option>
-                <option value="ANULADO">Anulado</option>
-              </select>
-            ) : (
-              <span
-                className={`px-4 py-2 rounded-xl text-sm font-semibold border ${
-                  ficha.estado === 'EN_PROCESO'
-                    ? 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
-                    : ficha.estado === 'FINALIZADO'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}
-              >
-                {ficha.estado === 'EN_PROCESO'
-                  ? 'En proceso'
+            <span
+              className={`px-4 py-2 rounded-xl text-sm font-semibold border ${
+                ficha.estado === 'EN_PROCESO'
+                  ? 'bg-[#EAF3FB] text-[#123C6A] border-[#C2DDF2]'
                   : ficha.estado === 'FINALIZADO'
-                    ? 'Finalizado'
-                    : 'Anulado'}
-              </span>
-            )}
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200'
+              }`}
+            >
+              {ficha.estado === 'EN_PROCESO'
+                ? 'En proceso'
+                : ficha.estado === 'FINALIZADO'
+                  ? 'Finalizado'
+                  : 'Anulado'}
+            </span>
           </div>
         </div>
       </div>

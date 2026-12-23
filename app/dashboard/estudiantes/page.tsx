@@ -112,7 +112,6 @@ export default function EstudiantesPage() {
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
 
   const puedeGestionar =
-    usuario?.rol === 'ADMIN' ||
     usuario?.rol === 'SECRETARIA_ACADEMICA' ||
     usuario?.rol === 'ADMINISTRATIVO';
 

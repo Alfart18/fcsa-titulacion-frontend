@@ -190,6 +190,8 @@ export default function DashboardPage() {
   const { sidebarAbierto, toggleSidebar } = useSidebar();
 
   const [pendientesFirma, setPendientesFirma] = useState<number | null>(null);
+  const [listasParaEnviar, setListasParaEnviar] = useState<number | null>(null);
+  const [rolSesion, setRolSesion] = useState<string | null>(null);
   const [decanoActual, setDecanoActual] = useState<AutoridadFacultad | null>(null);
   const [secretariaActual, setSecretariaActual] = useState<AutoridadFacultad | null>(null);
   const [reglamentoMarco, setReglamentoMarco] = useState<string>('');
@@ -282,7 +284,6 @@ export default function DashboardPage() {
   const puedeCrearExpediente = (() => {
     const u = obtenerUsuarioSesion();
     return (
-      u?.rol === 'ADMIN' ||
       u?.rol === 'SECRETARIA_ACADEMICA' ||
       u?.rol === 'ADMINISTRATIVO'
     );
@@ -292,20 +293,46 @@ export default function DashboardPage() {
     let activo = true;
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), 8000);
+    const sesion = obtenerUsuarioSesion();
+    const rolActual = sesion?.rol ?? null;
+    setTimeout(() => {
+      if (activo) setRolSesion(rolActual);
+    }, 0);
 
     // Consultas independientes para que cada bloque muestre su dato apenas responda
-    void apiFetch<Array<{ id: string }>>('/firmas/pendientes', {
-      servicio: 'firmas',
-      signal: controlador.signal,
-    })
-      .then((lista) => {
-        if (!activo) return;
-        setPendientesFirma(Array.isArray(lista) ? lista.length : 0);
+    if (rolActual === 'SECRETARIA_ADMINISTRATIVA') {
+      void apiFetch<Array<{ id: string }>>('/firmas/pendientes', {
+        servicio: 'firmas',
+        signal: controlador.signal,
       })
-      .catch(() => {
-        if (!activo) return;
-        setPendientesFirma(0);
-      });
+        .then((lista) => {
+          if (!activo) return;
+          setPendientesFirma(Array.isArray(lista) ? lista.length : 0);
+        })
+        .catch(() => {
+          if (!activo) return;
+          setPendientesFirma(0);
+        });
+    } else {
+      const queryEnvios = rolActual === 'ADMINISTRATIVO' ? '?soloMias=true' : '';
+      void apiFetch<{ data?: Array<{ id: string; enviada?: boolean }> }>(
+        `/firmas/envios/firmadas${queryEnvios}`,
+        {
+          servicio: 'firmas',
+          signal: controlador.signal,
+        },
+      )
+        .then((resp) => {
+          if (!activo) return;
+          const lista = Array.isArray(resp?.data) ? resp.data : [];
+          const pendientesEnvio = lista.filter((item) => !item.enviada).length;
+          setListasParaEnviar(pendientesEnvio);
+        })
+        .catch(() => {
+          if (!activo) return;
+          setListasParaEnviar(0);
+        });
+    }
 
     void apiFetch<ConfiguracionInicioResponse>('/configuracion', {
       servicio: 'titulacion',
@@ -362,6 +389,36 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Alerta acumulativa por lote: Resoluciones firmadas listas para enviar */}
+      {rolSesion !== 'SECRETARIA_ADMINISTRATIVA' &&
+        listasParaEnviar !== null &&
+        listasParaEnviar > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/75 px-5 py-3.5 shadow-xs">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-emerald-900">
+                  Resoluciones firmadas listas para enviar ({listasParaEnviar})
+                </p>
+                <p className="text-xs text-emerald-800/85">
+                  {listasParaEnviar === 1
+                    ? 'Hay 1 resolución firmada pendiente de envío o descarga ERP.'
+                    : `Hay ${listasParaEnviar} resoluciones firmadas pendientes de envío o descarga ERP.`}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/dashboard/envios"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2880C5] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#1E73BE] transition-colors shrink-0"
+            >
+              <span>Ir a Envíos</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        )}
+
       {/* 2. Accesos Principales (5 Tarjetas Pastel Suaves y Bien Diferenciadas) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
         {/* 1. Gestionar Expedientes — Abre validación rápida de código sin salir de Inicio */}
@@ -384,28 +441,46 @@ export default function DashboardPage() {
           </span>
         </button>
 
-        {/* 2. Pendientes de Firma — Esmeralda Suave */}
+        {/* 2. Pendientes de Envío (o Pendientes de Firma para Secretaría Administrativa) — Esmeralda Suave */}
         <Link
-          href="/dashboard/firmas"
+          href={
+            rolSesion === 'SECRETARIA_ADMINISTRATIVA'
+              ? '/dashboard/firmas'
+              : '/dashboard/envios'
+          }
           className="group flex flex-col items-center justify-between p-5 bg-emerald-50/60 border border-emerald-200/75 rounded-2xl hover:shadow-md hover:border-emerald-300 transition-all text-center"
         >
           <div className="flex flex-col items-center">
             <div className="relative w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
               <FileSignature className="w-6 h-6 text-emerald-600" />
-              {pendientesFirma !== null && (
-                <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
-                  {pendientesFirma}
-                </span>
-              )}
+              {rolSesion === 'SECRETARIA_ADMINISTRATIVA'
+                ? pendientesFirma !== null && (
+                    <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
+                      {pendientesFirma}
+                    </span>
+                  )
+                : listasParaEnviar !== null && (
+                    <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
+                      {listasParaEnviar}
+                    </span>
+                  )}
             </div>
             <h3 className="text-sm font-bold text-gray-900">
-              {pendientesFirma === null
-                ? 'Pendientes de Firma'
-                : `${pendientesFirma} ${pendientesFirma === 1 ? 'Pendiente' : 'Pendientes'} de Firma`}
+              {rolSesion === 'SECRETARIA_ADMINISTRATIVA'
+                ? pendientesFirma === null
+                  ? 'Pendientes de Firma'
+                  : `${pendientesFirma} ${pendientesFirma === 1 ? 'Pendiente' : 'Pendientes'} de Firma`
+                : listasParaEnviar === null
+                  ? 'Listas para Enviar'
+                  : `${listasParaEnviar} ${listasParaEnviar === 1 ? 'Lista' : 'Listas'} para Enviar`}
             </h3>
           </div>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:translate-x-0.5 transition-transform">
-            <span>Validar firmas</span>
+            <span>
+              {rolSesion === 'SECRETARIA_ADMINISTRATIVA'
+                ? 'Validar firmas'
+                : 'Ir a envíos'}
+            </span>
             <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </Link>

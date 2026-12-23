@@ -263,7 +263,6 @@ export default function ExpedientesListPage() {
   const [guardandoExp, setGuardandoExp] = useState(false);
 
   const puedeCrearExpediente =
-    usuario?.rol === 'ADMIN' ||
     usuario?.rol === 'SECRETARIA_ACADEMICA' ||
     usuario?.rol === 'ADMINISTRATIVO';
 
@@ -341,7 +340,6 @@ export default function ExpedientesListPage() {
         const params = new URLSearchParams(window.location.search);
         const crearCodigo = params.get('crearCodigo')?.trim().toUpperCase();
         const puedeCrear =
-          sesionActual?.rol === 'ADMIN' ||
           sesionActual?.rol === 'SECRETARIA_ACADEMICA' ||
           sesionActual?.rol === 'ADMINISTRATIVO';
 

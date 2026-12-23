@@ -303,10 +303,10 @@ export default function ConfiguracionYCausasPage() {
     };
   }, [cargarConfiguracion, cargarCausas, cargarAcademicos]);
 
-  // Permisos exactos según backend titulacion-service
-  const puedeEditarReglamento = sesion?.rol === 'ADMIN';
-  const puedeCambiarDecano =
-    sesion?.rol === 'ADMIN' || sesion?.rol === 'SECRETARIA_ACADEMICA';
+  // Permisos exactos según matriz de roles
+  const puedeEditarReglamento =
+    sesion?.rol === 'ADMIN' || sesion?.rol === 'DECANO';
+  const puedeCambiarDecano = false; // esDecanoFirmante retirado: se toma automáticamente al Decano ACTIVO
   const puedeGestionarCausas =
     sesion?.rol === 'ADMIN' || sesion?.rol === 'SECRETARIA_ACADEMICA';
 

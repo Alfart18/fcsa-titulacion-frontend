@@ -61,7 +61,7 @@ const MENU_ITEMS: ItemNavegacion[] = [
   { nombre: 'Expedientes', href: '/dashboard/expedientes', icono: FolderKanban, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Firmas', href: '/dashboard/firmas', icono: FileSignature, rolesPermitidos: ROLES_FIRMAS_Y_INICIO, seccion: 'OPERATIVO' },
   { nombre: 'Envíos', href: '/dashboard/envios', icono: Send, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
-  { nombre: 'Libros Oficiales', href: '/dashboard/libros', icono: BookOpen, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
+  { nombre: 'Libros Oficiales', href: '/dashboard/libros', icono: BookOpen, rolesPermitidos: ROLES_FIRMAS_Y_INICIO, seccion: 'OPERATIVO' },
   { nombre: 'Docentes', href: '/dashboard/docentes', icono: GraduationCap, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Estudiantes', href: '/dashboard/estudiantes', icono: UserSquare2, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
   { nombre: 'Plantillas', href: '/dashboard/plantillas', icono: FileText, rolesPermitidos: TODOS_LOS_ROLES, seccion: 'OPERATIVO' },
@@ -282,7 +282,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               <div className="flex items-center justify-between px-2 py-1.5 rounded-xl">
                 <div className="flex items-center gap-2.5 overflow-hidden">
                   <div className="w-8 h-8 rounded-full bg-[#123C6A] text-white flex items-center justify-center font-semibold text-xs shrink-0 uppercase">
-                    {nombreMostrar.charAt(0)}
+                    {nombreMostrar.trim().charAt(0)}
                   </div>
                   <div className="flex flex-col overflow-hidden">
                     <span className="text-xs font-semibold text-gray-900 truncate">
