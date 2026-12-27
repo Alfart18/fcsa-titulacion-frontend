@@ -532,10 +532,6 @@ export default function LibrosOficialesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tabActiva, titEscuelaId, titAnio, titEstado, titPage]);
 
-  const causaExternaSeleccionada = causasExternas.find(
-    (c) => String(c.id) === extCausaId,
-  );
-
   const handleReservarExterna = async (e: FormEvent) => {
     e.preventDefault();
     if (!extTipoDoc.trim()) {
