@@ -72,13 +72,40 @@ interface ResolucionPendienteItem {
   idTramiteControl: string;
   versionPdf: number;
   hashVersionGenerado: string;
+  tesista?: {
+    id: string;
+    persona: {
+      nombreCompleto: string;
+      codigoUniversitario?: string | null;
+    };
+  } | null;
   expediente: {
     id: string;
     codigoExpediente: string;
     escuelaProfesional: {
       nombre: string;
     };
+    tesistas?: Array<{
+      id: string;
+      estado: string;
+      persona: {
+        nombreCompleto: string;
+        codigoUniversitario?: string | null;
+      };
+    }>;
   } | null;
+}
+
+function obtenerEstudiantesResolucion(item: ResolucionPendienteItem): string[] {
+  if (item.tesista?.persona?.nombreCompleto) {
+    return [item.tesista.persona.nombreCompleto];
+  }
+  const lista = item.expediente?.tesistas ?? [];
+  const activos = lista.filter((t) => t.estado !== 'DESISTIDO');
+  const fuente = activos.length > 0 ? activos : lista;
+  return fuente
+    .map((t) => t.persona?.nombreCompleto)
+    .filter((n): n is string => Boolean(n && n.trim()));
 }
 
 interface ResultadoArchivoLote {
@@ -231,10 +258,14 @@ export default function FirmasLotesPage() {
         item.inicialesOperador ||
         ''
       ).toLowerCase();
+      const estudiantesTexto = obtenerEstudiantesResolucion(item)
+        .join(' ')
+        .toLowerCase();
       return (
         item.numeroCompleto.toLowerCase().includes(q) ||
         item.tipo.toLowerCase().includes(q) ||
         tipoLegible.includes(q) ||
+        estudiantesTexto.includes(q) ||
         emisorNombre.includes(q) ||
         emisorIniciales.includes(q) ||
         (item.expediente?.codigoExpediente.toLowerCase().includes(q) ?? false) ||
@@ -602,7 +633,7 @@ export default function FirmasLotesPage() {
                       setBusqueda(e.target.value);
                       setPaginaActual(1);
                     }}
-                    placeholder="Buscar resolución, escuela, tipo o personal..."
+                    placeholder="Buscar resolución, estudiante, escuela, tipo o personal..."
                     className="w-full h-10 rounded-xl border border-gray-300 bg-white pl-10 pr-3.5 text-[13px] text-gray-900 placeholder:text-gray-400 focus:border-[#0B2B5A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>
@@ -682,7 +713,7 @@ export default function FirmasLotesPage() {
                     </th>
                     <th className="py-3 px-3">Resolución</th>
                     <th className="py-3 px-3">Tipo</th>
-                    <th className="py-3 px-3">Elaborado por</th>
+                    <th className="py-3 px-3">Estudiante(s)</th>
                     <th className="py-3 pl-3 pr-4 text-right">Documento</th>
                   </tr>
                 </thead>
@@ -774,21 +805,44 @@ export default function FirmasLotesPage() {
                         </td>
 
                         <td className="py-3 px-3 align-middle">
-                          <span className="text-xs font-semibold text-gray-900 block leading-snug">
-                            {formatearMayusculasVisual(nombreEmisor)}
-                          </span>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            {inicialesEmisor && (
-                              <span className="font-mono text-[11px] text-gray-500">
-                                /{formatearMayusculasVisual(inicialesEmisor)}
-                              </span>
-                            )}
-                            {esMia && (
-                              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
-                                Tú
-                              </span>
-                            )}
-                          </div>
+                          {(() => {
+                            const estudiantes = obtenerEstudiantesResolucion(res);
+                            return (
+                              <>
+                                {estudiantes.length > 0 ? (
+                                  <div className="space-y-0.5">
+                                    {estudiantes.map((est, idx) => (
+                                      <span
+                                        key={`${res.id}-est-${idx}`}
+                                        className="text-xs font-semibold text-gray-900 block leading-snug"
+                                      >
+                                        {formatearMayusculasVisual(est)}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-gray-400 italic block">
+                                    Sin tesista registrado
+                                  </span>
+                                )}
+                                <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                                  {inicialesEmisor && (
+                                    <span
+                                      className="font-mono text-[11px] text-gray-500"
+                                      title={`Elaborado por: ${nombreEmisor}`}
+                                    >
+                                      /{formatearMayusculasVisual(inicialesEmisor)}
+                                    </span>
+                                  )}
+                                  {esMia && (
+                                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF3FB] text-[#123C6A] border border-[#C2DDF2]">
+                                      Tú
+                                    </span>
+                                  )}
+                                </div>
+                              </>
+                            );
+                          })()}
                         </td>
 
                         <td className="py-3 pl-3 pr-4 align-middle text-right whitespace-nowrap">

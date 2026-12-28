@@ -419,7 +419,55 @@ export default function DashboardPage() {
           </div>
         )}
 
-      {/* 2. Accesos Principales (5 Tarjetas Pastel Suaves y Bien Diferenciadas) */}
+      {/* 2. Accesos Principales */}
+      {rolSesion === 'SECRETARIA_ADMINISTRATIVA' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl w-full">
+          {/* 1. Pendientes de Firma — Esmeralda Suave */}
+          <Link
+            href="/dashboard/firmas"
+            className="group flex flex-col items-center justify-between p-5 bg-emerald-50/60 border border-emerald-200/75 rounded-2xl hover:shadow-md hover:border-emerald-300 transition-all text-center"
+          >
+            <div className="flex flex-col items-center">
+              <div className="relative w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
+                <FileSignature className="w-6 h-6 text-emerald-600" />
+                {pendientesFirma !== null && (
+                  <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
+                    {pendientesFirma}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-sm font-bold text-gray-900">
+                {pendientesFirma === null
+                  ? 'Pendientes de Firma'
+                  : `${pendientesFirma} ${pendientesFirma === 1 ? 'Pendiente' : 'Pendientes'} de Firma`}
+              </h3>
+            </div>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:translate-x-0.5 transition-transform">
+              <span>Descargar y validar firmas</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+
+          {/* 2. Libro de Numeración — Azul Suave */}
+          <Link
+            href="/dashboard/libros"
+            className="group flex flex-col items-center justify-between p-5 bg-blue-50/55 border border-blue-200/70 rounded-2xl hover:shadow-md hover:border-blue-300 transition-all text-center"
+          >
+            <div className="flex flex-col items-center">
+              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
+                <BookOpen className="w-6 h-6 text-[#1E73BE]" />
+              </div>
+              <h3 className="text-sm font-bold text-gray-900">
+                Libro de Numeración
+              </h3>
+            </div>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#1E73BE] group-hover:translate-x-0.5 transition-transform">
+              <span>Ver números y reservar externo</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
         {/* 1. Gestionar Expedientes — Abre validación rápida de código sin salir de Inicio */}
         <button
@@ -441,46 +489,28 @@ export default function DashboardPage() {
           </span>
         </button>
 
-        {/* 2. Pendientes de Envío (o Pendientes de Firma para Secretaría Administrativa) — Esmeralda Suave */}
+        {/* 2. Pendientes de Envío — Esmeralda Suave */}
         <Link
-          href={
-            rolSesion === 'SECRETARIA_ADMINISTRATIVA'
-              ? '/dashboard/firmas'
-              : '/dashboard/envios'
-          }
+          href="/dashboard/envios"
           className="group flex flex-col items-center justify-between p-5 bg-emerald-50/60 border border-emerald-200/75 rounded-2xl hover:shadow-md hover:border-emerald-300 transition-all text-center"
         >
           <div className="flex flex-col items-center">
             <div className="relative w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm mb-3 group-hover:scale-110 transition-transform">
               <FileSignature className="w-6 h-6 text-emerald-600" />
-              {rolSesion === 'SECRETARIA_ADMINISTRATIVA'
-                ? pendientesFirma !== null && (
-                    <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
-                      {pendientesFirma}
-                    </span>
-                  )
-                : listasParaEnviar !== null && (
-                    <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
-                      {listasParaEnviar}
-                    </span>
-                  )}
+              {listasParaEnviar !== null && (
+                <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs tabular-nums">
+                  {listasParaEnviar}
+                </span>
+              )}
             </div>
             <h3 className="text-sm font-bold text-gray-900">
-              {rolSesion === 'SECRETARIA_ADMINISTRATIVA'
-                ? pendientesFirma === null
-                  ? 'Pendientes de Firma'
-                  : `${pendientesFirma} ${pendientesFirma === 1 ? 'Pendiente' : 'Pendientes'} de Firma`
-                : listasParaEnviar === null
-                  ? 'Listas para Enviar'
-                  : `${listasParaEnviar} ${listasParaEnviar === 1 ? 'Lista' : 'Listas'} para Enviar`}
+              {listasParaEnviar === null
+                ? 'Listas para Enviar'
+                : `${listasParaEnviar} ${listasParaEnviar === 1 ? 'Lista' : 'Listas'} para Enviar`}
             </h3>
           </div>
           <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 group-hover:translate-x-0.5 transition-transform">
-            <span>
-              {rolSesion === 'SECRETARIA_ADMINISTRATIVA'
-                ? 'Validar firmas'
-                : 'Ir a envíos'}
-            </span>
+            <span>Ir a envíos</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </span>
         </Link>
@@ -542,6 +572,7 @@ export default function DashboardPage() {
           </span>
         </Link>
       </div>
+      )}
 
       {/* 3. Grid Inferior: Izquierda (Facultad) | Derecha (Tecnologías + Contacto + Licenciamiento) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 w-full items-stretch">
