@@ -8,69 +8,106 @@ export const CONDICIONES_DOCENTE = [
 
 export type CondicionDocente = (typeof CONDICIONES_DOCENTE)[number];
 
-export const PREFIJOS_GRADO = [
-  'Dr.',
-  'Dra.',
-  'Mg.',
-  'Mtro.',
-  'Mtra.',
-  'M.C.',
-  'C.D.',
-  'Lic.',
-  'Blgo.',
-] as const;
+export interface OpcionGradoUnificado {
+  clave: string;
+  etiqueta: string;
+  prefijoGrado: string;
+  gradoAcademico: string;
+  grupo: 'Posgrado' | 'Título profesional';
+}
 
-export const GRADOS_ACADEMICOS_LEGIBLES = [
-  'Doctorado',
-  'Maestría',
-  'Médico Cirujano',
-  'Cirujano Dentista',
-  'Lic. en Enfermería',
-  'Lic. en Obstetricia',
-  'Psicólogo',
-  'Tecnólogo Médico',
-  'Biólogo',
-] as const;
+export const OPCIONES_GRADO_UNIFICADO: readonly OpcionGradoUnificado[] = [
+  {
+    clave: 'Dr.|Doctorado',
+    etiqueta: 'Doctor (Dr.)',
+    prefijoGrado: 'Dr.',
+    gradoAcademico: 'Doctorado',
+    grupo: 'Posgrado',
+  },
+  {
+    clave: 'Dra.|Doctorado',
+    etiqueta: 'Doctora (Dra.)',
+    prefijoGrado: 'Dra.',
+    gradoAcademico: 'Doctorado',
+    grupo: 'Posgrado',
+  },
+  {
+    clave: 'Mg.|Maestría',
+    etiqueta: 'Magíster (Mg.)',
+    prefijoGrado: 'Mg.',
+    gradoAcademico: 'Maestría',
+    grupo: 'Posgrado',
+  },
+  {
+    clave: 'Mtro.|Maestría',
+    etiqueta: 'Maestro (Mtro.)',
+    prefijoGrado: 'Mtro.',
+    gradoAcademico: 'Maestría',
+    grupo: 'Posgrado',
+  },
+  {
+    clave: 'Mtra.|Maestría',
+    etiqueta: 'Maestra (Mtra.)',
+    prefijoGrado: 'Mtra.',
+    gradoAcademico: 'Maestría',
+    grupo: 'Posgrado',
+  },
+  {
+    clave: 'M.C.|Médico Cirujano',
+    etiqueta: 'Médico Cirujano (M.C.)',
+    prefijoGrado: 'M.C.',
+    gradoAcademico: 'Médico Cirujano',
+    grupo: 'Título profesional',
+  },
+  {
+    clave: 'C.D.|Cirujano Dentista',
+    etiqueta: 'Cirujano Dentista (C.D.)',
+    prefijoGrado: 'C.D.',
+    gradoAcademico: 'Cirujano Dentista',
+    grupo: 'Título profesional',
+  },
+  {
+    clave: 'Ps.|Psicólogo',
+    etiqueta: 'Psicólogo (Ps.)',
+    prefijoGrado: 'Ps.',
+    gradoAcademico: 'Psicólogo',
+    grupo: 'Título profesional',
+  },
+  {
+    clave: 'Lic.|Lic. en Enfermería',
+    etiqueta: 'Lic. en Enfermería (Lic.)',
+    prefijoGrado: 'Lic.',
+    gradoAcademico: 'Lic. en Enfermería',
+    grupo: 'Título profesional',
+  },
+  {
+    clave: 'Lic.|Lic. en Obstetricia',
+    etiqueta: 'Lic. en Obstetricia (Lic.)',
+    prefijoGrado: 'Lic.',
+    gradoAcademico: 'Lic. en Obstetricia',
+    grupo: 'Título profesional',
+  },
+  {
+    clave: 'Lic.|Tecnólogo Médico',
+    etiqueta: 'Tecnólogo Médico (Lic.)',
+    prefijoGrado: 'Lic.',
+    gradoAcademico: 'Tecnólogo Médico',
+    grupo: 'Título profesional',
+  },
+  {
+    clave: 'Blgo.|Biólogo',
+    etiqueta: 'Biólogo (Blgo.)',
+    prefijoGrado: 'Blgo.',
+    gradoAcademico: 'Biólogo',
+    grupo: 'Título profesional',
+  },
+];
 
 export const PRIORIDAD_CONDICION: Record<string, number> = {
   Ordinario: 0,
   Contratado: 1,
   'Jefe de práctica': 2,
 };
-
-export function sugerirGradoPorPrefijo(
-  prefijo: string,
-  escuelaNombre?: string,
-): string {
-  switch (prefijo) {
-    case 'Dr.':
-    case 'Dra.':
-      return 'Doctorado';
-    case 'Mg.':
-    case 'Mtro.':
-    case 'Mtra.':
-      return 'Maestría';
-    case 'M.C.':
-      return 'Médico Cirujano';
-    case 'C.D.':
-      return 'Cirujano Dentista';
-    case 'Blgo.':
-      return 'Biólogo';
-    case 'Lic.': {
-      const esc = (escuelaNombre || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-      if (esc.includes('enfermer')) return 'Lic. en Enfermería';
-      if (esc.includes('obstetric')) return 'Lic. en Obstetricia';
-      if (esc.includes('psicolog')) return 'Psicólogo';
-      if (esc.includes('tecnolog')) return 'Tecnólogo Médico';
-      return 'Lic. en Enfermería';
-    }
-    default:
-      return '';
-  }
-}
 
 export function normalizarTextoBusqueda(valor: string): string {
   return valor
@@ -79,6 +116,115 @@ export function normalizarTextoBusqueda(valor: string): string {
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+export function prioridadGradoAcademico(
+  gradoAcademico?: string | null,
+  prefijoGrado?: string | null,
+): number {
+  const g = normalizarTextoBusqueda(gradoAcademico ?? '');
+  const p = normalizarTextoBusqueda(prefijoGrado ?? '');
+  if (g.includes('doctor') || p === 'dr.' || p === 'dra.' || p === 'dr' || p === 'dra') {
+    return 0;
+  }
+  if (
+    g.includes('maestr') ||
+    g.includes('magist') ||
+    p === 'mg.' ||
+    p === 'mtro.' ||
+    p === 'mtra.' ||
+    p === 'mg' ||
+    p === 'mtro' ||
+    p === 'mtra'
+  ) {
+    return 1;
+  }
+  if (g.length > 0 || p.length > 0) {
+    return 2;
+  }
+  return 3;
+}
+
+export function obtenerGradoBasicoPorEscuela(
+  escuelaNombre?: string | null,
+): OpcionGradoUnificado | null {
+  const esc = normalizarTextoBusqueda(escuelaNombre ?? '');
+  if (esc.includes('medicina')) {
+    return OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === 'M.C.|Médico Cirujano') ?? null;
+  }
+  if (esc.includes('estomatolog')) {
+    return OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === 'C.D.|Cirujano Dentista') ?? null;
+  }
+  if (esc.includes('psicolog')) {
+    return OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === 'Ps.|Psicólogo') ?? null;
+  }
+  if (esc.includes('enfermer')) {
+    return OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === 'Lic.|Lic. en Enfermería') ?? null;
+  }
+  if (esc.includes('obstetric')) {
+    return OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === 'Lic.|Lic. en Obstetricia') ?? null;
+  }
+  if (esc.includes('tecnolog')) {
+    return OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === 'Lic.|Tecnólogo Médico') ?? null;
+  }
+  return null;
+}
+
+export function obtenerClaveGradoUnificado(
+  prefijoGrado?: string | null,
+  gradoAcademico?: string | null,
+): string {
+  const p = (prefijoGrado || '').trim();
+  const g = (gradoAcademico || '').trim();
+  if (!p && !g) return '';
+
+  // Normalizar Psicólogo que pudiera venir con Lic. -> Ps.
+  if (normalizarTextoBusqueda(g).includes('psicolog')) {
+    return 'Ps.|Psicólogo';
+  }
+
+  const exacta = OPCIONES_GRADO_UNIFICADO.find(
+    (o) =>
+      o.prefijoGrado.toLowerCase() === p.toLowerCase() &&
+      normalizarTextoBusqueda(o.gradoAcademico) === normalizarTextoBusqueda(g),
+  );
+  if (exacta) return exacta.clave;
+
+  const porPrefijo = p
+    ? OPCIONES_GRADO_UNIFICADO.find(
+        (o) => o.prefijoGrado.toLowerCase() === p.toLowerCase(),
+      )
+    : undefined;
+  if (porPrefijo) return porPrefijo.clave;
+
+  const porGrado = g
+    ? OPCIONES_GRADO_UNIFICADO.find(
+        (o) => normalizarTextoBusqueda(o.gradoAcademico) === normalizarTextoBusqueda(g),
+      )
+    : undefined;
+  if (porGrado) return porGrado.clave;
+
+  return `${p || g}|${g || p}`;
+}
+
+export function resolverGradoUnificado(
+  clave: string,
+): { prefijoGrado: string; gradoAcademico: string } | null {
+  const limpia = (clave || '').trim();
+  if (!limpia) return null;
+  const encontrada = OPCIONES_GRADO_UNIFICADO.find((o) => o.clave === limpia);
+  if (encontrada) {
+    return {
+      prefijoGrado: encontrada.prefijoGrado,
+      gradoAcademico: encontrada.gradoAcademico,
+    };
+  }
+  const [prefijo, grado] = limpia.split('|');
+  if (!prefijo && !grado) return null;
+  return {
+    prefijoGrado: (prefijo || grado || '').trim(),
+    gradoAcademico: (grado || prefijo || '').trim(),
+  };
 }
 
 export function coincideBusquedaTokens(
@@ -97,9 +243,12 @@ export function camposFaltantesDocente(doc: {
   correo?: string | null;
 }): string[] {
   const faltantes: string[] = [];
-  if (!doc.prefijoGrado?.trim()) faltantes.push('Prefijo de grado');
-  if (!doc.gradoAcademico?.trim()) faltantes.push('Grado académico');
-  if (!doc.correo?.trim()) faltantes.push('Correo institucional');
+  if (!doc.prefijoGrado?.trim() || !doc.gradoAcademico?.trim()) {
+    faltantes.push('Grado académico');
+  }
+  if (!doc.correo?.trim()) {
+    faltantes.push('Correo institucional');
+  }
   return faltantes;
 }
 
@@ -108,7 +257,11 @@ export function esDocenteDatosCompletos(doc: {
   gradoAcademico?: string | null;
   correo?: string | null;
 }): boolean {
-  return camposFaltantesDocente(doc).length === 0;
+  return Boolean(
+    doc.prefijoGrado?.trim() &&
+      doc.gradoAcademico?.trim() &&
+      doc.correo?.trim(),
+  );
 }
 
 export function formatearNombreConPrefijo(

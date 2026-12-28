@@ -49,6 +49,7 @@ import {
   esDocenteDatosCompletos,
   formatearNombreConPrefijo,
   PRIORIDAD_CONDICION,
+  prioridadGradoAcademico,
 } from '@/lib/docentes-utils';
 import {
   formatearMayusculasVisual,
@@ -408,6 +409,9 @@ export default function ExpedienteDetallePage() {
         const pa = PRIORIDAD_CONDICION[a.condicion] ?? 9;
         const pb = PRIORIDAD_CONDICION[b.condicion] ?? 9;
         if (pa !== pb) return pa - pb;
+        const ga = prioridadGradoAcademico(a.gradoAcademico, a.prefijoGrado);
+        const gb = prioridadGradoAcademico(b.gradoAcademico, b.prefijoGrado);
+        if (ga !== gb) return ga - gb;
         return a.nombreCompleto.localeCompare(b.nombreCompleto, 'es');
       });
   }, [docentesActivos, ficha, escuelaCatalogoActual]);

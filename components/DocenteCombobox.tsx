@@ -19,8 +19,7 @@ import { apiFetch, ApiError } from '@/lib/api';
 import {
   CONDICIONES_DOCENTE,
   CondicionDocente,
-  GRADOS_ACADEMICOS_LEGIBLES,
-  PREFIJOS_GRADO,
+  OPCIONES_GRADO_UNIFICADO,
   PRIORIDAD_CONDICION,
   camposFaltantesDocente,
   claseBadgeCondicion,
@@ -28,7 +27,10 @@ import {
   esCorreoInstitucionalUac,
   esDocenteDatosCompletos,
   formatearNombreConPrefijo,
-  sugerirGradoPorPrefijo,
+  obtenerClaveGradoUnificado,
+  obtenerGradoBasicoPorEscuela,
+  prioridadGradoAcademico,
+  resolverGradoUnificado,
 } from '@/lib/docentes-utils';
 import { FranjaTahuantinsuyo } from '@/components/uac-ui';
 
@@ -148,8 +150,7 @@ export function DocenteCombobox({
   const [nuevoNombres, setNuevoNombres] = useState('');
   const [nuevoApPat, setNuevoApPat] = useState('');
   const [nuevoApMat, setNuevoApMat] = useState('');
-  const [nuevoPrefijo, setNuevoPrefijo] = useState('Mg.');
-  const [nuevoGrado, setNuevoGrado] = useState('Maestría');
+  const [nuevoGradoUnificado, setNuevoGradoUnificado] = useState('Mg.|Maestría');
   const [nuevoCondicion, setNuevoCondicion] =
     useState<CondicionDocente>('Contratado');
   const [nuevoCorreo, setNuevoCorreo] = useState('');
@@ -161,8 +162,7 @@ export function DocenteCombobox({
   // Modal B: Completar datos del docente existente
   const [docenteACompletar, setDocenteACompletar] =
     useState<DocenteComboboxItem | null>(null);
-  const [compPrefijo, setCompPrefijo] = useState('');
-  const [compGrado, setCompGrado] = useState('');
+  const [compGradoUnificado, setCompGradoUnificado] = useState('');
   const [compCondicion, setCompCondicion] =
     useState<CondicionDocente>('Contratado');
   const [compCorreo, setCompCorreo] = useState('');
@@ -179,6 +179,19 @@ export function DocenteCombobox({
   const nombreCortoEscuela = (nombreEscuela || 'la escuela').replace(
     /^Escuela Profesional de\s+/i,
     '',
+  );
+
+  const deptoNuevoNombre = useMemo(() => {
+    const d = departamentos.find((dep) => dep.id === Number(nuevoDeptoId));
+    return d?.nombre || '—';
+  }, [departamentos, nuevoDeptoId]);
+
+  const gradoBasicoCompletar = useMemo(
+    () =>
+      obtenerGradoBasicoPorEscuela(
+        docenteACompletar?.escuelaProfesional.nombre,
+      ),
+    [docenteACompletar],
   );
 
   useEffect(() => {
@@ -213,6 +226,7 @@ export function DocenteCombobox({
         d.nombreCompleto,
         d.correo || '',
         d.escuelaProfesional.nombre,
+        d.gradoAcademico || '',
         d.condicion,
       ].join(' ');
       return coincideBusquedaTokens(textoObjetivo, q);
@@ -233,6 +247,10 @@ export function DocenteCombobox({
       const pb = PRIORIDAD_CONDICION[b.condicion] ?? 9;
       if (pa !== pb) return pa - pb;
 
+      const ga = prioridadGradoAcademico(a.gradoAcademico, a.prefijoGrado);
+      const gb = prioridadGradoAcademico(b.gradoAcademico, b.prefijoGrado);
+      if (ga !== gb) return ga - gb;
+
       if (q && aMismaEsc !== bMismaEsc) return aMismaEsc - bMismaEsc;
 
       return a.nombreCompleto.localeCompare(b.nombreCompleto, 'es');
@@ -247,8 +265,7 @@ export function DocenteCombobox({
     setNuevoNombres(partes[0] || '');
     setNuevoApPat(partes[1] || '');
     setNuevoApMat(partes.slice(2).join(' ') || '');
-    setNuevoPrefijo('Mg.');
-    setNuevoGrado('Maestría');
+    setNuevoGradoUnificado('Mg.|Maestría');
     setNuevoCondicion('Contratado');
     setNuevoCorreo('');
     setNuevoTelefono('');
@@ -264,8 +281,9 @@ export function DocenteCombobox({
   const abrirModalCompletar = (doc: DocenteComboboxItem) => {
     setAbierto(false);
     setDocenteACompletar(doc);
-    setCompPrefijo(doc.prefijoGrado || '');
-    setCompGrado(doc.gradoAcademico || '');
+    setCompGradoUnificado(
+      obtenerClaveGradoUnificado(doc.prefijoGrado, doc.gradoAcademico),
+    );
     setCompCondicion(
       (CONDICIONES_DOCENTE.includes(doc.condicion as CondicionDocente)
         ? doc.condicion
@@ -290,7 +308,12 @@ export function DocenteCombobox({
   const handleGuardarNuevoDocente = async (e: FormEvent) => {
     e.preventDefault();
     if (!nuevoEscuelaId || !nuevoDeptoId) {
-      toast.error('Seleccione Escuela Profesional y Departamento Académico.');
+      toast.error('Seleccione la Escuela Profesional.');
+      return;
+    }
+    const gradoResuelto = resolverGradoUnificado(nuevoGradoUnificado);
+    if (!gradoResuelto) {
+      toast.error('Seleccione el grado o título académico del docente.');
       return;
     }
     const correoLimpio = nuevoCorreo.trim().toLowerCase();
@@ -298,10 +321,6 @@ export function DocenteCombobox({
       toast.error(
         'El correo institucional debe pertenecer al dominio @uandina.edu.pe.',
       );
-      return;
-    }
-    if (!nuevoPrefijo.trim() || !nuevoGrado.trim()) {
-      toast.error('Seleccione el prefijo de grado y el grado académico.');
       return;
     }
 
@@ -316,8 +335,8 @@ export function DocenteCombobox({
             nombres: nuevoNombres.trim(),
             apellidoPaterno: nuevoApPat.trim(),
             apellidoMaterno: nuevoApMat.trim(),
-            prefijoGrado: nuevoPrefijo.trim(),
-            gradoAcademico: nuevoGrado.trim(),
+            prefijoGrado: gradoResuelto.prefijoGrado,
+            gradoAcademico: gradoResuelto.gradoAcademico,
             condicion: nuevoCondicion,
             correo: correoLimpio,
             ...(nuevoTelefono.trim() ? { telefono: nuevoTelefono.trim() } : {}),
@@ -349,15 +368,12 @@ export function DocenteCombobox({
     e.preventDefault();
     if (!docenteACompletar) return;
 
+    const gradoResuelto = resolverGradoUnificado(compGradoUnificado);
+    if (!gradoResuelto) {
+      toast.error('Seleccione el grado o título académico del docente.');
+      return;
+    }
     const correoLimpio = compCorreo.trim().toLowerCase();
-    if (!compPrefijo.trim()) {
-      toast.error('Seleccione el prefijo de grado del docente.');
-      return;
-    }
-    if (!compGrado.trim()) {
-      toast.error('Seleccione el grado académico del docente.');
-      return;
-    }
     if (!esCorreoInstitucionalUac(correoLimpio)) {
       toast.error(
         'Ingrese un correo institucional válido con dominio @uandina.edu.pe.',
@@ -373,8 +389,8 @@ export function DocenteCombobox({
           servicio: 'titulacion',
           method: 'PATCH',
           body: JSON.stringify({
-            prefijoGrado: compPrefijo.trim(),
-            gradoAcademico: compGrado.trim(),
+            prefijoGrado: gradoResuelto.prefijoGrado,
+            gradoAcademico: gradoResuelto.gradoAcademico,
             condicion: compCondicion,
             correo: correoLimpio,
             telefono: compTelefono.trim() || null,
@@ -405,6 +421,9 @@ export function DocenteCombobox({
   const faltantesSeleccionado = seleccionado
     ? camposFaltantesDocente(seleccionado)
     : [];
+
+  const gradoPreviewNuevo = resolverGradoUnificado(nuevoGradoUnificado);
+  const gradoPreviewComp = resolverGradoUnificado(compGradoUnificado);
 
   return (
     <div ref={containerRef} className="relative space-y-1.5">
@@ -532,7 +551,6 @@ export function DocenteCombobox({
       {/* Desplegable de resultados */}
       {abierto && (
         <div className="absolute left-0 right-0 z-40 mt-1 rounded-2xl border border-gray-200 bg-white shadow-xl overflow-hidden">
-          {/* Cabecera del desplegable */}
           <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-2 text-[11px]">
             <span className="text-gray-500 font-medium">
               {consulta.trim()
@@ -554,7 +572,6 @@ export function DocenteCombobox({
             ) : null}
           </div>
 
-          {/* Opciones */}
           <div className="max-h-64 overflow-y-auto divide-y divide-gray-100">
             {opcionesFiltradas.length === 0 ? (
               <div className="px-4 py-6 text-center space-y-2">
@@ -613,6 +630,11 @@ export function DocenteCombobox({
                         >
                           {doc.condicion}
                         </span>
+                        {doc.gradoAcademico && (
+                          <span className="text-[10px] text-slate-500">
+                            {doc.gradoAcademico}
+                          </span>
+                        )}
                         {!completo && (
                           <span
                             className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-medium"
@@ -635,7 +657,6 @@ export function DocenteCombobox({
             )}
           </div>
 
-          {/* Botón fijo "+ Agregar nuevo docente" (Modal A) */}
           {escuelas.length > 0 && departamentos.length > 0 && (
             <div className="p-2 border-t border-gray-100 bg-gray-50/80">
               <button
@@ -666,7 +687,7 @@ export function DocenteCombobox({
             <FranjaTahuantinsuyo />
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
                   <UserPlus className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
@@ -736,51 +757,48 @@ export function DocenteCombobox({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Prefijo de grado *
+                    Grado / Título académico *
                   </label>
                   <select
                     required
-                    value={nuevoPrefijo}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setNuevoPrefijo(val);
-                      const escObj = escuelas.find(
-                        (esc) => esc.id === Number(nuevoEscuelaId),
-                      );
-                      const sug = sugerirGradoPorPrefijo(val, escObj?.nombre);
-                      if (sug) setNuevoGrado(sug);
-                    }}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-semibold text-[#123C6A]"
+                    value={nuevoGradoUnificado}
+                    onChange={(e) => setNuevoGradoUnificado(e.target.value)}
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-[#123C6A]"
                   >
-                    <option value="">Seleccionar...</option>
-                    {PREFIJOS_GRADO.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
-                      </option>
-                    ))}
+                    <option value="">Seleccionar grado o título...</option>
+                    <optgroup label="Grados de Posgrado">
+                      {OPCIONES_GRADO_UNIFICADO.filter(
+                        (o) => o.grupo === 'Posgrado',
+                      ).map((o) => (
+                        <option key={o.clave} value={o.clave}>
+                          {o.etiqueta}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Títulos Profesionales">
+                      {OPCIONES_GRADO_UNIFICADO.filter(
+                        (o) => o.grupo === 'Título profesional',
+                      ).map((o) => (
+                        <option key={o.clave} value={o.clave}>
+                          {o.etiqueta}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Grado académico *
-                  </label>
-                  <select
-                    required
-                    value={nuevoGrado}
-                    onChange={(e) => setNuevoGrado(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
-                  >
-                    <option value="">Seleccionar...</option>
-                    {GRADOS_ACADEMICOS_LEGIBLES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
+                  {gradoPreviewNuevo && (
+                    <p className="mt-1 text-[11px] text-gray-500">
+                      En resoluciones:{' '}
+                      <b className="text-[#123C6A]">
+                        {gradoPreviewNuevo.prefijoGrado}{' '}
+                        {[nuevoNombres, nuevoApPat, nuevoApMat]
+                          .filter(Boolean)
+                          .join(' ') || 'Docente'}
+                      </b>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -834,7 +852,7 @@ export function DocenteCombobox({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-2">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Escuela profesional *
@@ -848,13 +866,6 @@ export function DocenteCombobox({
                       const escObj = escuelas.find((esc) => esc.id === idEsc);
                       if (escObj) {
                         setNuevoDeptoId(escObj.departamentoDefectoId);
-                        if (nuevoPrefijo === 'Lic.') {
-                          const sug = sugerirGradoPorPrefijo(
-                            'Lic.',
-                            escObj.nombre,
-                          );
-                          if (sug) setNuevoGrado(sug);
-                        }
                       }
                     }}
                     className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
@@ -866,23 +877,10 @@ export function DocenteCombobox({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Departamento académico *
-                  </label>
-                  <select
-                    required
-                    value={nuevoDeptoId}
-                    onChange={(e) => setNuevoDeptoId(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
-                  >
-                    {departamentos.map((dep) => (
-                      <option key={dep.id} value={dep.id}>
-                        {dep.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <p className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                  Departamento académico asignado automáticamente:{' '}
+                  <b className="text-[#123C6A]">{deptoNuevoNombre}</b>
+                </p>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
@@ -953,7 +951,6 @@ export function DocenteCombobox({
               onSubmit={handleGuardarCompletar}
               className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
             >
-              {/* Ficha precargada del docente */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <p className="text-sm font-bold text-[#123C6A] uppercase">
                   {docenteACompletar.nombreCompleto}
@@ -976,60 +973,61 @@ export function DocenteCombobox({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Prefijo de grado (para PDF) *
-                  </label>
-                  <select
-                    required
-                    value={compPrefijo}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setCompPrefijo(val);
-                      const sug = sugerirGradoPorPrefijo(
-                        val,
-                        docenteACompletar.escuelaProfesional.nombre,
-                      );
-                      if (sug) setCompGrado(sug);
-                    }}
-                    className={`w-full rounded-xl border px-3 py-2.5 text-sm font-semibold text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
-                      !compPrefijo
-                        ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
-                        : 'border-gray-300'
-                    }`}
-                  >
-                    <option value="">Seleccionar prefijo...</option>
-                    {PREFIJOS_GRADO.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  Grado / Título académico *
+                </label>
+                <select
+                  required
+                  value={compGradoUnificado}
+                  onChange={(e) => setCompGradoUnificado(e.target.value)}
+                  className={`w-full rounded-xl border px-3 py-2.5 text-sm font-medium text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
+                    !compGradoUnificado
+                      ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
+                      : 'border-gray-300'
+                  }`}
+                >
+                  <option value="">Seleccionar grado o título...</option>
+                  <optgroup label="Grados de Posgrado">
+                    {OPCIONES_GRADO_UNIFICADO.filter(
+                      (o) => o.grupo === 'Posgrado',
+                    ).map((o) => (
+                      <option key={o.clave} value={o.clave}>
+                        {o.etiqueta}
                       </option>
                     ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Grado académico *
-                  </label>
-                  <select
-                    required
-                    value={compGrado}
-                    onChange={(e) => setCompGrado(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2.5 text-sm bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
-                      !compGrado
-                        ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
-                        : 'border-gray-300'
-                    }`}
-                  >
-                    <option value="">Seleccionar grado...</option>
-                    {GRADOS_ACADEMICOS_LEGIBLES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
+                  </optgroup>
+                  <optgroup label="Títulos Profesionales">
+                    {OPCIONES_GRADO_UNIFICADO.filter(
+                      (o) => o.grupo === 'Título profesional',
+                    ).map((o) => (
+                      <option key={o.clave} value={o.clave}>
+                        {o.etiqueta}
                       </option>
                     ))}
-                  </select>
-                </div>
+                  </optgroup>
+                </select>
+                {!compGradoUnificado && gradoBasicoCompletar && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCompGradoUnificado(gradoBasicoCompletar.clave)
+                    }
+                    className="mt-1.5 text-[11px] font-semibold text-[#2880C5] hover:underline"
+                  >
+                    Usar título básico de la escuela:{' '}
+                    {gradoBasicoCompletar.etiqueta}
+                  </button>
+                )}
+                {gradoPreviewComp && (
+                  <p className="mt-1 text-[11px] text-gray-500">
+                    En resoluciones aparecerá como:{' '}
+                    <b className="text-[#123C6A]">
+                      {gradoPreviewComp.prefijoGrado}{' '}
+                      {docenteACompletar.nombreCompleto}
+                    </b>
+                  </p>
+                )}
               </div>
 
               <div>

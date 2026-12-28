@@ -1,13 +1,12 @@
 // Archivo: app/dashboard/docentes/page.tsx
 'use client';
 
-import React, { useEffect, useMemo, useState, FormEvent } from 'react';
+import React, { useEffect, useMemo, useRef, useState, FormEvent } from 'react';
 import Link from 'next/link';
 import {
   Plus,
   Search,
   Edit3,
-  Filter,
   Layers,
   CheckCircle2,
   XCircle,
@@ -21,6 +20,10 @@ import {
   PanelLeft,
   GraduationCap,
   RotateCcw,
+  Mail,
+  Phone,
+  Building2,
+  BookOpen,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -32,14 +35,17 @@ import {
 import {
   CONDICIONES_DOCENTE,
   CondicionDocente,
-  GRADOS_ACADEMICOS_LEGIBLES,
-  PREFIJOS_GRADO,
+  OPCIONES_GRADO_UNIFICADO,
+  PRIORIDAD_CONDICION,
   camposFaltantesDocente,
   claseBadgeCondicion,
   esCorreoInstitucionalUac,
   esDocenteDatosCompletos,
   formatearNombreConPrefijo,
-  sugerirGradoPorPrefijo,
+  obtenerClaveGradoUnificado,
+  obtenerGradoBasicoPorEscuela,
+  prioridadGradoAcademico,
+  resolverGradoUnificado,
 } from '@/lib/docentes-utils';
 import { useSidebar } from '../sidebar-context';
 import { FranjaTahuantinsuyo } from '@/components/uac-ui';
@@ -118,6 +124,20 @@ interface DocenteActivoSelectorItem {
   escuelaProfesional: { id: number; nombre: string; siglasDocumento: string };
 }
 
+function ordenarActivosJerarquico(
+  lista: DocenteActivoSelectorItem[],
+): DocenteActivoSelectorItem[] {
+  return [...lista].sort((a, b) => {
+    const ca = PRIORIDAD_CONDICION[a.condicion] ?? 9;
+    const cb = PRIORIDAD_CONDICION[b.condicion] ?? 9;
+    if (ca !== cb) return ca - cb;
+    const ga = prioridadGradoAcademico(a.gradoAcademico, a.prefijoGrado);
+    const gb = prioridadGradoAcademico(b.gradoAcademico, b.prefijoGrado);
+    if (ga !== gb) return ga - gb;
+    return a.nombreCompleto.localeCompare(b.nombreCompleto, 'es');
+  });
+}
+
 export default function DocentesCatalogoPage() {
   const { sidebarAbierto, toggleSidebar } = useSidebar();
   const [usuario, setUsuario] = useState<UsuarioSesion | null>(null);
@@ -137,32 +157,38 @@ export default function DocentesCatalogoPage() {
   });
   const [paginaActual, setPaginaActual] = useState(1);
   const [busqueda, setBusqueda] = useState('');
+  const [busquedaDebounced, setBusquedaDebounced] = useState('');
   const [escuelaFiltro, setEscuelaFiltro] = useState('');
   const [condicionFiltro, setCondicionFiltro] = useState('');
   const [incompletosFiltro, setIncompletosFiltro] = useState('');
   const [estadoFiltro, setEstadoFiltro] = useState('');
   const [cargando, setCargando] = useState(true);
   const [desactivandoId, setDesactivandoId] = useState<string | null>(null);
+  const requestSeqRef = useRef(0);
 
-  // Estado del Simulador del Embudo por Escuela (/personas/docentes/activos)
+  // Estado del Simulador por Escuela (/personas/docentes/activos)
   const [escuelaEmbudoId, setEscuelaEmbudoId] = useState<number>(0);
   const [incluirOtrosDeptos, setIncluirOtrosDeptos] = useState(false);
   const [docentesActivos, setDocentesActivos] = useState<DocenteActivoSelectorItem[]>([]);
   const [cargandoEmbudo, setCargandoEmbudo] = useState(false);
 
+  // Modal Ficha Detalle (al hacer clic en una tarjeta de "Por Escuela")
+  const [docenteDetalle, setDocenteDetalle] =
+    useState<DocenteActivoSelectorItem | null>(null);
+
   // Modal Crear / Editar Docente
   const [modalAbierto, setModalAbierto] = useState(false);
   const [personaEditar, setPersonaEditar] = useState<PersonaDocenteItem | null>(null);
-  const [prefijoForm, setPrefijoForm] = useState('Mg.');
-  const [gradoForm, setGradoForm] = useState('Maestría');
+  const [gradoUnificadoForm, setGradoUnificadoForm] = useState('Mg.|Maestría');
   const [condicionForm, setCondicionForm] = useState<CondicionDocente>('Contratado');
   const [nombresForm, setNombresForm] = useState('');
   const [apellidoPaternoForm, setApellidoPaternoForm] = useState('');
   const [apellidoMaternoForm, setApellidoMaternoForm] = useState('');
   const [correoForm, setCorreoForm] = useState('');
   const [telefonoForm, setTelefonoForm] = useState('');
-  const [deptoFormId, setDeptoFormId] = useState<number>(0);
   const [escuelaFormId, setEscuelaFormId] = useState<number>(0);
+  const [deptoFormId, setDeptoFormId] = useState<number>(0);
+  const [mostrarCambioDepto, setMostrarCambioDepto] = useState(false);
   const [estadoForm, setEstadoForm] = useState<EstadoDocente>('ACTIVO');
   const [guardando, setGuardando] = useState(false);
 
@@ -205,9 +231,10 @@ export default function DocentesCatalogoPage() {
       incompletos?: string;
     },
   ) => {
+    const seq = ++requestSeqRef.current;
     setCargando(true);
     try {
-      const qVal = overrides?.q !== undefined ? overrides.q : busqueda;
+      const qVal = overrides?.q !== undefined ? overrides.q : busquedaDebounced;
       const pageVal =
         overrides?.page !== undefined ? overrides.page : paginaActual;
       const escVal =
@@ -237,12 +264,16 @@ export default function DocentesCatalogoPage() {
         { servicio: 'titulacion' },
       );
 
+      if (seq !== requestSeqRef.current) return;
       setPersonasDocentes(resp.data);
       setMeta(resp.meta);
     } catch (err) {
+      if (seq !== requestSeqRef.current) return;
       if (err instanceof ApiError) toast.error(err.message);
     } finally {
-      setCargando(false);
+      if (seq === requestSeqRef.current) {
+        setCargando(false);
+      }
     }
   };
 
@@ -253,7 +284,7 @@ export default function DocentesCatalogoPage() {
         '/personas/docentes/activos',
         { servicio: 'titulacion' },
       );
-      setDocentesActivos(data);
+      setDocentesActivos(ordenarActivosJerarquico(data));
     } catch (err) {
       if (err instanceof ApiError) toast.error(err.message);
     } finally {
@@ -270,13 +301,22 @@ export default function DocentesCatalogoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Búsqueda automática en tiempo real (sin requerir Enter)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setBusquedaDebounced(busqueda);
+      setPaginaActual(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [busqueda]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       void cargarDocentes();
     }, 0);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paginaActual, escuelaFiltro, condicionFiltro, incompletosFiltro]);
+  }, [paginaActual, busquedaDebounced, escuelaFiltro, condicionFiltro, incompletosFiltro]);
 
   useEffect(() => {
     if (modoVista === 'EMBUDO') {
@@ -306,39 +346,60 @@ export default function DocentesCatalogoPage() {
     if (!escuelaEmbudoObj) {
       return { nivel1: [], nivel2: [], nivel3: [] };
     }
-    const nivel1 = docentesActivos.filter(
-      (d) => d.escuelaProfesional.id === escuelaEmbudoObj.id,
+    const nivel1 = ordenarActivosJerarquico(
+      docentesActivos.filter(
+        (d) => d.escuelaProfesional.id === escuelaEmbudoObj.id,
+      ),
     );
-    const nivel2 = docentesActivos.filter(
-      (d) =>
-        d.escuelaProfesional.id !== escuelaEmbudoObj.id &&
-        d.departamentoAcademico.id === escuelaEmbudoObj.departamentoDefectoId,
+    const nivel2 = ordenarActivosJerarquico(
+      docentesActivos.filter(
+        (d) =>
+          d.escuelaProfesional.id !== escuelaEmbudoObj.id &&
+          d.departamentoAcademico.id === escuelaEmbudoObj.departamentoDefectoId,
+      ),
     );
     const nivel3 = incluirOtrosDeptos
-      ? docentesActivos.filter(
-          (d) =>
-            d.departamentoAcademico.id !==
-            escuelaEmbudoObj.departamentoDefectoId,
+      ? ordenarActivosJerarquico(
+          docentesActivos.filter(
+            (d) =>
+              d.departamentoAcademico.id !==
+              escuelaEmbudoObj.departamentoDefectoId,
+          ),
         )
       : [];
     return { nivel1, nivel2, nivel3 };
   }, [docentesActivos, escuelaEmbudoObj, incluirOtrosDeptos]);
 
+  const escuelaSeleccionadaForm = useMemo(
+    () => escuelas.find((e) => e.id === Number(escuelaFormId)) || null,
+    [escuelas, escuelaFormId],
+  );
+
+  const deptoSeleccionadoForm = useMemo(
+    () => departamentos.find((d) => d.id === Number(deptoFormId)) || null,
+    [departamentos, deptoFormId],
+  );
+
+  const gradoBasicoSugeridoForm = useMemo(
+    () => obtenerGradoBasicoPorEscuela(escuelaSeleccionadaForm?.nombre),
+    [escuelaSeleccionadaForm],
+  );
+
   const abrirModalCrear = () => {
     setPersonaEditar(null);
-    setPrefijoForm('Mg.');
-    setGradoForm('Maestría');
+    const primeraEsc = escuelas[0];
+    setEscuelaFormId(primeraEsc?.id || 0);
+    setDeptoFormId(
+      primeraEsc?.departamentoDefectoId || departamentos[0]?.id || 0,
+    );
+    setMostrarCambioDepto(false);
+    setGradoUnificadoForm('Mg.|Maestría');
     setCondicionForm('Contratado');
     setNombresForm('');
     setApellidoPaternoForm('');
     setApellidoMaternoForm('');
     setCorreoForm('');
     setTelefonoForm('');
-    const primeraEsc = escuelas[0];
-    setEscuelaFormId(primeraEsc?.id || 0);
-    setDeptoFormId(
-      primeraEsc?.departamentoDefectoId || departamentos[0]?.id || 0,
-    );
     setEstadoForm('ACTIVO');
     setModalAbierto(true);
   };
@@ -346,8 +407,12 @@ export default function DocentesCatalogoPage() {
   const abrirModalEditar = (persona: PersonaDocenteItem) => {
     if (!persona.docente) return;
     setPersonaEditar(persona);
-    setPrefijoForm(persona.docente.prefijoGrado || '');
-    setGradoForm(persona.docente.gradoAcademico || '');
+    setGradoUnificadoForm(
+      obtenerClaveGradoUnificado(
+        persona.docente.prefijoGrado,
+        persona.docente.gradoAcademico,
+      ),
+    );
     setCondicionForm(
       (CONDICIONES_DOCENTE.includes(persona.docente.condicion as CondicionDocente)
         ? persona.docente.condicion
@@ -358,19 +423,39 @@ export default function DocentesCatalogoPage() {
     setApellidoMaternoForm(persona.apellidoMaterno);
     setCorreoForm(persona.correo || '');
     setTelefonoForm(persona.telefono || '');
-    setDeptoFormId(persona.docente.departamentoAcademico.id);
     setEscuelaFormId(persona.docente.escuelaProfesional.id);
+    setDeptoFormId(persona.docente.departamentoAcademico.id);
+    setMostrarCambioDepto(false);
     setEstadoForm(persona.docente.estado);
     setModalAbierto(true);
   };
 
-  const handleCambioPrefijoForm = (nuevoPrefijo: string) => {
-    setPrefijoForm(nuevoPrefijo);
-    const escObj = escuelas.find((e) => e.id === Number(escuelaFormId));
-    const sugerido = sugerirGradoPorPrefijo(nuevoPrefijo, escObj?.nombre);
-    if (sugerido) {
-      setGradoForm(sugerido);
-    }
+  const abrirEdicionDesdeDetalle = (doc: DocenteActivoSelectorItem) => {
+    const personaAdaptada: PersonaDocenteItem = {
+      id: doc.personaId,
+      nombres: doc.nombres,
+      apellidoPaterno: doc.apellidoPaterno,
+      apellidoMaterno: doc.apellidoMaterno,
+      nombreCompleto: doc.nombreCompleto,
+      correo: doc.correo,
+      telefono: doc.telefono,
+      codigoUniversitario: null,
+      esDocente: true,
+      esEstudiante: false,
+      creadoEn: '',
+      actualizadoEn: '',
+      docente: {
+        id: doc.docenteId,
+        prefijoGrado: doc.prefijoGrado,
+        gradoAcademico: doc.gradoAcademico,
+        condicion: doc.condicion,
+        estado: doc.estado,
+        departamentoAcademico: doc.departamentoAcademico,
+        escuelaProfesional: doc.escuelaProfesional,
+      },
+    };
+    setDocenteDetalle(null);
+    abrirModalEditar(personaAdaptada);
   };
 
   const handleCambioEscuelaForm = (nuevaEscuelaId: number) => {
@@ -378,24 +463,22 @@ export default function DocentesCatalogoPage() {
     const escObj = escuelas.find((e) => e.id === nuevaEscuelaId);
     if (escObj) {
       setDeptoFormId(escObj.departamentoDefectoId);
-      if (prefijoForm === 'Lic.') {
-        const sugerido = sugerirGradoPorPrefijo('Lic.', escObj.nombre);
-        if (sugerido) setGradoForm(sugerido);
-      }
     }
   };
 
   const handleGuardarDocente = async (e: FormEvent) => {
     e.preventDefault();
     if (!deptoFormId || !escuelaFormId) {
-      toast.error('Seleccione Escuela Profesional y Departamento Académico.');
+      toast.error('Seleccione la Escuela Profesional.');
       return;
     }
 
+    const gradoResuelto = resolverGradoUnificado(gradoUnificadoForm);
     const correoLimpio = correoForm.trim().toLowerCase();
+
     if (!personaEditar) {
-      if (!prefijoForm.trim() || !gradoForm.trim()) {
-        toast.error('Seleccione el prefijo de grado y el grado académico.');
+      if (!gradoResuelto) {
+        toast.error('Seleccione el grado o título académico del docente.');
         return;
       }
       if (!esCorreoInstitucionalUac(correoLimpio)) {
@@ -409,7 +492,7 @@ export default function DocentesCatalogoPage() {
 
     setGuardando(true);
     try {
-      if (!personaEditar) {
+      if (!personaEditar && gradoResuelto) {
         const creado = await apiFetch<PersonaDocenteItem>('/personas/docentes', {
           servicio: 'titulacion',
           method: 'POST',
@@ -419,8 +502,8 @@ export default function DocentesCatalogoPage() {
             apellidoMaterno: apellidoMaternoForm.trim(),
             correo: correoLimpio,
             ...(telefonoForm.trim() ? { telefono: telefonoForm.trim() } : {}),
-            prefijoGrado: prefijoForm.trim(),
-            gradoAcademico: gradoForm.trim(),
+            prefijoGrado: gradoResuelto.prefijoGrado,
+            gradoAcademico: gradoResuelto.gradoAcademico,
             condicion: condicionForm,
             departamentoAcademicoId: Number(deptoFormId),
             escuelaProfesionalId: Number(escuelaFormId),
@@ -429,7 +512,7 @@ export default function DocentesCatalogoPage() {
         toast.success(
           `Docente registrado: ${formatearNombreConPrefijo(creado.docente?.prefijoGrado, creado.nombreCompleto)}`,
         );
-      } else {
+      } else if (personaEditar) {
         const prefijoPrevio = personaEditar.docente?.prefijoGrado;
         const actualizado = await apiFetch<PersonaDocenteItem>(
           `/personas/${personaEditar.id}`,
@@ -442,8 +525,8 @@ export default function DocentesCatalogoPage() {
               apellidoMaterno: apellidoMaternoForm.trim(),
               correo: correoLimpio || null,
               telefono: telefonoForm.trim() || null,
-              prefijoGrado: prefijoForm.trim() || null,
-              gradoAcademico: gradoForm.trim() || null,
+              prefijoGrado: gradoResuelto ? gradoResuelto.prefijoGrado : null,
+              gradoAcademico: gradoResuelto ? gradoResuelto.gradoAcademico : null,
               condicion: condicionForm,
               departamentoAcademicoId: Number(deptoFormId),
               escuelaProfesionalId: Number(escuelaFormId),
@@ -530,6 +613,7 @@ export default function DocentesCatalogoPage() {
 
   const limpiarFiltros = () => {
     setBusqueda('');
+    setBusquedaDebounced('');
     setEscuelaFiltro('');
     setCondicionFiltro('');
     setIncompletosFiltro('');
@@ -552,21 +636,11 @@ export default function DocentesCatalogoPage() {
       estadoFiltro,
   );
 
-  const opcionesPrefijo = useMemo(() => {
-    const lista: string[] = [...PREFIJOS_GRADO];
-    if (prefijoForm && !lista.includes(prefijoForm)) {
-      return [prefijoForm, ...lista];
-    }
-    return lista;
-  }, [prefijoForm]);
-
-  const opcionesGradoLegible = useMemo(() => {
-    const lista: string[] = [...GRADOS_ACADEMICOS_LEGIBLES];
-    if (gradoForm && !lista.includes(gradoForm)) {
-      return [gradoForm, ...lista];
-    }
-    return lista;
-  }, [gradoForm]);
+  const gradoPreviewForm = resolverGradoUnificado(gradoUnificadoForm);
+  const nombrePreviewForm = [nombresForm, apellidoPaternoForm, apellidoMaternoForm]
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="space-y-6 pb-12 w-full">
@@ -594,7 +668,7 @@ export default function DocentesCatalogoPage() {
               Docentes
             </h1>
             <p className="text-sm sm:text-base text-gray-500 mt-1 max-w-3xl">
-              Padrón de docentes de la Facultad de Ciencias de la Salud por escuela, grado académico y condición.
+              Padrón de docentes de la Facultad de Ciencias de la Salud ordenado por condición y grado académico.
             </p>
           </div>
 
@@ -644,18 +718,16 @@ export default function DocentesCatalogoPage() {
       </div>
 
       {/* =================================================================== */}
-      {/* MODO 1: CATÁLOGO GENERAL CON FILTROS EN SERVIDOR                    */}
+      {/* MODO 1: CATÁLOGO GENERAL CON BÚSQUEDA EN VIVO Y FILTROS             */}
       {/* =================================================================== */}
       {modoVista === 'CATALOGO' && (
         <>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (paginaActual !== 1) {
-                setPaginaActual(1);
-              } else {
-                void cargarDocentes({ page: 1 });
-              }
+              setBusquedaDebounced(busqueda);
+              setPaginaActual(1);
+              void cargarDocentes({ q: busqueda, page: 1 });
             }}
             className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
           >
@@ -664,14 +736,24 @@ export default function DocentesCatalogoPage() {
                 Buscar por Nombre, Apellidos o Correo
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Ej. castro yanet, ycastro@uandina..."
-                  className="w-full rounded-lg border border-gray-300 pl-9 pr-3 py-2 text-xs"
+                  placeholder="Escribe para filtrar en tiempo real..."
+                  className="w-full rounded-lg border border-gray-300 pl-9 pr-8 py-2 text-xs focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/15"
                 />
+                {busqueda && (
+                  <button
+                    type="button"
+                    onClick={() => setBusqueda('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-700"
+                    title="Limpiar búsqueda"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -746,13 +828,6 @@ export default function DocentesCatalogoPage() {
                   <option value="INACTIVO">INACTIVO</option>
                   <option value="CESANTE">CESANTE</option>
                 </select>
-                <button
-                  type="submit"
-                  className="p-2 rounded-xl bg-[#2880C5] text-white hover:bg-[#1E73BE] transition-colors shrink-0"
-                  title="Buscar y filtrar"
-                >
-                  <Filter className="w-4 h-4" />
-                </button>
                 {hayFiltrosActivos && (
                   <button
                     type="button"
@@ -817,7 +892,7 @@ export default function DocentesCatalogoPage() {
                               ) : (
                                 <span
                                   className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 font-mono text-xs shrink-0"
-                                  title="Prefijo de grado pendiente"
+                                  title="Grado académico pendiente"
                                 >
                                   —
                                 </span>
@@ -893,7 +968,7 @@ export default function DocentesCatalogoPage() {
                                 doc.estado === 'ACTIVO'
                                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                   : doc.estado === 'CESANTE'
-                                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                    ? 'bg-slate-100 text-slate-600 border border-slate-200'
                                     : 'bg-gray-100 text-gray-600 border border-gray-200'
                               }`}
                             >
@@ -986,7 +1061,7 @@ export default function DocentesCatalogoPage() {
       )}
 
       {/* =================================================================== */}
-      {/* MODO 2: DOCENTES POR ESCUELA + OTROS DOCENTES                       */}
+      {/* MODO 2: DOCENTES POR ESCUELA (TARJETAS CLICABLES CON FICHA)         */}
       {/* =================================================================== */}
       {modoVista === 'EMBUDO' && (
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-5">
@@ -999,7 +1074,7 @@ export default function DocentesCatalogoPage() {
                 </h3>
               </div>
               <p className="text-xs text-gray-500">
-                Ordenados por condición (Ordinario, Contratado, Jefe de práctica).
+                Ordenados por condición (Ordinario, Contratado, Jefe de práctica) y grado académico. Haz clic en cualquier docente para ver su ficha o editarlo.
               </p>
             </div>
 
@@ -1029,12 +1104,12 @@ export default function DocentesCatalogoPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/30 p-4 space-y-3">
+              <div className="rounded-xl border border-[#C2DDF2] bg-[#F4F9FD]/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-emerald-900">
+                  <span className="text-xs font-extrabold text-[#123C6A]">
                     Docentes de {escuelaEmbudoObj?.nombre || 'la escuela seleccionada'}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-[11px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#EAF3FB] border border-[#C2DDF2] text-[#123C6A] font-mono text-[11px] font-bold">
                     {nivelesEmbudo.nivel1.length}
                   </span>
                 </div>
@@ -1047,34 +1122,38 @@ export default function DocentesCatalogoPage() {
                     {nivelesEmbudo.nivel1.map((d) => {
                       const completo = esDocenteDatosCompletos(d);
                       return (
-                        <div
+                        <button
                           key={d.docenteId}
-                          className="p-3 rounded-lg bg-white border border-emerald-200 shadow-2xs text-xs space-y-1"
+                          type="button"
+                          onClick={() => setDocenteDetalle(d)}
+                          className="text-left p-3.5 rounded-xl bg-white border border-gray-200 hover:border-[#2880C5] hover:shadow-sm transition-all text-xs space-y-1.5 cursor-pointer group"
                         >
-                          <p className="font-bold text-gray-900 uppercase">
-                            {formatearNombreConPrefijo(d.prefijoGrado, d.nombreCompleto)}
-                          </p>
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-bold text-gray-900 uppercase group-hover:text-[#123C6A] transition-colors">
+                              {formatearNombreConPrefijo(d.prefijoGrado, d.nombreCompleto)}
+                            </p>
+                          </div>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${claseBadgeCondicion(d.condicion)}`}
                             >
                               {d.condicion}
                             </span>
-                            {d.gradoAcademico && (
-                              <span className="text-[11px] text-gray-600">
-                                {d.gradoAcademico}
-                              </span>
-                            )}
+                            <span className="text-[11px] text-gray-600">
+                              {d.gradoAcademico || 'Grado sin registrar'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <span className="text-[11px] text-slate-500 truncate">
+                              {d.correo || 'Correo sin registrar'}
+                            </span>
                             {!completo && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-medium">
-                                Datos pendientes
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium shrink-0">
+                                Pendiente
                               </span>
                             )}
                           </div>
-                          <p className="text-[10px] text-gray-500">
-                            {d.departamentoAcademico.nombre}
-                          </p>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -1095,22 +1174,24 @@ export default function DocentesCatalogoPage() {
                 </button>
 
                 {incluirOtrosDeptos && (
-                  <div className="rounded-xl border border-[#C2DDF2] bg-[#F4F9FD] p-4 space-y-3">
+                  <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-[#123C6A]">
                         Otros docentes de la Facultad
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white border border-[#C2DDF2] text-[#123C6A] font-mono text-[11px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[#123C6A] font-mono text-[11px] font-bold">
                         {nivelesEmbudo.nivel2.length + nivelesEmbudo.nivel3.length}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {[...nivelesEmbudo.nivel2, ...nivelesEmbudo.nivel3].map((d) => (
-                        <div
+                        <button
                           key={d.docenteId}
-                          className="p-3 rounded-lg bg-white border border-gray-200 shadow-2xs text-xs space-y-1"
+                          type="button"
+                          onClick={() => setDocenteDetalle(d)}
+                          className="text-left p-3.5 rounded-xl bg-white border border-gray-200 hover:border-[#2880C5] hover:shadow-sm transition-all text-xs space-y-1.5 cursor-pointer group"
                         >
-                          <p className="font-bold text-gray-900 uppercase">
+                          <p className="font-bold text-gray-900 uppercase group-hover:text-[#123C6A] transition-colors">
                             {formatearNombreConPrefijo(d.prefijoGrado, d.nombreCompleto)}
                           </p>
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -1123,7 +1204,10 @@ export default function DocentesCatalogoPage() {
                               {d.escuelaProfesional.nombre}
                             </span>
                           </div>
-                        </div>
+                          <p className="text-[11px] text-slate-500">
+                            {d.gradoAcademico || 'Grado sin registrar'}
+                          </p>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -1135,7 +1219,135 @@ export default function DocentesCatalogoPage() {
       )}
 
       {/* =================================================================== */}
-      {/* MODAL CREAR / EDITAR DOCENTE                                        */}
+      {/* MODAL FICHA DETALLE DEL DOCENTE (DESDE VISTA "POR ESCUELA")         */}
+      {/* =================================================================== */}
+      {docenteDetalle && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+          onClick={() => setDocenteDetalle(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full shadow-xl border border-gray-200 overflow-hidden my-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <FranjaTahuantinsuyo />
+            <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+                  <GraduationCap className="w-5 h-5 text-[#123C6A]" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-[#123C6A] uppercase leading-snug">
+                    {formatearNombreConPrefijo(
+                      docenteDetalle.prefijoGrado,
+                      docenteDetalle.nombreCompleto,
+                    )}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${claseBadgeCondicion(docenteDetalle.condicion)}`}
+                    >
+                      {docenteDetalle.condicion}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      {docenteDetalle.estado}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDocenteDetalle(null)}
+                className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-3.5 text-xs">
+              <div className="flex items-start gap-3">
+                <BookOpen className="w-4 h-4 text-[#2880C5] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] text-gray-500">Grado / Título académico</p>
+                  <p className="font-semibold text-gray-900">
+                    {docenteDetalle.gradoAcademico
+                      ? `${docenteDetalle.gradoAcademico}${docenteDetalle.prefijoGrado ? ` (${docenteDetalle.prefijoGrado})` : ''}`
+                      : 'Sin registrar'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Building2 className="w-4 h-4 text-[#2880C5] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] text-gray-500">Escuela y Departamento</p>
+                  <p className="font-semibold text-[#123C6A]">
+                    {docenteDetalle.escuelaProfesional.nombre}
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    Depto. Académico de {docenteDetalle.departamentoAcademico.nombre}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Mail className="w-4 h-4 text-[#2880C5] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] text-gray-500">Correo institucional</p>
+                  <p
+                    className={
+                      docenteDetalle.correo
+                        ? 'font-mono font-medium text-gray-800'
+                        : 'italic text-slate-400'
+                    }
+                  >
+                    {docenteDetalle.correo || 'Sin registrar'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Phone className="w-4 h-4 text-[#2880C5] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] text-gray-500">Teléfono</p>
+                  <p
+                    className={
+                      docenteDetalle.telefono
+                        ? 'font-medium text-gray-800'
+                        : 'italic text-slate-400'
+                    }
+                  >
+                    {docenteDetalle.telefono || 'Sin registrar'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setDocenteDetalle(null)}
+                  className="px-4 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50 transition-colors"
+                >
+                  Cerrar
+                </button>
+                {puedeCrearEditar && (
+                  <button
+                    type="button"
+                    onClick={() => abrirEdicionDesdeDetalle(docenteDetalle)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] transition-colors"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Editar docente</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL CREAR / EDITAR DOCENTE (UNIFICADO Y SIN CAMPOS REDUNDANTES)   */}
       {/* =================================================================== */}
       {modalAbierto && (
         <div
@@ -1149,15 +1361,15 @@ export default function DocentesCatalogoPage() {
             <FranjaTahuantinsuyo />
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-50 border border-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
                   <GraduationCap className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#123C6A]">
-                    {personaEditar ? 'Editar / completar docente' : 'Registrar docente'}
+                    {personaEditar ? 'Editar docente' : 'Registrar docente'}
                   </h3>
                   <p className="text-xs text-gray-500">
-                    Prefijo para resoluciones, grado académico, condición y adscripción
+                    El prefijo para resoluciones y el departamento se asignan automáticamente.
                   </p>
                 </div>
               </div>
@@ -1178,78 +1390,10 @@ export default function DocentesCatalogoPage() {
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-2.5 text-xs text-gray-600">
                   <ShieldCheck className="w-4 h-4 text-[#123C6A] shrink-0 mt-0.5" />
                   <span>
-                    Si actualizas el prefijo o grado académico, se aplicará solo a las nuevas resoluciones sin modificar los documentos ya emitidos.
+                    Si actualizas el grado académico, se aplicará solo a las nuevas resoluciones sin modificar los documentos ya emitidos.
                   </span>
                 </div>
               )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Prefijo de grado {!personaEditar ? '*' : ''}
-                  </label>
-                  <select
-                    value={prefijoForm}
-                    required={!personaEditar}
-                    onChange={(e) => handleCambioPrefijoForm(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2.5 text-sm font-semibold text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors ${
-                      personaEditar && !prefijoForm
-                        ? 'border-[#2880C5]/60 bg-[#F4F9FD]'
-                        : 'border-gray-300'
-                    }`}
-                  >
-                    <option value="">Seleccionar...</option>
-                    {opcionesPrefijo.map((p) => (
-                      <option key={p} value={p}>
-                        {p}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Grado académico {!personaEditar ? '*' : ''}
-                  </label>
-                  <select
-                    value={gradoForm}
-                    required={!personaEditar}
-                    onChange={(e) => setGradoForm(e.target.value)}
-                    className={`w-full rounded-xl border px-3 py-2.5 text-sm bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors ${
-                      personaEditar && !gradoForm
-                        ? 'border-[#2880C5]/60 bg-[#F4F9FD]'
-                        : 'border-gray-300'
-                    }`}
-                  >
-                    <option value="">Seleccionar...</option>
-                    {opcionesGradoLegible.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Condición *
-                  </label>
-                  <select
-                    value={condicionForm}
-                    required
-                    onChange={(e) =>
-                      setCondicionForm(e.target.value as CondicionDocente)
-                    }
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
-                  >
-                    {CONDICIONES_DOCENTE.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
@@ -1298,6 +1442,85 @@ export default function DocentesCatalogoPage() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Grado / Título académico {!personaEditar ? '*' : ''}
+                  </label>
+                  <select
+                    value={gradoUnificadoForm}
+                    required={!personaEditar}
+                    onChange={(e) => setGradoUnificadoForm(e.target.value)}
+                    className={`w-full rounded-xl border px-3 py-2.5 text-sm font-medium text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors ${
+                      personaEditar && !gradoUnificadoForm
+                        ? 'border-[#2880C5]/60 bg-[#F4F9FD]'
+                        : 'border-gray-300'
+                    }`}
+                  >
+                    <option value="">Seleccionar grado o título...</option>
+                    <optgroup label="Grados de Posgrado">
+                      {OPCIONES_GRADO_UNIFICADO.filter(
+                        (o) => o.grupo === 'Posgrado',
+                      ).map((o) => (
+                        <option key={o.clave} value={o.clave}>
+                          {o.etiqueta}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Títulos Profesionales">
+                      {OPCIONES_GRADO_UNIFICADO.filter(
+                        (o) => o.grupo === 'Título profesional',
+                      ).map((o) => (
+                        <option key={o.clave} value={o.clave}>
+                          {o.etiqueta}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  {!gradoUnificadoForm && gradoBasicoSugeridoForm && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGradoUnificadoForm(gradoBasicoSugeridoForm.clave)
+                      }
+                      className="mt-1.5 text-[11px] font-semibold text-[#2880C5] hover:underline"
+                    >
+                      Usar título básico de la escuela:{' '}
+                      {gradoBasicoSugeridoForm.etiqueta}
+                    </button>
+                  )}
+                  {gradoPreviewForm && (
+                    <p className="mt-1 text-[11px] text-gray-500">
+                      En resoluciones:{' '}
+                      <span className="font-semibold text-[#123C6A]">
+                        {gradoPreviewForm.prefijoGrado}{' '}
+                        {nombrePreviewForm || 'Nombre del docente'}
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Condición *
+                  </label>
+                  <select
+                    value={condicionForm}
+                    required
+                    onChange={(e) =>
+                      setCondicionForm(e.target.value as CondicionDocente)
+                    }
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
+                  >
+                    {CONDICIONES_DOCENTE.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
@@ -1333,7 +1556,7 @@ export default function DocentesCatalogoPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-2">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Escuela Profesional *
@@ -1353,14 +1576,27 @@ export default function DocentesCatalogoPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Departamento Académico *
-                  </label>
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                  <span>
+                    Departamento académico asignado automáticamente:{' '}
+                    <b className="text-[#123C6A]">
+                      {deptoSeleccionadoForm?.nombre || '—'}
+                    </b>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMostrarCambioDepto((prev) => !prev)}
+                    className="text-[#2880C5] font-semibold hover:underline shrink-0"
+                  >
+                    {mostrarCambioDepto ? 'Ocultar' : 'Cambiar'}
+                  </button>
+                </div>
+
+                {mostrarCambioDepto && (
                   <select
                     value={deptoFormId}
                     onChange={(e) => setDeptoFormId(Number(e.target.value))}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs focus:border-[#0B2B5A] focus:outline-none"
                   >
                     {departamentos.map((dep) => (
                       <option key={dep.id} value={dep.id}>
@@ -1368,7 +1604,7 @@ export default function DocentesCatalogoPage() {
                       </option>
                     ))}
                   </select>
-                </div>
+                )}
               </div>
 
               {personaEditar && (
