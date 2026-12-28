@@ -413,7 +413,7 @@ export function DocenteCombobox({
         <div
           className={`rounded-xl border px-3 py-2.5 bg-white transition-colors ${
             faltantesSeleccionado.length > 0
-              ? 'border-amber-400 bg-amber-50/30'
+              ? 'border-[#2880C5]/70 bg-[#F4F9FD]'
               : 'border-gray-300 hover:border-[#2880C5]'
           }`}
         >
@@ -471,15 +471,15 @@ export function DocenteCombobox({
           </div>
 
           {faltantesSeleccionado.length > 0 && (
-            <div className="mt-2 pt-2 border-t border-amber-200 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>Falta: {faltantesSeleccionado.join(', ')}</span>
+            <div className="mt-2 pt-2 border-t border-[#C2DDF2] flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#123C6A]">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 text-[#2880C5]" />
+                <span>Pendiente: {faltantesSeleccionado.join(', ')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => abrirModalCompletar(seleccionado)}
-                className="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-semibold hover:bg-amber-700 transition-colors shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-[#2880C5] text-white text-[11px] font-semibold hover:bg-[#1E73BE] transition-colors shrink-0"
               >
                 Completar datos
               </button>
@@ -615,10 +615,10 @@ export function DocenteCombobox({
                         </span>
                         {!completo && (
                           <span
-                            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold"
-                            title={`Faltan: ${faltantes.join(', ')}`}
+                            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-medium"
+                            title={`Pendiente: ${faltantes.join(', ')}`}
                           >
-                            <AlertCircle className="w-2.5 h-2.5 shrink-0" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                             <span>Datos incompletos</span>
                           </span>
                         )}
@@ -928,8 +928,8 @@ export function DocenteCombobox({
             <FranjaTahuantinsuyo />
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 text-amber-700" />
+                <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5 text-[#123C6A]" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-[#123C6A]">
@@ -967,10 +967,10 @@ export function DocenteCombobox({
                     {docenteACompletar.condicion}
                   </span>
                 </div>
-                <p className="text-[11px] text-amber-800 font-medium pt-1 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <p className="text-[11px] text-[#123C6A] font-medium pt-1 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#2880C5]" />
                   <span>
-                    Campos faltantes resaltados:{' '}
+                    Campos requeridos por completar:{' '}
                     {camposFaltantesDocente(docenteACompletar).join(', ')}.
                   </span>
                 </p>
@@ -995,7 +995,7 @@ export function DocenteCombobox({
                     }}
                     className={`w-full rounded-xl border px-3 py-2.5 text-sm font-semibold text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
                       !compPrefijo
-                        ? 'border-amber-400 bg-amber-50/50 ring-1 ring-amber-300'
+                        ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
                         : 'border-gray-300'
                     }`}
                   >
@@ -1018,7 +1018,7 @@ export function DocenteCombobox({
                     onChange={(e) => setCompGrado(e.target.value)}
                     className={`w-full rounded-xl border px-3 py-2.5 text-sm bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
                       !compGrado
-                        ? 'border-amber-400 bg-amber-50/50 ring-1 ring-amber-300'
+                        ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
                         : 'border-gray-300'
                     }`}
                   >
@@ -1045,7 +1045,7 @@ export function DocenteCombobox({
                   placeholder="docente@uandina.edu.pe"
                   className={`w-full rounded-xl border px-3 py-2.5 text-sm font-mono lowercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
                     !compCorreo.trim()
-                      ? 'border-amber-400 bg-amber-50/50 ring-1 ring-amber-300'
+                      ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
                       : 'border-gray-300'
                   }`}
                 />

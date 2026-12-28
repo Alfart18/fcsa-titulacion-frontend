@@ -20,7 +20,6 @@ import {
   ChevronRight,
   PanelLeft,
   GraduationCap,
-  AlertCircle,
   RotateCcw,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -816,8 +815,11 @@ export default function DocentesCatalogoPage() {
                                   {doc.prefijoGrado}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-700 font-medium text-[11px] shrink-0">
-                                  Sin prefijo
+                                <span
+                                  className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-400 font-mono text-xs shrink-0"
+                                  title="Prefijo de grado pendiente"
+                                >
+                                  —
                                 </span>
                               )}
                               <span className="font-semibold text-gray-900 text-xs xl:text-sm uppercase">
@@ -826,11 +828,11 @@ export default function DocentesCatalogoPage() {
                             </div>
                             {!completo && (
                               <span
-                                className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-800"
-                                title={`Faltan: ${faltantes.join(', ')}`}
+                                className="inline-flex items-center gap-1 mt-1 text-[11px] text-slate-400"
+                                title={`Pendiente: ${faltantes.join(', ')}`}
                               >
-                                <AlertCircle className="w-3 h-3 shrink-0" />
-                                <span>Falta: {faltantes.join(', ')}</span>
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-300 shrink-0" />
+                                <span>Pendiente: {faltantes.join(', ')}</span>
                               </span>
                             )}
                           </td>
@@ -840,10 +842,10 @@ export default function DocentesCatalogoPage() {
                                 className={`text-xs font-medium ${
                                   doc.gradoAcademico
                                     ? 'text-gray-800'
-                                    : 'text-amber-700 italic'
+                                    : 'text-slate-400 italic'
                                 }`}
                               >
-                                {doc.gradoAcademico || 'Grado pendiente'}
+                                {doc.gradoAcademico || 'Sin registrar'}
                               </span>
                               <span
                                 className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${claseBadgeCondicion(doc.condicion)}`}
@@ -855,14 +857,14 @@ export default function DocentesCatalogoPage() {
                           <td className="py-3 px-3 text-xs">
                             {persona.correo ? (
                               <span
-                                className="font-mono text-gray-600 block truncate max-w-[200px]"
+                                className="font-mono text-gray-700 block truncate max-w-[200px]"
                                 title={persona.correo}
                               >
                                 {persona.correo}
                               </span>
                             ) : (
-                              <span className="text-amber-700 italic text-[11px]">
-                                Correo pendiente
+                              <span className="text-slate-400 italic text-xs">
+                                Sin registrar
                               </span>
                             )}
                             {persona.telefono && (
@@ -908,14 +910,10 @@ export default function DocentesCatalogoPage() {
                               <button
                                 type="button"
                                 onClick={() => abrirModalEditar(persona)}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
-                                  completo
-                                    ? 'border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] hover:bg-[#D9E9F7]'
-                                    : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                                }`}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-xs font-semibold hover:bg-[#D9E9F7] transition-colors"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
-                                <span>{completo ? 'Editar' : 'Completar'}</span>
+                                <span>Editar</span>
                               </button>
                               {puedeDesactivar && doc.estado === 'ACTIVO' && (
                                 <button
@@ -1068,8 +1066,8 @@ export default function DocentesCatalogoPage() {
                               </span>
                             )}
                             {!completo && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">
-                                Datos incompletos
+                              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-medium">
+                                Datos pendientes
                               </span>
                             )}
                           </div>
@@ -1196,7 +1194,7 @@ export default function DocentesCatalogoPage() {
                     onChange={(e) => handleCambioPrefijoForm(e.target.value)}
                     className={`w-full rounded-xl border px-3 py-2.5 text-sm font-semibold text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors ${
                       personaEditar && !prefijoForm
-                        ? 'border-amber-400 bg-amber-50/40'
+                        ? 'border-[#2880C5]/60 bg-[#F4F9FD]'
                         : 'border-gray-300'
                     }`}
                   >
@@ -1219,7 +1217,7 @@ export default function DocentesCatalogoPage() {
                     onChange={(e) => setGradoForm(e.target.value)}
                     className={`w-full rounded-xl border px-3 py-2.5 text-sm bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors ${
                       personaEditar && !gradoForm
-                        ? 'border-amber-400 bg-amber-50/40'
+                        ? 'border-[#2880C5]/60 bg-[#F4F9FD]'
                         : 'border-gray-300'
                     }`}
                   >
@@ -1314,7 +1312,7 @@ export default function DocentesCatalogoPage() {
                     placeholder="docente@uandina.edu.pe"
                     className={`w-full rounded-xl border px-3 py-2.5 text-sm font-mono lowercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors ${
                       personaEditar && !correoForm.trim()
-                        ? 'border-amber-400 bg-amber-50/40'
+                        ? 'border-[#2880C5]/60 bg-[#F4F9FD]'
                         : 'border-gray-300'
                     }`}
                   />
