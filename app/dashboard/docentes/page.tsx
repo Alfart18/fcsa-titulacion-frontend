@@ -1353,14 +1353,8 @@ export default function DocentesCatalogoPage() {
       {/* MODAL CREAR / EDITAR DOCENTE (UNIFICADO Y SIN CAMPOS REDUNDANTES)   */}
       {/* =================================================================== */}
       {modalAbierto && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setModalAbierto(false)}
-        >
-          <div
-            className="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-gray-200 overflow-hidden my-6"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-gray-200 overflow-hidden my-6">
             <FranjaTahuantinsuyo />
             <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">

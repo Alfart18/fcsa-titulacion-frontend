@@ -7,6 +7,7 @@ import {
   AlertCircle,
   Check,
   ChevronDown,
+  Copy,
   GraduationCap,
   Loader2,
   Plus,
@@ -171,6 +172,18 @@ export function DocenteCombobox({
   const [compEscuelaId, setCompEscuelaId] = useState<number>(0);
   const [compDeptoId, setCompDeptoId] = useState<number>(0);
   const [guardandoCompletar, setGuardandoCompletar] = useState(false);
+  const [nombreCopiado, setNombreCopiado] = useState(false);
+
+  const copiarNombreDocente = async (nombre: string) => {
+    try {
+      await navigator.clipboard.writeText(nombre);
+      setNombreCopiado(true);
+      toast.success('Nombre copiado al portapapeles.');
+      setTimeout(() => setNombreCopiado(false), 2000);
+    } catch {
+      toast.error('No se pudo copiar automáticamente; selecciona el texto manualmente.');
+    }
+  };
 
   const seleccionado = useMemo(
     () => docentes.find((d) => d.docenteId === value) || null,
@@ -687,14 +700,8 @@ export function DocenteCombobox({
       {modalCrearAbierto &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div
-            className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-            onClick={() => setModalCrearAbierto(false)}
-          >
-            <div
-              className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden my-6"
-              onClick={(e) => e.stopPropagation()}
-            >
+          <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden my-6">
               <FranjaTahuantinsuyo />
               <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -915,14 +922,8 @@ export function DocenteCombobox({
       {docenteACompletar &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div
-            className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-            onClick={() => setDocenteACompletar(null)}
-          >
-            <div
-              className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden my-6"
-              onClick={(e) => e.stopPropagation()}
-            >
+          <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden my-6">
               <FranjaTahuantinsuyo />
               <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -951,10 +952,32 @@ export function DocenteCombobox({
                 onSubmit={handleGuardarCompletar}
                 className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
               >
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <p className="text-sm font-bold text-[#123C6A] uppercase">
-                    {docenteACompletar.nombreCompleto}
-                  </p>
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-bold text-[#123C6A] uppercase select-all">
+                      {docenteACompletar.nombreCompleto}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void copiarNombreDocente(docenteACompletar.nombreCompleto)
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#C2DDF2] bg-[#EAF3FB] text-[#123C6A] text-[11px] font-semibold hover:bg-[#D9E9F7] transition-colors shrink-0"
+                      title="Copiar nombre completo para buscar correo"
+                    >
+                      {nombreCopiado ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-600" />
+                          <span>Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>Copiar nombre</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-600">
                     <span>{docenteACompletar.escuelaProfesional.nombre}</span>
                     <span>·</span>

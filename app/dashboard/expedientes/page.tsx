@@ -1147,15 +1147,11 @@ export default function ExpedientesListPage() {
       {/* MODAL DE NUEVO EXPEDIENTE (ESTILO RESUMEN GENERAL + CELESTE UAC)    */}
       {/* =================================================================== */}
       {modalAbierto && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setModalAbierto(false)}
-        >
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
           <div
             className={`bg-white rounded-2xl w-full shadow-xl border border-gray-200 overflow-hidden my-6 transition-all ${
               faseModal === 'VALIDAR_CODIGO' ? 'max-w-xl' : 'max-w-2xl'
             }`}
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Franja superior sutil de los 7 colores UAC */}
             <FranjaTahuantinsuyo />
