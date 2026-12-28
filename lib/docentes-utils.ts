@@ -285,3 +285,80 @@ export function claseBadgeCondicion(condicion: string | null | undefined): strin
 export function esCorreoInstitucionalUac(correo: string): boolean {
   return /^[^\s@]+@uandina\.edu\.pe$/i.test(correo.trim());
 }
+
+const PARTICULAS_APELLIDO = new Set([
+  'de',
+  'del',
+  'la',
+  'las',
+  'los',
+  'y',
+  'san',
+  'santa',
+  'mc',
+  'mac',
+  'van',
+  'von',
+  'da',
+  'dos',
+  'di',
+]);
+
+/**
+ * Divide un campo unificado "Apellidos" (paterno primero, materno después) en
+ * { apellidoPaterno, apellidoMaterno }, respetando apellidos compuestos comunes
+ * como "De la Torre Vargas", "Del Castillo Estrada" o "Núñez del Prado Zora".
+ */
+export function dividirApellidos(
+  apellidosRaw: string,
+): { apellidoPaterno: string; apellidoMaterno: string } | null {
+  const palabras = apellidosRaw.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+  if (palabras.length < 2) return null;
+  if (palabras.length === 2) {
+    return {
+      apellidoPaterno: palabras[0],
+      apellidoMaterno: palabras[1],
+    };
+  }
+
+  let idx = 0;
+  // Consumir partículas iniciales del apellido paterno (ej. "De la Torre ...")
+  while (
+    idx < palabras.length - 2 &&
+    PARTICULAS_APELLIDO.has(normalizarTextoBusqueda(palabras[idx]))
+  ) {
+    idx++;
+  }
+  // Consumir núcleo del apellido paterno
+  idx++;
+
+  // Si inmediatamente después del núcleo vienen partículas seguidas de otra palabra
+  // y aún queda al menos 1 palabra para el apellido materno (ej. "Núñez del Prado Zora")
+  if (
+    idx < palabras.length - 1 &&
+    PARTICULAS_APELLIDO.has(normalizarTextoBusqueda(palabras[idx]))
+  ) {
+    let j = idx;
+    while (
+      j < palabras.length - 1 &&
+      PARTICULAS_APELLIDO.has(normalizarTextoBusqueda(palabras[j]))
+    ) {
+      j++;
+    }
+    if (j < palabras.length - 1) {
+      idx = j + 1;
+    }
+  }
+
+  const apellidoPaterno = palabras.slice(0, idx).join(' ').trim();
+  const apellidoMaterno = palabras.slice(idx).join(' ').trim();
+
+  if (!apellidoPaterno || !apellidoMaterno) {
+    return {
+      apellidoPaterno: palabras[0],
+      apellidoMaterno: palabras.slice(1).join(' '),
+    };
+  }
+  return { apellidoPaterno, apellidoMaterno };
+}
+

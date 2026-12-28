@@ -2,6 +2,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState, FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   Check,
@@ -24,6 +25,7 @@ import {
   camposFaltantesDocente,
   claseBadgeCondicion,
   coincideBusquedaTokens,
+  dividirApellidos,
   esCorreoInstitucionalUac,
   esDocenteDatosCompletos,
   formatearNombreConPrefijo,
@@ -148,8 +150,7 @@ export function DocenteCombobox({
   // Modal A: Agregar nuevo docente
   const [modalCrearAbierto, setModalCrearAbierto] = useState(false);
   const [nuevoNombres, setNuevoNombres] = useState('');
-  const [nuevoApPat, setNuevoApPat] = useState('');
-  const [nuevoApMat, setNuevoApMat] = useState('');
+  const [nuevoApellidos, setNuevoApellidos] = useState('');
   const [nuevoGradoUnificado, setNuevoGradoUnificado] = useState('Mg.|Maestría');
   const [nuevoCondicion, setNuevoCondicion] =
     useState<CondicionDocente>('Contratado');
@@ -263,8 +264,7 @@ export function DocenteCombobox({
     setAbierto(false);
     const partes = consulta.trim().split(/\s+/).filter(Boolean);
     setNuevoNombres(partes[0] || '');
-    setNuevoApPat(partes[1] || '');
-    setNuevoApMat(partes.slice(2).join(' ') || '');
+    setNuevoApellidos(partes.slice(1).join(' ') || '');
     setNuevoGradoUnificado('Mg.|Maestría');
     setNuevoCondicion('Contratado');
     setNuevoCorreo('');
@@ -307,6 +307,14 @@ export function DocenteCombobox({
 
   const handleGuardarNuevoDocente = async (e: FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
+    const apellidosSeparados = dividirApellidos(nuevoApellidos);
+    if (!nuevoNombres.trim() || !apellidosSeparados) {
+      toast.error(
+        'Ingrese nombres y ambos apellidos (paterno y materno) del docente.',
+      );
+      return;
+    }
     if (!nuevoEscuelaId || !nuevoDeptoId) {
       toast.error('Seleccione la Escuela Profesional.');
       return;
@@ -333,8 +341,8 @@ export function DocenteCombobox({
           method: 'POST',
           body: JSON.stringify({
             nombres: nuevoNombres.trim(),
-            apellidoPaterno: nuevoApPat.trim(),
-            apellidoMaterno: nuevoApMat.trim(),
+            apellidoPaterno: apellidosSeparados.apellidoPaterno,
+            apellidoMaterno: apellidosSeparados.apellidoMaterno,
             prefijoGrado: gradoResuelto.prefijoGrado,
             gradoAcademico: gradoResuelto.gradoAcademico,
             condicion: nuevoCondicion,
@@ -366,6 +374,7 @@ export function DocenteCombobox({
 
   const handleGuardarCompletar = async (e: FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!docenteACompletar) return;
 
     const gradoResuelto = resolverGradoUnificado(compGradoUnificado);
@@ -673,100 +682,310 @@ export function DocenteCombobox({
       )}
 
       {/* =================================================================== */}
-      {/* MODAL A — AGREGAR NUEVO DOCENTE                                     */}
+      {/* MODAL A — AGREGAR NUEVO DOCENTE (Portal fuera del <form> padre)     */}
       {/* =================================================================== */}
-      {modalCrearAbierto && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setModalCrearAbierto(false)}
-        >
+      {modalCrearAbierto &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden my-6"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+            onClick={() => setModalCrearAbierto(false)}
           >
-            <FranjaTahuantinsuyo />
-            <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
-                  <UserPlus className="w-5 h-5 text-[#123C6A]" />
+            <div
+              className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 overflow-hidden my-6"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <FranjaTahuantinsuyo />
+              <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
+                    <UserPlus className="w-5 h-5 text-[#123C6A]" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#123C6A]">
+                      Agregar nuevo docente
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Al guardar quedará seleccionado automáticamente en esta resolución.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#123C6A]">
-                    Agregar nuevo docente
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Al guardar quedará seleccionado automáticamente en esta resolución.
+                <button
+                  type="button"
+                  onClick={() => setModalCrearAbierto(false)}
+                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form
+                onSubmit={handleGuardarNuevoDocente}
+                className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Nombres *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={nuevoNombres}
+                      onChange={(e) => setNuevoNombres(e.target.value)}
+                      placeholder="Ej. Yanet"
+                      className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Apellidos (paterno y materno) *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={200}
+                      value={nuevoApellidos}
+                      onChange={(e) => setNuevoApellidos(e.target.value)}
+                      placeholder="Ej. Castro Vargas"
+                      className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Grado / Título académico *
+                    </label>
+                    <select
+                      required
+                      value={nuevoGradoUnificado}
+                      onChange={(e) => setNuevoGradoUnificado(e.target.value)}
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-[#123C6A]"
+                    >
+                      <option value="">Seleccionar grado o título...</option>
+                      <optgroup label="Grados de Posgrado">
+                        {OPCIONES_GRADO_UNIFICADO.filter(
+                          (o) => o.grupo === 'Posgrado',
+                        ).map((o) => (
+                          <option key={o.clave} value={o.clave}>
+                            {o.etiqueta}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Títulos Profesionales">
+                        {OPCIONES_GRADO_UNIFICADO.filter(
+                          (o) => o.grupo === 'Título profesional',
+                        ).map((o) => (
+                          <option key={o.clave} value={o.clave}>
+                            {o.etiqueta}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
+                    {gradoPreviewNuevo && (
+                      <p className="mt-1 text-[11px] text-gray-500">
+                        En resoluciones:{' '}
+                        <b className="text-[#123C6A]">
+                          {gradoPreviewNuevo.prefijoGrado}{' '}
+                          {[nuevoNombres, nuevoApellidos]
+                            .filter(Boolean)
+                            .join(' ') || 'Docente'}
+                        </b>
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Condición *
+                    </label>
+                    <select
+                      required
+                      value={nuevoCondicion}
+                      onChange={(e) =>
+                        setNuevoCondicion(e.target.value as CondicionDocente)
+                      }
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                    >
+                      {CONDICIONES_DOCENTE.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Correo institucional (@uandina.edu.pe) *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      maxLength={150}
+                      value={nuevoCorreo}
+                      onChange={(e) => setNuevoCorreo(e.target.value)}
+                      placeholder="docente@uandina.edu.pe"
+                      className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-mono lowercase focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Teléfono (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={30}
+                      value={nuevoTelefono}
+                      onChange={(e) => setNuevoTelefono(e.target.value)}
+                      placeholder="984123456"
+                      className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Escuela profesional *
+                    </label>
+                    <select
+                      required
+                      value={nuevoEscuelaId}
+                      onChange={(e) => {
+                        const idEsc = Number(e.target.value);
+                        setNuevoEscuelaId(idEsc);
+                        const escObj = escuelas.find((esc) => esc.id === idEsc);
+                        if (escObj) {
+                          setNuevoDeptoId(escObj.departamentoDefectoId);
+                        }
+                      }}
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                    >
+                      {escuelas.map((esc) => (
+                        <option key={esc.id} value={esc.id}>
+                          {esc.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <p className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                    Departamento académico asignado automáticamente:{' '}
+                    <b className="text-[#123C6A]">{deptoNuevoNombre}</b>
                   </p>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalCrearAbierto(false)}
-                className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                  <button
+                    type="button"
+                    onClick={() => setModalCrearAbierto(false)}
+                    className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={guardandoNuevo}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60"
+                  >
+                    {guardandoNuevo ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Guardando...</span>
+                      </>
+                    ) : (
+                      <span>Guardar y seleccionar</span>
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
+          </div>,
+          document.body,
+        )}
 
-            <form
-              onSubmit={handleGuardarNuevoDocente}
-              className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
+      {/* =================================================================== */}
+      {/* MODAL B — COMPLETAR DATOS DEL DOCENTE (Portal fuera del <form> padre)*/}
+      {/* =================================================================== */}
+      {docenteACompletar &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+            onClick={() => setDocenteACompletar(null)}
+          >
+            <div
+              className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden my-6"
+              onClick={(e) => e.stopPropagation()}
             >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Nombres *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={120}
-                    value={nuevoNombres}
-                    onChange={(e) => setNuevoNombres(e.target.value)}
-                    placeholder="Ej. Yanet"
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
-                  />
+              <FranjaTahuantinsuyo />
+              <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
+                    <GraduationCap className="w-5 h-5 text-[#123C6A]" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#123C6A]">
+                      Completar datos del docente
+                    </h3>
+                    <p className="text-xs text-gray-500">
+                      Necesarios para emitir la resolución y enviar notificaciones.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Apellido paterno *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={nuevoApPat}
-                    onChange={(e) => setNuevoApPat(e.target.value)}
-                    placeholder="Ej. Castro"
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Apellido materno *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={nuevoApMat}
-                    onChange={(e) => setNuevoApMat(e.target.value)}
-                    placeholder="Ej. Vargas"
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setDocenteACompletar(null)}
+                  className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <form
+                onSubmit={handleGuardarCompletar}
+                className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
+              >
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <p className="text-sm font-bold text-[#123C6A] uppercase">
+                    {docenteACompletar.nombreCompleto}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-600">
+                    <span>{docenteACompletar.escuelaProfesional.nombre}</span>
+                    <span>·</span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${claseBadgeCondicion(docenteACompletar.condicion)}`}
+                    >
+                      {docenteACompletar.condicion}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-[#123C6A] font-medium pt-1 flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#2880C5]" />
+                    <span>
+                      Campos requeridos por completar:{' '}
+                      {camposFaltantesDocente(docenteACompletar).join(', ')}.
+                    </span>
+                  </p>
+                </div>
+
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Grado / Título académico *
                   </label>
                   <select
                     required
-                    value={nuevoGradoUnificado}
-                    onChange={(e) => setNuevoGradoUnificado(e.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-[#123C6A]"
+                    value={compGradoUnificado}
+                    onChange={(e) => setCompGradoUnificado(e.target.value)}
+                    className={`w-full rounded-xl border px-3 py-2.5 text-sm font-medium text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
+                      !compGradoUnificado
+                        ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
+                        : 'border-gray-300'
+                    }`}
                   >
                     <option value="">Seleccionar grado o título...</option>
                     <optgroup label="Grados de Posgrado">
@@ -788,14 +1007,24 @@ export function DocenteCombobox({
                       ))}
                     </optgroup>
                   </select>
-                  {gradoPreviewNuevo && (
+                  {!compGradoUnificado && gradoBasicoCompletar && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCompGradoUnificado(gradoBasicoCompletar.clave)
+                      }
+                      className="mt-1.5 text-[11px] font-semibold text-[#2880C5] hover:underline"
+                    >
+                      Usar título básico de la escuela:{' '}
+                      {gradoBasicoCompletar.etiqueta}
+                    </button>
+                  )}
+                  {gradoPreviewComp && (
                     <p className="mt-1 text-[11px] text-gray-500">
-                      En resoluciones:{' '}
+                      En resoluciones aparecerá como:{' '}
                       <b className="text-[#123C6A]">
-                        {gradoPreviewNuevo.prefijoGrado}{' '}
-                        {[nuevoNombres, nuevoApPat, nuevoApMat]
-                          .filter(Boolean)
-                          .join(' ') || 'Docente'}
+                        {gradoPreviewComp.prefijoGrado}{' '}
+                        {docenteACompletar.nombreCompleto}
                       </b>
                     </p>
                   )}
@@ -803,314 +1032,86 @@ export function DocenteCombobox({
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Condición *
-                  </label>
-                  <select
-                    required
-                    value={nuevoCondicion}
-                    onChange={(e) =>
-                      setNuevoCondicion(e.target.value as CondicionDocente)
-                    }
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
-                  >
-                    {CONDICIONES_DOCENTE.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Correo institucional (@uandina.edu.pe) *
                   </label>
                   <input
                     type="email"
                     required
                     maxLength={150}
-                    value={nuevoCorreo}
-                    onChange={(e) => setNuevoCorreo(e.target.value)}
+                    value={compCorreo}
+                    onChange={(e) => setCompCorreo(e.target.value)}
                     placeholder="docente@uandina.edu.pe"
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm font-mono lowercase focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
+                    className={`w-full rounded-xl border px-3 py-2.5 text-sm font-mono lowercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
+                      !compCorreo.trim()
+                        ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
+                        : 'border-gray-300'
+                    }`}
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Teléfono (opcional)
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={30}
-                    value={nuevoTelefono}
-                    onChange={(e) => setNuevoTelefono(e.target.value)}
-                    placeholder="984123456"
-                    className="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
-                  />
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Escuela profesional *
-                  </label>
-                  <select
-                    required
-                    value={nuevoEscuelaId}
-                    onChange={(e) => {
-                      const idEsc = Number(e.target.value);
-                      setNuevoEscuelaId(idEsc);
-                      const escObj = escuelas.find((esc) => esc.id === idEsc);
-                      if (escObj) {
-                        setNuevoDeptoId(escObj.departamentoDefectoId);
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Condición
+                    </label>
+                    <select
+                      value={compCondicion}
+                      onChange={(e) =>
+                        setCompCondicion(e.target.value as CondicionDocente)
                       }
-                    }}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
-                  >
-                    {escuelas.map((esc) => (
-                      <option key={esc.id} value={esc.id}>
-                        {esc.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <p className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
-                  Departamento académico asignado automáticamente:{' '}
-                  <b className="text-[#123C6A]">{deptoNuevoNombre}</b>
-                </p>
-              </div>
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                    >
+                      {CONDICIONES_DOCENTE.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setModalCrearAbierto(false)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={guardandoNuevo}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60"
-                >
-                  {guardandoNuevo ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Guardando...</span>
-                    </>
-                  ) : (
-                    <span>Guardar y seleccionar</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* =================================================================== */}
-      {/* MODAL B — COMPLETAR DATOS DEL DOCENTE EXISTENTE                     */}
-      {/* =================================================================== */}
-      {docenteACompletar && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setDocenteACompletar(null)}
-        >
-          <div
-            className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden my-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <FranjaTahuantinsuyo />
-            <div className="px-6 pt-5 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#EAF3FB] border border-[#C2DDF2] rounded-xl flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-5 h-5 text-[#123C6A]" />
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Teléfono (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={30}
+                      value={compTelefono}
+                      onChange={(e) => setCompTelefono(e.target.value)}
+                      placeholder="984123456"
+                      className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#123C6A]">
-                    Completar datos del docente
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Necesarios para emitir la resolución y enviar notificaciones.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDocenteACompletar(null)}
-                className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <form
-              onSubmit={handleGuardarCompletar}
-              className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto"
-            >
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                <p className="text-sm font-bold text-[#123C6A] uppercase">
-                  {docenteACompletar.nombreCompleto}
-                </p>
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-600">
-                  <span>{docenteACompletar.escuelaProfesional.nombre}</span>
-                  <span>·</span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${claseBadgeCondicion(docenteACompletar.condicion)}`}
-                  >
-                    {docenteACompletar.condicion}
-                  </span>
-                </div>
-                <p className="text-[11px] text-[#123C6A] font-medium pt-1 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#2880C5]" />
-                  <span>
-                    Campos requeridos por completar:{' '}
-                    {camposFaltantesDocente(docenteACompletar).join(', ')}.
-                  </span>
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Grado / Título académico *
-                </label>
-                <select
-                  required
-                  value={compGradoUnificado}
-                  onChange={(e) => setCompGradoUnificado(e.target.value)}
-                  className={`w-full rounded-xl border px-3 py-2.5 text-sm font-medium text-[#123C6A] bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
-                    !compGradoUnificado
-                      ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
-                      : 'border-gray-300'
-                  }`}
-                >
-                  <option value="">Seleccionar grado o título...</option>
-                  <optgroup label="Grados de Posgrado">
-                    {OPCIONES_GRADO_UNIFICADO.filter(
-                      (o) => o.grupo === 'Posgrado',
-                    ).map((o) => (
-                      <option key={o.clave} value={o.clave}>
-                        {o.etiqueta}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Títulos Profesionales">
-                    {OPCIONES_GRADO_UNIFICADO.filter(
-                      (o) => o.grupo === 'Título profesional',
-                    ).map((o) => (
-                      <option key={o.clave} value={o.clave}>
-                        {o.etiqueta}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-                {!compGradoUnificado && gradoBasicoCompletar && (
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                   <button
                     type="button"
-                    onClick={() =>
-                      setCompGradoUnificado(gradoBasicoCompletar.clave)
-                    }
-                    className="mt-1.5 text-[11px] font-semibold text-[#2880C5] hover:underline"
+                    onClick={() => setDocenteACompletar(null)}
+                    className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50"
                   >
-                    Usar título básico de la escuela:{' '}
-                    {gradoBasicoCompletar.etiqueta}
+                    Cancelar
                   </button>
-                )}
-                {gradoPreviewComp && (
-                  <p className="mt-1 text-[11px] text-gray-500">
-                    En resoluciones aparecerá como:{' '}
-                    <b className="text-[#123C6A]">
-                      {gradoPreviewComp.prefijoGrado}{' '}
-                      {docenteACompletar.nombreCompleto}
-                    </b>
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Correo institucional (@uandina.edu.pe) *
-                </label>
-                <input
-                  type="email"
-                  required
-                  maxLength={150}
-                  value={compCorreo}
-                  onChange={(e) => setCompCorreo(e.target.value)}
-                  placeholder="docente@uandina.edu.pe"
-                  className={`w-full rounded-xl border px-3 py-2.5 text-sm font-mono lowercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 ${
-                    !compCorreo.trim()
-                      ? 'border-[#2880C5] bg-[#F4F9FD] ring-1 ring-[#2880C5]/20'
-                      : 'border-gray-300'
-                  }`}
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Condición
-                  </label>
-                  <select
-                    value={compCondicion}
-                    onChange={(e) =>
-                      setCompCondicion(e.target.value as CondicionDocente)
-                    }
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
+                  <button
+                    type="submit"
+                    disabled={guardandoCompletar}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60"
                   >
-                    {CONDICIONES_DOCENTE.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
+                    {guardandoCompletar ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Actualizando...</span>
+                      </>
+                    ) : (
+                      <span>Guardar y seleccionar</span>
+                    )}
+                  </button>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Teléfono (opcional)
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={30}
-                    value={compTelefono}
-                    onChange={(e) => setCompTelefono(e.target.value)}
-                    placeholder="984123456"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setDocenteACompletar(null)}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-gray-600 hover:bg-gray-50"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={guardandoCompletar}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2880C5] text-white text-xs font-semibold shadow-sm hover:bg-[#1E73BE] disabled:opacity-60"
-                >
-                  {guardandoCompletar ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Actualizando...</span>
-                    </>
-                  ) : (
-                    <span>Guardar y seleccionar</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

@@ -39,6 +39,7 @@ import {
   PRIORIDAD_CONDICION,
   camposFaltantesDocente,
   claseBadgeCondicion,
+  dividirApellidos,
   esCorreoInstitucionalUac,
   esDocenteDatosCompletos,
   formatearNombreConPrefijo,
@@ -182,8 +183,7 @@ export default function DocentesCatalogoPage() {
   const [gradoUnificadoForm, setGradoUnificadoForm] = useState('Mg.|Maestría');
   const [condicionForm, setCondicionForm] = useState<CondicionDocente>('Contratado');
   const [nombresForm, setNombresForm] = useState('');
-  const [apellidoPaternoForm, setApellidoPaternoForm] = useState('');
-  const [apellidoMaternoForm, setApellidoMaternoForm] = useState('');
+  const [apellidosForm, setApellidosForm] = useState('');
   const [correoForm, setCorreoForm] = useState('');
   const [telefonoForm, setTelefonoForm] = useState('');
   const [escuelaFormId, setEscuelaFormId] = useState<number>(0);
@@ -396,8 +396,7 @@ export default function DocentesCatalogoPage() {
     setGradoUnificadoForm('Mg.|Maestría');
     setCondicionForm('Contratado');
     setNombresForm('');
-    setApellidoPaternoForm('');
-    setApellidoMaternoForm('');
+    setApellidosForm('');
     setCorreoForm('');
     setTelefonoForm('');
     setEstadoForm('ACTIVO');
@@ -419,8 +418,7 @@ export default function DocentesCatalogoPage() {
         : 'Contratado') as CondicionDocente,
     );
     setNombresForm(persona.nombres);
-    setApellidoPaternoForm(persona.apellidoPaterno);
-    setApellidoMaternoForm(persona.apellidoMaterno);
+    setApellidosForm(`${persona.apellidoPaterno} ${persona.apellidoMaterno}`.trim());
     setCorreoForm(persona.correo || '');
     setTelefonoForm(persona.telefono || '');
     setEscuelaFormId(persona.docente.escuelaProfesional.id);
@@ -468,6 +466,11 @@ export default function DocentesCatalogoPage() {
 
   const handleGuardarDocente = async (e: FormEvent) => {
     e.preventDefault();
+    const apellidosSeparados = dividirApellidos(apellidosForm);
+    if (!nombresForm.trim() || !apellidosSeparados) {
+      toast.error('Ingrese nombres y ambos apellidos (paterno y materno).');
+      return;
+    }
     if (!deptoFormId || !escuelaFormId) {
       toast.error('Seleccione la Escuela Profesional.');
       return;
@@ -498,8 +501,8 @@ export default function DocentesCatalogoPage() {
           method: 'POST',
           body: JSON.stringify({
             nombres: nombresForm.trim(),
-            apellidoPaterno: apellidoPaternoForm.trim(),
-            apellidoMaterno: apellidoMaternoForm.trim(),
+            apellidoPaterno: apellidosSeparados.apellidoPaterno,
+            apellidoMaterno: apellidosSeparados.apellidoMaterno,
             correo: correoLimpio,
             ...(telefonoForm.trim() ? { telefono: telefonoForm.trim() } : {}),
             prefijoGrado: gradoResuelto.prefijoGrado,
@@ -521,8 +524,8 @@ export default function DocentesCatalogoPage() {
             method: 'PATCH',
             body: JSON.stringify({
               nombres: nombresForm.trim(),
-              apellidoPaterno: apellidoPaternoForm.trim(),
-              apellidoMaterno: apellidoMaternoForm.trim(),
+              apellidoPaterno: apellidosSeparados.apellidoPaterno,
+              apellidoMaterno: apellidosSeparados.apellidoMaterno,
               correo: correoLimpio || null,
               telefono: telefonoForm.trim() || null,
               prefijoGrado: gradoResuelto ? gradoResuelto.prefijoGrado : null,
@@ -637,7 +640,7 @@ export default function DocentesCatalogoPage() {
   );
 
   const gradoPreviewForm = resolverGradoUnificado(gradoUnificadoForm);
-  const nombrePreviewForm = [nombresForm, apellidoPaternoForm, apellidoMaternoForm]
+  const nombrePreviewForm = [nombresForm, apellidosForm]
     .map((s) => s.trim())
     .filter(Boolean)
     .join(' ');
@@ -1395,7 +1398,7 @@ export default function DocentesCatalogoPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                     Nombres *
@@ -1413,30 +1416,15 @@ export default function DocentesCatalogoPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Apellido paterno *
+                    Apellidos (paterno y materno) *
                   </label>
                   <input
                     type="text"
                     required
-                    maxLength={100}
-                    value={apellidoPaternoForm}
-                    onChange={(e) => setApellidoPaternoForm(e.target.value)}
-                    placeholder="Ej. Castro"
-                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Apellido materno *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={apellidoMaternoForm}
-                    onChange={(e) => setApellidoMaternoForm(e.target.value)}
-                    placeholder="Ej. Vargas"
+                    maxLength={200}
+                    value={apellidosForm}
+                    onChange={(e) => setApellidosForm(e.target.value)}
+                    placeholder="Ej. Castro Vargas"
                     className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                   />
                 </div>

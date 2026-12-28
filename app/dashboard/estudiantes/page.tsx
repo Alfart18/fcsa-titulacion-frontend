@@ -30,6 +30,7 @@ import {
 } from '@/lib/api';
 import { useSidebar } from '../sidebar-context';
 import { FranjaTahuantinsuyo, mostrarEsperaGlobal } from '@/components/uac-ui';
+import { dividirApellidos } from '@/lib/docentes-utils';
 
 interface TesistaParticipacion {
   id: string;
@@ -89,8 +90,7 @@ export default function EstudiantesPage() {
   const [modalCrearAbierto, setModalCrearAbierto] = useState(false);
   const [creando, setCreando] = useState(false);
   const [nuevoNombres, setNuevoNombres] = useState('');
-  const [nuevoApPat, setNuevoApPat] = useState('');
-  const [nuevoApMat, setNuevoApMat] = useState('');
+  const [nuevoApellidos, setNuevoApellidos] = useState('');
   const [nuevoCodigo, setNuevoCodigo] = useState('');
   const [nuevoCorreo, setNuevoCorreo] = useState('');
   const [nuevoTelefono, setNuevoTelefono] = useState('');
@@ -100,8 +100,7 @@ export default function EstudiantesPage() {
     useState<EstudiantePersona | null>(null);
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
   const [editNombres, setEditNombres] = useState('');
-  const [editApPat, setEditApPat] = useState('');
-  const [editApMat, setEditApMat] = useState('');
+  const [editApellidos, setEditApellidos] = useState('');
   const [editCodigo, setEditCodigo] = useState('');
   const [editCorreo, setEditCorreo] = useState('');
   const [editTelefono, setEditTelefono] = useState('');
@@ -150,6 +149,15 @@ export default function EstudiantesPage() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Búsqueda automática en tiempo real sin presionar Enter
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPagina(1);
+      setTerminoAplicado(busqueda);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [busqueda]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       void cargarEstudiantes(pagina, terminoAplicado);
@@ -165,8 +173,7 @@ export default function EstudiantesPage() {
 
   const limpiarFormularioCrear = () => {
     setNuevoNombres('');
-    setNuevoApPat('');
-    setNuevoApMat('');
+    setNuevoApellidos('');
     setNuevoCodigo('');
     setNuevoCorreo('');
     setNuevoTelefono('');
@@ -176,6 +183,12 @@ export default function EstudiantesPage() {
   const handleCrearEstudiante = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!puedeGestionar) return;
+
+    const apellidosSeparados = dividirApellidos(nuevoApellidos);
+    if (!nuevoNombres.trim() || !apellidosSeparados) {
+      toast.error('Ingrese nombres y ambos apellidos (paterno y materno).');
+      return;
+    }
 
     const codigoLimpio = nuevoCodigo.trim();
     if (!REGEX_CODIGO_UNIVERSITARIO.test(codigoLimpio)) {
@@ -197,8 +210,8 @@ export default function EstudiantesPage() {
         telefono?: string;
       } = {
         nombres: nuevoNombres.trim(),
-        apellidoPaterno: nuevoApPat.trim(),
-        apellidoMaterno: nuevoApMat.trim(),
+        apellidoPaterno: apellidosSeparados.apellidoPaterno,
+        apellidoMaterno: apellidosSeparados.apellidoMaterno,
         codigoUniversitario: codigoLimpio,
       };
       if (nuevoCorreo.trim()) payload.correo = nuevoCorreo.trim();
@@ -231,8 +244,7 @@ export default function EstudiantesPage() {
   const abrirModalEditar = (est: EstudiantePersona) => {
     setEditandoPersona(est);
     setEditNombres(est.nombres);
-    setEditApPat(est.apellidoPaterno);
-    setEditApMat(est.apellidoMaterno);
+    setEditApellidos(`${est.apellidoPaterno} ${est.apellidoMaterno}`.trim());
     setEditCodigo(est.codigoUniversitario ?? '');
     setEditCorreo(est.correo ?? '');
     setEditTelefono(est.telefono ?? '');
@@ -242,6 +254,12 @@ export default function EstudiantesPage() {
   const handleGuardarEdicion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editandoPersona || !puedeGestionar) return;
+
+    const apellidosSeparados = dividirApellidos(editApellidos);
+    if (!editNombres.trim() || !apellidosSeparados) {
+      toast.error('Ingrese nombres y ambos apellidos (paterno y materno).');
+      return;
+    }
 
     const codigoLimpio = editCodigo.trim();
     if (codigoLimpio && !REGEX_CODIGO_UNIVERSITARIO.test(codigoLimpio)) {
@@ -263,8 +281,8 @@ export default function EstudiantesPage() {
         telefono?: string;
       } = {
         nombres: editNombres.trim(),
-        apellidoPaterno: editApPat.trim(),
-        apellidoMaterno: editApMat.trim(),
+        apellidoPaterno: apellidosSeparados.apellidoPaterno,
+        apellidoMaterno: apellidosSeparados.apellidoMaterno,
         telefono: editTelefono.trim(),
       };
       if (codigoLimpio) payload.codigoUniversitario = codigoLimpio;
@@ -602,47 +620,32 @@ export default function EstudiantesPage() {
               onSubmit={handleCrearEstudiante}
               className="p-6 space-y-4 text-sm"
             >
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-gray-700">
-                  Nombres *
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={120}
-                  value={nuevoNombres}
-                  onChange={(e) => setNuevoNombres(e.target.value)}
-                  placeholder="Ej. María Fernanda"
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
-                />
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-gray-700">
-                    Apellido paterno *
+                    Nombres *
                   </label>
                   <input
                     type="text"
                     required
-                    maxLength={100}
-                    value={nuevoApPat}
-                    onChange={(e) => setNuevoApPat(e.target.value)}
-                    placeholder="Ej. Quispe"
+                    maxLength={120}
+                    value={nuevoNombres}
+                    onChange={(e) => setNuevoNombres(e.target.value)}
+                    placeholder="Ej. María Fernanda"
                     className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-gray-700">
-                    Apellido materno *
+                    Apellidos (paterno y materno) *
                   </label>
                   <input
                     type="text"
                     required
-                    maxLength={100}
-                    value={nuevoApMat}
-                    onChange={(e) => setNuevoApMat(e.target.value)}
-                    placeholder="Ej. Huamán"
+                    maxLength={200}
+                    value={nuevoApellidos}
+                    onChange={(e) => setNuevoApellidos(e.target.value)}
+                    placeholder="Ej. Quispe Huamán"
                     className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
@@ -757,44 +760,30 @@ export default function EstudiantesPage() {
               onSubmit={handleGuardarEdicion}
               className="p-6 space-y-4 text-sm"
             >
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-gray-700">
-                  Nombres *
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={120}
-                  value={editNombres}
-                  onChange={(e) => setEditNombres(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
-                />
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-gray-700">
-                    Apellido paterno *
+                    Nombres *
                   </label>
                   <input
                     type="text"
                     required
-                    maxLength={100}
-                    value={editApPat}
-                    onChange={(e) => setEditApPat(e.target.value)}
+                    maxLength={120}
+                    value={editNombres}
+                    onChange={(e) => setEditNombres(e.target.value)}
                     className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-gray-700">
-                    Apellido materno *
+                    Apellidos (paterno y materno) *
                   </label>
                   <input
                     type="text"
                     required
-                    maxLength={100}
-                    value={editApMat}
-                    onChange={(e) => setEditApMat(e.target.value)}
+                    maxLength={200}
+                    value={editApellidos}
+                    onChange={(e) => setEditApellidos(e.target.value)}
                     className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-gray-900 focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20"
                   />
                 </div>

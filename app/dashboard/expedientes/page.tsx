@@ -35,6 +35,7 @@ import {
   obtenerTemaAccionExpediente,
 } from '@/lib/tema-uac';
 import { FranjaTahuantinsuyo, mostrarEsperaGlobal } from '@/components/uac-ui';
+import { dividirApellidos } from '@/lib/docentes-utils';
 
 type EstadoExpediente = 'EN_PROCESO' | 'FINALIZADO' | 'ANULADO';
 type EstadoTesista = 'ACTIVO' | 'APTO' | 'DESISTIDO' | 'TITULADO';
@@ -136,16 +137,14 @@ interface ExpedienteDuplicadoInfo {
 
 interface TesistaFormState {
   nombres: string;
-  apellidoPaterno: string;
-  apellidoMaterno: string;
+  apellidos: string;
   codigoUniversitario: string;
   telefono: string;
 }
 
 const TESISTA_VACIO: TesistaFormState = {
   nombres: '',
-  apellidoPaterno: '',
-  apellidoMaterno: '',
+  apellidos: '',
   codigoUniversitario: '',
   telefono: '',
 };
@@ -208,6 +207,7 @@ export default function ExpedientesListPage() {
 
   // Filtros de búsqueda y paginación
   const [busqueda, setBusqueda] = useState('');
+  const [busquedaDebounced, setBusquedaDebounced] = useState('');
   const [escuelaFiltro, setEscuelaFiltro] = useState('');
   const [estadoFiltro, setEstadoFiltro] = useState('');
   const [paginaActual, setPaginaActual] = useState(1);
@@ -300,7 +300,7 @@ export default function ExpedientesListPage() {
   ) => {
     setCargando(true);
     try {
-      const qVal = overrides?.q !== undefined ? overrides.q : busqueda;
+      const qVal = overrides?.q !== undefined ? overrides.q : busquedaDebounced;
       const escVal =
         overrides?.escuela !== undefined ? overrides.escuela : escuelaFiltro;
       const estVal =
@@ -367,8 +367,9 @@ export default function ExpedientesListPage() {
               const p1 = await buscarPersonaPorCodigo(crearCodigo);
               setT1({
                 nombres: p1?.nombres || '',
-                apellidoPaterno: p1?.apellidoPaterno || '',
-                apellidoMaterno: p1?.apellidoMaterno || '',
+                apellidos: p1
+                  ? `${p1.apellidoPaterno} ${p1.apellidoMaterno}`.trim()
+                  : '',
                 codigoUniversitario: crearCodigo,
                 telefono: p1?.telefono || '',
               });
@@ -385,20 +386,30 @@ export default function ExpedientesListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Búsqueda automática en tiempo real sin presionar Enter
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setBusquedaDebounced(busqueda);
+      setPaginaActual(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [busqueda]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       void cargarExpedientes();
     }, 0);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [escuelaFiltro, estadoFiltro, paginaActual]);
+  }, [busquedaDebounced, escuelaFiltro, estadoFiltro, paginaActual]);
 
   const handleBuscarSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setBusquedaDebounced(busqueda);
     if (paginaActual !== 1) {
       setPaginaActual(1);
     } else {
-      void cargarExpedientes({ page: 1 });
+      void cargarExpedientes({ q: busqueda, page: 1 });
     }
   };
 
@@ -490,8 +501,9 @@ export default function ExpedientesListPage() {
 
       setT1({
         nombres: p1?.nombres || '',
-        apellidoPaterno: p1?.apellidoPaterno || '',
-        apellidoMaterno: p1?.apellidoMaterno || '',
+        apellidos: p1
+          ? `${p1.apellidoPaterno} ${p1.apellidoMaterno}`.trim()
+          : '',
         codigoUniversitario: c1,
         telefono: p1?.telefono || '',
       });
@@ -545,8 +557,9 @@ export default function ExpedientesListPage() {
           ...prev,
           codigoUniversitario: cod,
           nombres: prev.nombres || p2.nombres,
-          apellidoPaterno: prev.apellidoPaterno || p2.apellidoPaterno,
-          apellidoMaterno: prev.apellidoMaterno || p2.apellidoMaterno,
+          apellidos:
+            prev.apellidos ||
+            `${p2.apellidoPaterno} ${p2.apellidoMaterno}`.trim(),
           telefono: prev.telefono || p2.telefono || '',
         }));
       }
@@ -561,12 +574,11 @@ export default function ExpedientesListPage() {
     datos: TesistaFormState,
     etiqueta: string,
   ): string | null => {
-    if (
-      !datos.nombres.trim() ||
-      !datos.apellidoPaterno.trim() ||
-      !datos.apellidoMaterno.trim()
-    ) {
-      return `Complete nombres, apellido paterno y apellido materno del ${etiqueta}.`;
+    if (!datos.nombres.trim()) {
+      return `Complete los nombres del ${etiqueta}.`;
+    }
+    if (!dividirApellidos(datos.apellidos)) {
+      return `Ingrese ambos apellidos (paterno y materno) del ${etiqueta}.`;
     }
     if (!REGEX_CODIGO_UNIVERSITARIO.test(datos.codigoUniversitario.trim())) {
       return `El código universitario del ${etiqueta} debe tener exactamente 9 dígitos seguidos de 1 letra (ej. 019100452A).`;
@@ -602,13 +614,16 @@ export default function ExpedientesListPage() {
       }
     }
 
-    const mapTesistaPayload = (t: TesistaFormState) => ({
-      nombres: t.nombres.trim(),
-      apellidoPaterno: t.apellidoPaterno.trim(),
-      apellidoMaterno: t.apellidoMaterno.trim(),
-      codigoUniversitario: t.codigoUniversitario.trim(),
-      ...(t.telefono.trim() ? { telefono: t.telefono.trim() } : {}),
-    });
+    const mapTesistaPayload = (t: TesistaFormState) => {
+      const { apellidoPaterno, apellidoMaterno } = dividirApellidos(t.apellidos)!;
+      return {
+        nombres: t.nombres.trim(),
+        apellidoPaterno,
+        apellidoMaterno,
+        codigoUniversitario: t.codigoUniversitario.trim(),
+        ...(t.telefono.trim() ? { telefono: t.telefono.trim() } : {}),
+      };
+    };
 
     const tesistasPayload = [mapTesistaPayload(t1)];
     if (esColectivo) {
@@ -1438,7 +1453,7 @@ export default function ExpedientesListPage() {
                 <p className="text-sm font-bold text-[#123C6A]">
                   Tesista 1
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">
                       Nombres *
@@ -1457,39 +1472,20 @@ export default function ExpedientesListPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1">
-                      Apellido Paterno *
+                      Apellidos (paterno y materno) *
                     </label>
                     <input
                       type="text"
                       required
-                      maxLength={100}
-                      value={t1.apellidoPaterno}
+                      maxLength={200}
+                      value={t1.apellidos}
                       onChange={(e) =>
                         setT1((prev) => ({
                           ...prev,
-                          apellidoPaterno: e.target.value,
+                          apellidos: e.target.value,
                         }))
                       }
-                      placeholder="Ej. CAHUASCANCO"
-                      className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">
-                      Apellido Materno *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      maxLength={100}
-                      value={t1.apellidoMaterno}
-                      onChange={(e) =>
-                        setT1((prev) => ({
-                          ...prev,
-                          apellidoMaterno: e.target.value,
-                        }))
-                      }
-                      placeholder="Ej. ATAYUPANQUI"
+                      placeholder="Ej. CAHUASCANCO ATAYUPANQUI"
                       className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                     />
                   </div>
@@ -1533,7 +1529,7 @@ export default function ExpedientesListPage() {
                   <p className="text-sm font-bold text-[#123C6A]">
                     Tesista 2
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">
                         Nombres *
@@ -1552,39 +1548,20 @@ export default function ExpedientesListPage() {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1">
-                        Apellido Paterno *
+                        Apellidos (paterno y materno) *
                       </label>
                       <input
                         type="text"
                         required
-                        maxLength={100}
-                        value={t2.apellidoPaterno}
+                        maxLength={200}
+                        value={t2.apellidos}
                         onChange={(e) =>
                           setT2((prev) => ({
                             ...prev,
-                            apellidoPaterno: e.target.value,
+                            apellidos: e.target.value,
                           }))
                         }
-                        placeholder="Ej. FLORES"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 mb-1">
-                        Apellido Materno *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        maxLength={100}
-                        value={t2.apellidoMaterno}
-                        onChange={(e) =>
-                          setT2((prev) => ({
-                            ...prev,
-                            apellidoMaterno: e.target.value,
-                          }))
-                        }
-                        placeholder="Ej. CÉSPEDES"
+                        placeholder="Ej. FLORES CÉSPEDES"
                         className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm uppercase bg-white focus:border-[#0B2B5A] focus:outline-none focus:ring-2 focus:ring-[#0B2B5A]/20 transition-colors"
                       />
                     </div>
