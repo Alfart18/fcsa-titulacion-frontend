@@ -108,7 +108,9 @@ interface PaginatedExpedientesResponse {
 interface DocenteActivoItem {
   docenteId: string;
   nombreCompleto: string;
-  gradoAcademico: string;
+  prefijoGrado?: string | null;
+  gradoAcademico: string | null;
+  condicion?: string;
   escuelaProfesional: { id: number; nombre: string };
 }
 
@@ -616,7 +618,7 @@ export default function ExpedientesListPage() {
     const obtenerNombreDocente = (id: string, nombreLibre: string) => {
       if (id) {
         const doc = docentesActivos.find((d) => d.docenteId === id);
-        if (doc) return `${doc.gradoAcademico} ${doc.nombreCompleto}`.trim();
+        if (doc) return `${doc.prefijoGrado || ''} ${doc.nombreCompleto}`.trim();
       }
       return nombreLibre.trim();
     };
@@ -1709,7 +1711,7 @@ export default function ExpedientesListPage() {
                         {docentesActivos.map((doc) => (
                           <option key={doc.docenteId} value={doc.docenteId}>
                             {formatearNombreDocenteVisual(
-                              `${doc.gradoAcademico} ${doc.nombreCompleto}`,
+                              `${doc.prefijoGrado || ''} ${doc.nombreCompleto}`.trim(),
                             )}
                           </option>
                         ))}
@@ -1796,7 +1798,7 @@ export default function ExpedientesListPage() {
                         {docentesActivos.map((doc) => (
                           <option key={doc.docenteId} value={doc.docenteId}>
                             {formatearNombreDocenteVisual(
-                              `${doc.gradoAcademico} ${doc.nombreCompleto}`,
+                              `${doc.prefijoGrado || ''} ${doc.nombreCompleto}`.trim(),
                             )}
                           </option>
                         ))}
@@ -1826,7 +1828,7 @@ export default function ExpedientesListPage() {
                         {docentesActivos.map((doc) => (
                           <option key={doc.docenteId} value={doc.docenteId}>
                             {formatearNombreDocenteVisual(
-                              `${doc.gradoAcademico} ${doc.nombreCompleto}`,
+                              `${doc.prefijoGrado || ''} ${doc.nombreCompleto}`.trim(),
                             )}
                           </option>
                         ))}
@@ -1930,7 +1932,7 @@ export default function ExpedientesListPage() {
                         {docentesActivos.map((doc) => (
                           <option key={doc.docenteId} value={doc.docenteId}>
                             {formatearNombreDocenteVisual(
-                              `${doc.gradoAcademico} ${doc.nombreCompleto}`,
+                              `${doc.prefijoGrado || ''} ${doc.nombreCompleto}`.trim(),
                             )}
                           </option>
                         ))}

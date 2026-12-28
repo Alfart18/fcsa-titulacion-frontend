@@ -43,6 +43,13 @@ import {
 } from '@/lib/api';
 import { useSidebar } from '../../sidebar-context';
 import { SelectorDocente } from './selector-docente';
+import type { DocenteComboboxItem } from '@/components/DocenteCombobox';
+import {
+  camposFaltantesDocente,
+  esDocenteDatosCompletos,
+  formatearNombreConPrefijo,
+  PRIORIDAD_CONDICION,
+} from '@/lib/docentes-utils';
 import {
   formatearMayusculasVisual,
   formatearNombreDocenteVisual,
@@ -103,10 +110,17 @@ interface DepartamentoCatalogo {
 interface DocenteActivoSelector {
   docenteId: string;
   personaId: string;
+  nombres: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
   nombreCompleto: string;
-  gradoAcademico: string;
+  prefijoGrado: string | null;
+  gradoAcademico: string | null;
+  condicion: string;
   correo: string | null;
+  telefono: string | null;
   estado: 'ACTIVO' | 'INACTIVO' | 'CESANTE';
+  datosCompletos?: boolean;
   departamentoAcademico: { id: number; nombre: string };
   escuelaProfesional: { id: number; nombre: string; siglasDocumento: string };
 }
@@ -380,16 +394,59 @@ export default function ExpedienteDetallePage() {
         }
         return {
           ...d,
-          nombreParaResolucion: `${d.gradoAcademico} ${d.nombreCompleto}`.trim(),
+          nombreParaResolucion: formatearNombreConPrefijo(
+            d.prefijoGrado || d.gradoAcademico,
+            d.nombreCompleto,
+          ),
           nivelPrioridad,
         };
       })
-      .sort((a, b) =>
-        a.nivelPrioridad !== b.nivelPrioridad
-          ? a.nivelPrioridad - b.nivelPrioridad
-          : a.nombreCompleto.localeCompare(b.nombreCompleto),
-      );
+      .sort((a, b) => {
+        if (a.nivelPrioridad !== b.nivelPrioridad) {
+          return a.nivelPrioridad - b.nivelPrioridad;
+        }
+        const pa = PRIORIDAD_CONDICION[a.condicion] ?? 9;
+        const pb = PRIORIDAD_CONDICION[b.condicion] ?? 9;
+        if (pa !== pb) return pa - pb;
+        return a.nombreCompleto.localeCompare(b.nombreCompleto, 'es');
+      });
   }, [docentesActivos, ficha, escuelaCatalogoActual]);
+
+  const handleDocenteSincronizado = useCallback(
+    (actualizado: DocenteComboboxItem) => {
+      setDocentesActivos((prev) => {
+        const normalizado: DocenteActivoSelector = {
+          docenteId: actualizado.docenteId,
+          personaId: actualizado.personaId,
+          nombres: actualizado.nombres,
+          apellidoPaterno: actualizado.apellidoPaterno,
+          apellidoMaterno: actualizado.apellidoMaterno,
+          nombreCompleto: actualizado.nombreCompleto,
+          prefijoGrado: actualizado.prefijoGrado,
+          gradoAcademico: actualizado.gradoAcademico,
+          condicion: actualizado.condicion,
+          correo: actualizado.correo,
+          telefono: actualizado.telefono,
+          estado: actualizado.estado,
+          datosCompletos: esDocenteDatosCompletos(actualizado),
+          departamentoAcademico: actualizado.departamentoAcademico,
+          escuelaProfesional: {
+            id: actualizado.escuelaProfesional.id,
+            nombre: actualizado.escuelaProfesional.nombre,
+            siglasDocumento: actualizado.escuelaProfesional.siglasDocumento || '',
+          },
+        };
+        const existe = prev.some((d) => d.docenteId === normalizado.docenteId);
+        if (existe) {
+          return prev.map((d) =>
+            d.docenteId === normalizado.docenteId ? normalizado : d,
+          );
+        }
+        return [normalizado, ...prev];
+      });
+    },
+    [],
+  );
 
   const nombreDocentePorId = useCallback(
     (docenteId: string | null | undefined): string => {
@@ -1070,32 +1127,17 @@ export default function ExpedienteDetallePage() {
     skipDebounceRef.current = true;
     setAccionActiva(tipo);
 
-    const disponiblesSinAsesor = docentesEmbudo.filter(
-      (d) => d.docenteId !== ficha.asesorDocenteId,
-    );
-    const disponiblesSinTerna = docentesEmbudo.filter(
-      (d) =>
-        ![
-          ficha.asesorDocenteId,
-          ficha.dictaminante1Id,
-          ficha.dictaminante2Id,
-          ficha.dictaminante3Id,
-        ].includes(d.docenteId),
-    );
-
     if (tipo === 'ASESOR') {
-      if (docentesEmbudo.length > 0) {
-        setAsesorId(docentesEmbudo[0].docenteId);
-      }
+      setAsesorId('');
       setFechaCartaAceptacion(new Date().toISOString().slice(0, 10));
     }
-    if (tipo === 'DICTAMEN' && disponiblesSinAsesor.length >= 2) {
-      setDict1Id(disponiblesSinAsesor[0].docenteId);
-      setDict2Id(disponiblesSinAsesor[1].docenteId);
+    if (tipo === 'DICTAMEN') {
+      setDict1Id('');
+      setDict2Id('');
       setTituloProyecto(ficha.tituloActual || '');
     }
-    if (tipo === 'TERCER_DICT' && disponiblesSinTerna.length > 0) {
-      setDict3Id(disponiblesSinTerna[0].docenteId);
+    if (tipo === 'TERCER_DICT') {
+      setDict3Id('');
     }
     if (tipo === 'APTO') {
       const sinApto = tesistasActivos.find((t) => !t.aptoResolucionId);
@@ -1114,9 +1156,7 @@ export default function ExpedienteDetallePage() {
       if (sinTit) setTesistaSeleccionadoId(sinTit.id);
     }
     if (tipo === 'CAMBIO_ASESOR') {
-      if (disponiblesSinTerna.length > 0) {
-        setAsesorId(disponiblesSinTerna[0].docenteId);
-      }
+      setAsesorId('');
       const c = causas.find((x) => x.ambito === 'CAMBIO_ASESOR');
       if (c) setCausaIdSeleccionada(c.id);
     }
@@ -1125,9 +1165,7 @@ export default function ExpedienteDetallePage() {
     }
     if (tipo === 'CAMBIO_DICTAMINANTE') {
       setDictSalienteId(ficha.dictaminante3Id || ficha.dictaminante1Id || '');
-      if (disponiblesSinTerna.length > 0) {
-        setDictEntranteId(disponiblesSinTerna[0].docenteId);
-      }
+      setDictEntranteId('');
       const c = causas.find((x) => x.ambito === 'CAMBIO_DICTAMINANTE');
       if (c) setCausaIdSeleccionada(c.id);
     }
@@ -1253,6 +1291,34 @@ export default function ExpedienteDetallePage() {
     } else if (accionActiva === 'DSE') {
       if (idsAfectadosDse.length === 0) {
         toast.error('Seleccione al menos una resolución vigente a dejar sin efecto.');
+        return;
+      }
+    }
+
+    // Validación de respaldo en frontend: todos los docentes asignados deben tener prefijo, grado y correo completos
+    const idsDocentesAValidar: string[] = [];
+    if (accionActiva === 'ASESOR' || accionActiva === 'CAMBIO_ASESOR') {
+      if (asesorId) idsDocentesAValidar.push(asesorId);
+    } else if (accionActiva === 'DICTAMEN') {
+      if (dict1Id) idsDocentesAValidar.push(dict1Id);
+      if (dict2Id) idsDocentesAValidar.push(dict2Id);
+    } else if (accionActiva === 'TERCER_DICT') {
+      if (dict3Id) idsDocentesAValidar.push(dict3Id);
+    } else if (accionActiva === 'CAMBIO_DICTAMINANTE') {
+      if (dictEntranteId) idsDocentesAValidar.push(dictEntranteId);
+    } else if (accionActiva === 'FECHA_HORA') {
+      if (presidenteId) idsDocentesAValidar.push(presidenteId);
+      if (secretarioId) idsDocentesAValidar.push(secretarioId);
+      if (vocalId) idsDocentesAValidar.push(vocalId);
+    }
+
+    for (const idDoc of idsDocentesAValidar) {
+      const docObj = docentesActivos.find((d) => d.docenteId === idDoc);
+      if (docObj && !esDocenteDatosCompletos(docObj)) {
+        const faltantes = camposFaltantesDocente(docObj);
+        const msg = `No se puede emitir la resolución: al docente ${docObj.nombreCompleto} le faltan datos obligatorios (${faltantes.join(', ')}). Complete sus datos desde el buscador antes de continuar.`;
+        setErrorEmision(msg);
+        toast.error(msg);
         return;
       }
     }
@@ -1536,7 +1602,11 @@ export default function ExpedienteDetallePage() {
                       value={asesorId}
                       onChange={setAsesorId}
                       docentes={docentesEmbudo}
+                      escuelaExpedienteId={ficha.escuelaProfesionalId}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
+                      escuelas={escuelas}
+                      departamentos={departamentos}
+                      onDocenteSincronizado={handleDocenteSincronizado}
                     />
                   </div>
                   <div>
@@ -1579,7 +1649,11 @@ export default function ExpedienteDetallePage() {
                       onChange={setDict1Id}
                       docentes={docentesEmbudo}
                       excluirIds={[ficha.asesorDocenteId]}
+                      escuelaExpedienteId={ficha.escuelaProfesionalId}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
+                      escuelas={escuelas}
+                      departamentos={departamentos}
+                      onDocenteSincronizado={handleDocenteSincronizado}
                     />
                   </div>
                   <div>
@@ -1591,7 +1665,11 @@ export default function ExpedienteDetallePage() {
                       onChange={setDict2Id}
                       docentes={docentesEmbudo}
                       excluirIds={[ficha.asesorDocenteId, dict1Id]}
+                      escuelaExpedienteId={ficha.escuelaProfesionalId}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
+                      escuelas={escuelas}
+                      departamentos={departamentos}
+                      onDocenteSincronizado={handleDocenteSincronizado}
                     />
                   </div>
                 </div>
@@ -1628,7 +1706,11 @@ export default function ExpedienteDetallePage() {
                       ficha.dictaminante1Id,
                       ficha.dictaminante2Id,
                     ]}
+                    escuelaExpedienteId={ficha.escuelaProfesionalId}
                     nombreEscuela={ficha.escuelaProfesional.nombre}
+                    escuelas={escuelas}
+                    departamentos={departamentos}
+                    onDocenteSincronizado={handleDocenteSincronizado}
                   />
                 </div>
               )}
@@ -1902,7 +1984,11 @@ export default function ExpedienteDetallePage() {
                         ficha.dictaminante2Id,
                         ficha.dictaminante3Id,
                       ]}
+                      escuelaExpedienteId={ficha.escuelaProfesionalId}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
+                      escuelas={escuelas}
+                      departamentos={departamentos}
+                      onDocenteSincronizado={handleDocenteSincronizado}
                     />
                   </div>
                   <div>
@@ -2006,7 +2092,11 @@ export default function ExpedienteDetallePage() {
                         ficha.dictaminante2Id,
                         ficha.dictaminante3Id,
                       ]}
+                      escuelaExpedienteId={ficha.escuelaProfesionalId}
                       nombreEscuela={ficha.escuelaProfesional.nombre}
+                      escuelas={escuelas}
+                      departamentos={departamentos}
+                      onDocenteSincronizado={handleDocenteSincronizado}
                     />
                   </div>
                   <div>
