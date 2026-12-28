@@ -142,11 +142,19 @@ export function DocenteCombobox({
   disabled = false,
 }: DocenteComboboxProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [abierto, setAbierto] = useState(false);
   const [consulta, setConsulta] = useState('');
   const [soloEscuela, setSoloEscuela] = useState(true);
+  const [dropdownPos, setDropdownPos] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
 
   // Modal A: Agregar nuevo docente
   const [modalCrearAbierto, setModalCrearAbierto] = useState(false);
@@ -210,16 +218,57 @@ export function DocenteCombobox({
 
   useEffect(() => {
     const handleClickOutside = (ev: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(ev.target as Node)
-      ) {
+      const target = ev.target as Node;
+      const dentroContainer =
+        containerRef.current && containerRef.current.contains(target);
+      const dentroDropdown =
+        dropdownRef.current && dropdownRef.current.contains(target);
+      if (!dentroContainer && !dentroDropdown) {
         setAbierto(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (!abierto) return;
+
+    const actualizarPosicion = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const margen = 12;
+      const espacioAbajo = window.innerHeight - rect.bottom - margen;
+      const espacioArriba = rect.top - margen;
+      const abrirArriba = espacioAbajo < 280 && espacioArriba > espacioAbajo;
+
+      if (abrirArriba) {
+        setDropdownPos({
+          bottom: window.innerHeight - rect.top + 6,
+          left: rect.left,
+          width: rect.width,
+          maxHeight: Math.min(380, Math.max(200, espacioArriba - 6)),
+        });
+      } else {
+        setDropdownPos({
+          top: rect.bottom + 6,
+          left: rect.left,
+          width: rect.width,
+          maxHeight: Math.min(380, Math.max(200, espacioAbajo - 6)),
+        });
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(actualizarPosicion);
+    window.addEventListener('resize', actualizarPosicion);
+    window.addEventListener('scroll', actualizarPosicion, true);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', actualizarPosicion);
+      window.removeEventListener('scroll', actualizarPosicion, true);
+    };
+  }, [abierto]);
 
   const opcionesFiltradas = useMemo(() => {
     const excluidos = new Set(excluirIds.filter(Boolean));
@@ -570,31 +619,45 @@ export function DocenteCombobox({
         </div>
       )}
 
-      {/* Desplegable de resultados */}
-      {abierto && (
-        <div className="absolute left-0 right-0 z-40 mt-1 rounded-2xl border border-gray-200 bg-white shadow-xl overflow-hidden">
-          <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-gray-500 font-medium">
-              {consulta.trim()
-                ? `${opcionesFiltradas.length} coincidencia(s) en toda la Facultad`
-                : soloEscuela && escuelaExpedienteId
-                  ? `${opcionesFiltradas.length} docente(s) de ${nombreCortoEscuela}`
-                  : `${opcionesFiltradas.length} docente(s) activos`}
-            </span>
-            {!consulta.trim() && escuelaExpedienteId ? (
-              <button
-                type="button"
-                onClick={() => setSoloEscuela((prev) => !prev)}
-                className="font-semibold text-[#123C6A] hover:underline"
-              >
-                {soloEscuela
-                  ? 'Ver toda la Facultad'
-                  : `Solo ${nombreCortoEscuela}`}
-              </button>
-            ) : null}
-          </div>
+      {/* Desplegable de resultados (Portal fuera del overflow del modal) */}
+      {abierto &&
+        dropdownPos &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={dropdownRef}
+            style={{
+              position: 'fixed',
+              top: dropdownPos.top,
+              bottom: dropdownPos.bottom,
+              left: dropdownPos.left,
+              width: dropdownPos.width,
+              maxHeight: dropdownPos.maxHeight,
+            }}
+            className="z-[70] rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-hidden flex flex-col"
+          >
+            <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-2 text-[11px] shrink-0">
+              <span className="text-gray-500 font-medium">
+                {consulta.trim()
+                  ? `${opcionesFiltradas.length} coincidencia(s) en toda la Facultad`
+                  : soloEscuela && escuelaExpedienteId
+                    ? `${opcionesFiltradas.length} docente(s) de ${nombreCortoEscuela}`
+                    : `${opcionesFiltradas.length} docente(s) activos`}
+              </span>
+              {!consulta.trim() && escuelaExpedienteId ? (
+                <button
+                  type="button"
+                  onClick={() => setSoloEscuela((prev) => !prev)}
+                  className="font-semibold text-[#123C6A] hover:underline"
+                >
+                  {soloEscuela
+                    ? 'Ver toda la Facultad'
+                    : `Solo ${nombreCortoEscuela}`}
+                </button>
+              ) : null}
+            </div>
 
-          <div className="max-h-64 overflow-y-auto divide-y divide-gray-100">
+            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-100">
             {opcionesFiltradas.length === 0 ? (
               <div className="px-4 py-6 text-center space-y-2">
                 <p className="text-xs font-medium text-gray-500">
@@ -680,7 +743,7 @@ export function DocenteCombobox({
           </div>
 
           {escuelas.length > 0 && departamentos.length > 0 && (
-            <div className="p-2 border-t border-gray-100 bg-gray-50/80">
+            <div className="p-2 border-t border-gray-100 bg-gray-50/80 shrink-0">
               <button
                 type="button"
                 onClick={abrirModalCrear}
@@ -691,8 +754,9 @@ export function DocenteCombobox({
               </button>
             </div>
           )}
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
 
       {/* =================================================================== */}
       {/* MODAL A — AGREGAR NUEVO DOCENTE (Portal fuera del <form> padre)     */}
