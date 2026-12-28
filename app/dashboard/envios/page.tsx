@@ -221,7 +221,7 @@ function construirMensajePorDefecto(res: ResolucionEnvioItem): string {
   const lineas: string[] = [
     'De mi mayor consideración:',
     '',
-    `Previo un cordial saludo, por encargo del Sr. Decano de la Facultad de Ciencias de la Salud, remito adjunta la Resolución ${numOficial} (${tipoLegible}), debidamente firmada digitalmente${mencionExpediente}, para su conocimiento y fines pertinentes.`,
+    `Previo un cordial saludo, por encargo del Sr. Decano de la Facultad de Ciencias de la Salud, remito adjunta la Resolución ${numOficial} (${tipoLegible})${mencionExpediente}, para su conocimiento y fines pertinentes.`,
   ];
 
   if (res.tipo === 'DICTAMEN') {
