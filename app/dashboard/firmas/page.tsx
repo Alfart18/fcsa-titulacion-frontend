@@ -180,9 +180,7 @@ export default function FirmasLotesPage() {
     const timer = setTimeout(() => {
       const sesion = obtenerUsuarioSesion();
       setUsuarioSesion(sesion);
-      if (sesion?.rol === 'ADMINISTRATIVO') {
-        setSoloMias(true);
-      }
+      setSoloMias(sesion?.rol === 'ADMINISTRATIVO');
     }, 0);
 
     return () => clearTimeout(timer);

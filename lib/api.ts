@@ -181,6 +181,7 @@ export async function apiFetch<T>(
   }
 
   const response = await fetch(urlCompleta, {
+    cache: 'no-store',
     ...restOptions,
     headers,
   });
